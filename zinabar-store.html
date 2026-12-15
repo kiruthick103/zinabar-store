@@ -59,12 +59,11 @@ section{padding:32px 4vw}.soft{background:var(--soft)}
 .cats,.gallery{display:flex;gap:16px;overflow-x:auto}
 .cat{border:0;padding:0;flex:none;width:92px}
 .cat img{width:100%;height:100%;object-fit:cover}.cat i{overflow:hidden;display:grid;place-items:center;width:88px;height:88px;border-radius:50%;background:var(--soft) center/cover;font:900 28px Archivo;margin:auto}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}
-.card{display:flex;flex-direction:column;gap:4px}
-.card-media{position:relative}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid #e5e5e5;border-radius:4px;background:#fff;min-width:0}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .pic{aspect-ratio:4/5;background:var(--soft);display:grid;place-items:center;color:#595959;cursor:pointer;width:100%;border:0;padding:0;overflow:hidden;border-radius:2px}
-.pic img,.gallery img{width:100%;height:100%;object-fit:cover;transition:transform .3s ease}
-.card:hover .pic img{transform:scale(1.03)}
+.pic img,.gallery img{width:100%;height:100%;object-fit:cover}
 .p-gal{display:flex;flex-direction:column;gap:10px}
 .p-stage{position:relative;aspect-ratio:4/5;background:var(--soft);overflow:hidden;border-radius:2px;cursor:zoom-in}
 .p-stage.zoomed{cursor:zoom-out}
@@ -84,11 +83,12 @@ section{padding:32px 4vw}.soft{background:var(--soft)}
 .p-meta summary{font-weight:700;cursor:pointer}
 .crumbs{font-size:13px;color:#595959;margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
 .crumbs a,.crumbs button{background:none;border:0;padding:0;text-decoration:underline;font:inherit;color:inherit}
-.wish-btn{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.92);border:1px solid #ddd;color:var(--ink);font-size:17px;line-height:1}
+.wish-btn{flex:none;width:34px;height:34px;min-height:34px;border-radius:50%;padding:0;display:grid;place-items:center;background:#fff;border:1px solid #d4d4d4;color:var(--ink);font-size:16px;line-height:1}
 .wish-btn[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
-.card-title{font-weight:700;text-decoration:none;display:block;margin-top:4px}
+.card-title{font-weight:700;text-decoration:none;display:block;margin:0;line-height:1.3;flex:1;min-width:0}
+.card-title:hover{text-decoration:underline}
 .card-meta{font-size:13px;color:#595959}
-.card .row{margin-top:auto;padding-top:4px}
+.card .row{margin:auto 0 0;padding-top:6px;gap:6px}
 .card .row select{flex:0 0 auto;padding:7px 9px}
 .card .row .cta{flex:1;padding:7px 10px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px;align-items:center}
@@ -97,8 +97,7 @@ section{padding:32px 4vw}.soft{background:var(--soft)}
 .empty p{max-width:44ch;margin:0 auto 14px;color:#595959}
 @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 .skel{background:linear-gradient(90deg,#efeeec 25%,#f9f8f6 50%,#efeeec 75%);background-size:200% 100%;animation:shimmer 1.2s infinite linear;border-radius:2px}
-.skel-card{display:flex;flex-direction:column;gap:8px}
-.skel-img{aspect-ratio:4/5;width:100%}
+.skel-card{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid #e5e5e5;border-radius:4px;background:#fff}
 .skel-line{height:14px;width:82%}.skel-line.sm{width:54%;height:12px}
 s{color:var(--muted);margin:0 6px}.red{color:var(--red);font-weight:700}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
@@ -142,7 +141,7 @@ footer{background:var(--ink);color:#fff;padding:40px 4vw 28px}
   .hero{min-height:72vh}
   #q{flex:0 1 220px;order:0;font-size:15px}
   .col-grid{grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:24px 14px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
 }
 @media(prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -172,7 +171,7 @@ footer{background:var(--ink);color:#fff;padding:40px 4vw 28px}
 <select id="so" aria-label="Sort"><option value="new">Newest</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="off">Biggest discount</option></select>
 <label><input id="fi" type="checkbox"> In stock</label><button onclick="browse({})">Clear</button></div>
 <div class="chips" id="activeFilters"></div>
-<div class="grid" id="grid"><div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line"></div><div class="skel skel-line sm"></div></div><div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line"></div><div class="skel skel-line sm"></div></div><div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line"></div><div class="skel skel-line sm"></div></div><div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line"></div><div class="skel skel-line sm"></div></div></div></section>
+<div class="grid" id="grid"><div class="skel-card"><div class="skel skel-line"></div><div class="skel skel-line sm"></div><div class="skel skel-line"></div></div><div class="skel-card"><div class="skel skel-line"></div><div class="skel skel-line sm"></div><div class="skel skel-line"></div></div><div class="skel-card"><div class="skel skel-line"></div><div class="skel skel-line sm"></div><div class="skel skel-line"></div></div><div class="skel-card"><div class="skel skel-line"></div><div class="skel skel-line sm"></div><div class="skel skel-line"></div></div></div></section>
 <section class="two soft"><div><h2>Why surplus</h2><p>ZINABAR brings together overstock and end-of-line fashion, so good clothes get worn and you pay less. Quantities are limited.</p></div><div><h2>Quality</h2><p>Each product page lists its fabric and details. Check the size guide before ordering.</p></div></section>
 </main>
 <main id="product" hidden></main>
@@ -240,7 +239,7 @@ const save=()=>[store("items",items),store("bag",bag),store("wish",wish),store("
 const img=p=>p.imgs[0]?`<img loading="lazy" decoding="async" width="720" height="720" src="${esc(p.imgs[0])}" alt="${esc(p.name)}">`:"Photo coming soon";
 const price=p=>`<b>${rs(p.price)}</b><s>${rs(p.mrp)}</s><span class="red">${off(p)}% off</span>`;
 const stock=p=>!total(p)?"Sold out":total(p)<=3?`Only ${total(p)} left`:"In stock";
-const card=p=>{const saved=wish.includes(p.id);const sz=Object.keys(p.sizes).filter(s=>p.sizes[s]>0).map(esc).join(" · ")||"Out of stock";return`<article class="card"><div class="card-media"><button class="pic" onclick="location.hash='p-${p.id}'" aria-label="View ${esc(p.name)}">${img(p)}</button><button class="wish-btn" onclick="like(${p.id})" aria-pressed="${saved}" aria-label="${saved?"Remove from wishlist":"Save to wishlist"}">${saved?"♥":"♡"}</button></div><a class="card-title" href="#p-${p.id}">${esc(p.name)}</a><div>${price(p)}</div><div class="card-meta">${sz} · <span class="red">${stock(p)}</span></div><div class="row"><select aria-label="Size for ${esc(p.name)}">${opts(p)}</select><button class="cta" ${total(p)?"":"disabled"} onclick="add(${p.id},this.previousElementSibling.value)">Quick add</button></div></article>`};
+const card=p=>{const saved=wish.includes(p.id);const sz=Object.keys(p.sizes).filter(s=>p.sizes[s]>0).map(esc).join(" · ")||"Out of stock";return`<article class="card"><div class="card-head"><a class="card-title" href="#p-${p.id}">${esc(p.name)}</a><button type="button" class="wish-btn" onclick="like(${p.id})" aria-pressed="${saved}" aria-label="${saved?"Remove from wishlist":"Save to wishlist"}">${saved?"♥":"♡"}</button></div><div>${price(p)}</div><div class="card-meta">${sz} · <span class="red">${stock(p)}</span></div><div class="row"><select aria-label="Size for ${esc(p.name)}">${opts(p)}</select><button class="cta" ${total(p)?"":"disabled"} onclick="add(${p.id},this.previousElementSibling.value)">Quick add</button></div></article>`};
 const opts=p=>Object.entries(p.sizes).map(([s,n])=>`<option value="${esc(s)}" ${n?"":"disabled"}>${esc(s)}</option>`).join("");
 
 function add(id,s){const p=find(id),k=id+"|"+s,n=bag[k]||0;if(!p||!(p.sizes[s]>n))return toast("No more stock in that size.");bag[k]=n+1;save();render();openBag()}
@@ -505,7 +504,7 @@ $("nav").innerHTML=CATS.map(c=>`<button type="button" class="nav-btn" onclick="b
 $("cats").innerHTML=CATS.map(c=>`<button class="cat" onclick="browse({cat:'${c}'})"><i>${CAT_IMG[c]?`<img loading="lazy" decoding="async" width="88" height="88" src="${CAT_IMG[c]}" alt="">`:c[0]}</i>${c}</button>`).join("");
 $("fc").innerHTML='<option value="">All categories</option>'+CATS.map(c=>`<option>${c}</option>`).join("");
 if(HERO_IMAGE){$("hero").style.backgroundImage=`url("${HERO_IMAGE}")`}
-const skelHtml=(n=4)=>Array.from({length:n},()=>'<div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line"></div><div class="skel skel-line sm"></div></div>').join("");
+const skelHtml=(n=4)=>Array.from({length:n},()=>'<div class="skel-card"><div class="skel skel-line"></div><div class="skel skel-line sm"></div><div class="skel skel-line"></div></div>').join("");
 let skelTimer;
 function renderFiltered(){clearTimeout(skelTimer);$("grid").innerHTML=skelHtml(4);skelTimer=setTimeout(render,120)}
 ["fc","fa","fs","fm","so","fi"].forEach(id=>$(id).onchange=renderFiltered);

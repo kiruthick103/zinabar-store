@@ -1,12 +1,23 @@
 import { requireAdmin } from "../../lib/auth.js";
 import { CATS, getItems, saveItems } from "../../lib/store.js";
 
+function sanitizeColors(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .slice(0, 6)
+    .map(c => ({
+      name: String(c?.name || "").trim().slice(0, 24),
+      hex: /^#[0-9a-fA-F]{3,6}$/.test(String(c?.hex || "").trim()) ? String(c.hex).trim() : "#141414"
+    }))
+    .filter(c => c.name);
+}
+
 function sanitizeProduct(body, existing) {
   const name = String(body.name || "").trim();
   const cat = String(body.cat || "");
   const mrp = Number(body.mrp);
   const price = Number(body.price);
-  const audience = ["Men", "Women", "Unisex"].includes(body.audience) ? body.audience : "Unisex";
+  const audience = ["Men", "Women", "Unisex", "Kids"].includes(body.audience) ? body.audience : "Unisex";
   if (name.length < 2) return { error: "Product name is required." };
   if (!CATS.includes(cat)) return { error: "Select a valid category." };
   if (!Number.isFinite(mrp) || mrp < 1) return { error: "Enter a valid MRP." };
@@ -27,6 +38,7 @@ function sanitizeProduct(body, existing) {
   if (!Object.keys(sizes).length) return { error: "Provide at least one size and stock count." };
   const rawImgs = Array.isArray(body.imgs) ? body.imgs.slice(0, 4) : (existing?.imgs || []);
   const imgs = rawImgs.filter(u => typeof u === "string" && (u.startsWith("collections/") || u.startsWith("products/") || u.startsWith("https://") || u.startsWith("data:image/")));
+  const colors = sanitizeColors(body.colors ?? existing?.colors);
   return {
     product: {
       id: existing?.id || Date.now(),
@@ -35,13 +47,15 @@ function sanitizeProduct(body, existing) {
       audience,
       mrp: Math.round(mrp),
       price: Math.round(price),
+      colors: colors.length ? colors : [{ name: "Black", hex: "#141414" }],
       sizes,
       imgs,
+      fallback: existing?.fallback || `collections/${cat.toLowerCase().replace(/\s+/g, "-")}.jpg`,
       desc: String(body.desc || "").trim().slice(0, 1000),
       fabric: String(body.fabric || "").trim().slice(0, 200),
       drop: Boolean(body.drop),
       trend: Boolean(body.trend),
-      sample: false
+      demo: Boolean(body.demo)
     }
   };
 }

@@ -4,72 +4,146 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ZINABAR | Last season’s best. At surplus prices.</title>
-<meta name="description" content="Shop premium surplus and end-of-line fashion in India at ZINABAR. Last season’s best. At surplus prices. Free standard delivery above ₹1,999.">
+<meta name="description" content="Modern Indian streetwear surplus store. Shop end-of-line &amp; overstock tees, hoodies, cargos, jackets, footwear &amp; more. Free standard delivery above ₹1,999.">
 <link rel="canonical" href="https://zinabar-store.vercel.app/">
 <meta name="theme-color" content="#141414">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ZINABAR">
 <meta property="og:locale" content="en_IN">
 <meta property="og:title" content="ZINABAR | Last season’s best. At surplus prices.">
-<meta property="og:description" content="Premium overstock and end-of-line fashion in India, priced as surplus. Limited quantities across Men, Women &amp; Accessories.">
+<meta property="og:description" content="Modern Indian streetwear surplus store. Limited quantities, real discounts, free standard delivery above ₹1,999.">
 <meta property="og:url" content="https://zinabar-store.vercel.app/">
 <meta property="og:image" content="https://zinabar-store.vercel.app/collections/hero.jpg">
 <meta property="og:image:width" content="1600">
 <meta property="og:image:height" content="900">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ZINABAR | Last season’s best. At surplus prices.">
-<meta name="twitter:description" content="Premium surplus and end-of-line fashion in India. Free standard delivery above ₹1,999.">
+<meta name="twitter:description" content="Indian streetwear surplus &amp; end-of-line drops. Free standard delivery above ₹1,999.">
 <meta name="twitter:image" content="https://zinabar-store.vercel.app/collections/hero.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#141414;--soft:#F6F5F3;--red:#C41C26;--muted:#595959}
+:root{--ink:#141414;--soft:#F6F5F3;--red:#C41C26;--muted:#595959;--line:#e5e5e5}
 *{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:smooth}
 body{margin:0;background:#fff;color:var(--ink);font:15px/1.55 Archivo,system-ui,sans-serif}
-h1,h2{font-stretch:75%;font-weight:900;line-height:.98;margin:0 0 16px;text-transform:uppercase}
-h1{font-size:clamp(44px,9vw,116px)}h2{font-size:clamp(28px,4vw,44px)}
+h1,h2,h3{font-stretch:75%;font-weight:900;line-height:1;margin:0 0 14px;text-transform:uppercase;letter-spacing:-.01em}
+h1{font-size:clamp(40px,8vw,96px)}h2{font-size:clamp(26px,4vw,42px)}h3{font-size:18px}
 button,input,select,textarea{font:inherit;color:inherit;background:#fff;border:1px solid #b8b8b8;border-radius:2px;padding:9px 13px;max-width:100%;min-height:40px}
-button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+button{cursor:pointer}button:disabled{opacity:.48;cursor:not-allowed}
 .cta{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+.ghost{background:rgba(20,20,20,.52);border-color:#fff;color:#fff;font-weight:700}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 a{color:inherit}
-.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:#fff;padding:10px 14px;z-index:20;font-weight:700}
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:#fff;padding:10px 14px;z-index:30;font-weight:700}
 .skip:focus{left:12px;top:12px}
-.bar{background:var(--ink);color:#fff;text-align:center;padding:7px 12px;font-size:13px}
-header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #e5e5e5;padding:10px 4vw;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.logo{font:900 24px Archivo,sans-serif;font-stretch:125%;margin-right:auto;text-decoration:none;padding:4px 0}
+
+.bar{background:var(--ink);color:#fff;text-align:center;padding:8px 14px;font-size:13px;min-height:36px;display:flex;align-items:center;justify-content:center;gap:10px}
+.bar span{transition:opacity .25s ease}
+
+header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:10px 4vw;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.logo{font:900 24px Archivo,sans-serif;font-stretch:125%;margin-right:auto;text-decoration:none;padding:4px 0;letter-spacing:.02em}
 #q{flex:1 1 100%;order:4;font-size:16px}
-nav{display:flex;gap:6px;overflow-x:auto;width:100%;white-space:nowrap;order:5;padding-bottom:2px;scrollbar-width:thin}
+nav{display:flex;gap:4px;overflow-x:auto;width:100%;white-space:nowrap;order:5;padding-bottom:2px;scrollbar-width:thin}
 .nav-btn{background:none;border:0;padding:6px 10px;min-height:36px;font-size:14px;flex:none;border-radius:2px}
 .nav-btn:hover{background:var(--soft)}
-section{padding:32px 4vw}.soft{background:var(--soft)}
-.hero{position:relative;min-height:58vh;display:flex;flex-direction:column;justify-content:end;align-items:start;background:var(--soft) center 20%/cover no-repeat;color:#fff;border-bottom:6px solid var(--red);overflow:hidden}
-.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,20,20,.1) 0%,rgba(20,20,20,.45) 55%,rgba(20,20,20,.88) 100%);pointer-events:none}
-.hero>*{position:relative;z-index:1}.hero p{max-width:46ch;margin:0 0 18px;color:#f3f2ef;font-size:16px}
-.hero .cta{background:#fff;border-color:#fff;color:var(--ink)}.ghost{background:rgba(20,20,20,.45);border-color:#fff;color:#fff;font-weight:700}
-.col-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.col-card{position:relative;aspect-ratio:4/5;border:0;padding:0;overflow:hidden;display:flex;align-items:end;text-align:left;background:var(--soft);color:#fff;border-radius:2px}
-.col-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;transition:transform .35s ease}
-.col-card:hover img{transform:scale(1.04)}
-.col-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,20,20,0) 35%,rgba(20,20,20,.86) 100%)}
-.col-card span{position:relative;z-index:1;padding:14px;display:block}
-.col-card b{display:block;font-stretch:75%;font-weight:900;font-size:clamp(18px,2.2vw,24px);text-transform:uppercase;line-height:1.05}
-.col-card small{color:#e5e5e5;font-size:12px}
-.cats,.gallery{display:flex;gap:16px;overflow-x:auto}
-.cat{border:0;padding:0;flex:none;width:92px}
-.cat img{width:100%;height:100%;object-fit:cover}.cat i{overflow:hidden;display:grid;place-items:center;width:88px;height:88px;border-radius:50%;background:var(--soft) center/cover;font:900 28px Archivo;margin:auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
-.card{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid #e5e5e5;border-radius:4px;background:#fff;min-width:0}
-.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.pic{aspect-ratio:4/5;background:var(--soft);display:grid;place-items:center;color:#595959;cursor:pointer;width:100%;border:0;padding:0;overflow:hidden;border-radius:2px}
-.pic img,.gallery img{width:100%;height:100%;object-fit:cover}
+
+section{padding:44px 4vw}.soft{background:var(--soft)}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.sec-head h2{margin:0}
+.link-btn{background:none;border:0;padding:4px 0;text-decoration:underline;font-weight:700;min-height:auto}
+
+.hero{position:relative;padding:0;min-height:64vh;overflow:hidden;border-bottom:6px solid var(--red);background:var(--ink);color:#fff}
+.slides{position:relative;min-height:64vh}
+.slide{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .45s ease;display:flex;align-items:end;padding:36px 4vw 56px;background:center 20%/cover no-repeat}
+.slide.active{opacity:1;pointer-events:auto;position:relative;min-height:64vh}
+.slide::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,20,20,.14) 0%,rgba(20,20,20,.48) 52%,rgba(20,20,20,.9) 100%)}
+.slide-body{position:relative;z-index:1;max-width:740px}
+.slide-body p{max-width:48ch;margin:0 0 18px;color:#f3f2ef;font-size:16px}
+.slide-body .cta{background:#fff;border-color:#fff;color:var(--ink)}
+.hero-ui{position:absolute;right:4vw;bottom:18px;z-index:2;display:flex;align-items:center;gap:8px}
+.hero-arrow{width:36px;height:36px;min-height:36px;padding:0;background:rgba(20,20,20,.72);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:50%;display:grid;place-items:center}
+.dot{width:10px;height:10px;min-height:10px;padding:0;border-radius:99px;border:0;background:rgba(255,255,255,.45)}
+.dot[aria-current="true"]{width:24px;background:#fff}
+
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;-webkit-overflow-scrolling:touch}
+.rail>.card{flex:0 0 74%;scroll-snap-align:start}
+
+.cat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cat-tile{position:relative;aspect-ratio:4/5;border:0;padding:0;overflow:hidden;display:flex;align-items:end;text-align:left;background:var(--soft);color:#fff;border-radius:2px}
+.cat-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;transition:transform .35s ease}
+.cat-tile:hover img{transform:scale(1.04)}
+.cat-tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,20,20,0) 40%,rgba(20,20,20,.86) 100%)}
+.cat-tile span{position:relative;z-index:1;padding:14px;display:block}
+.cat-tile b{display:block;font-stretch:75%;font-weight:900;font-size:clamp(17px,2vw,22px);text-transform:uppercase;line-height:1.05}
+.cat-tile small{color:#e5e5e5;font-size:12px}
+
+.banners{display:grid;grid-template-columns:1fr;gap:16px}
+.banner{position:relative;min-height:260px;padding:28px;display:flex;flex-direction:column;justify-content:end;align-items:start;overflow:hidden;border-radius:2px;background:var(--ink) center 25%/cover no-repeat;color:#fff}
+.banner::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,20,20,.2) 0%,rgba(20,20,20,.88) 100%)}
+.banner>*{position:relative;z-index:1}
+.banner.light{background-color:var(--soft);color:var(--ink);border:2px solid var(--ink)}
+.banner.light::before{display:none}
+.banner .cta{background:#fff;border-color:#fff;color:var(--ink)}
+.banner.light .cta{background:var(--ink);border-color:var(--ink);color:#fff}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}
+.card{display:flex;flex-direction:column;gap:6px;background:#fff;min-width:0}
+.card-media{position:relative;aspect-ratio:4/5;background:var(--soft);overflow:hidden;border-radius:2px}
+.pic{position:relative;width:100%;height:100%;border:0;padding:0;background:var(--soft);display:block;overflow:hidden}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .28s ease,transform .35s ease}
+.pic img.img-2{opacity:0}
+.card:hover .pic img.img-2,.card:focus-within .pic img.img-2{opacity:1}
+.card:hover .pic img{transform:scale(1.03)}
+.badges{position:absolute;top:8px;left:8px;z-index:2;display:flex;flex-wrap:wrap;gap:4px;pointer-events:none}
+.badge{font-size:11px;font-weight:700;padding:3px 7px;border-radius:2px;text-transform:uppercase;letter-spacing:.03em;background:var(--red);color:#fff}
+.badge.demo{background:rgba(20,20,20,.78);color:#fff}
+.badge.sold{background:#141414;color:#fff}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-top:4px}
+.card-title{font-weight:700;text-decoration:none;display:block;line-height:1.25;flex:1;min-width:0;font-size:14px}
+.card-title:hover{text-decoration:underline}
+.wish-btn{flex:none;width:32px;height:32px;min-height:32px;border-radius:50%;padding:0;display:grid;place-items:center;background:#fff;border:1px solid #d4d4d4;color:var(--ink);font-size:15px;line-height:1}
+.wish-btn[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.card-price{font-size:14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px}
+s{color:var(--muted)}.red{color:var(--red);font-weight:700}
+.card-meta{font-size:12px;color:var(--muted)}
+.swatches{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0}
+.swatch{width:20px;height:20px;min-height:20px;padding:0;border-radius:50%;border:2px solid #d4d4d4;position:relative}
+.swatch[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+.card-sizes{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0}
+.csz{padding:4px 7px;min-height:28px;font-size:12px;border:1px solid #d0d0d0;background:#fff;border-radius:2px}
+.csz[aria-checked="true"]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+.csz:disabled{opacity:.38;text-decoration:line-through;cursor:not-allowed}
+.card .cta{width:100%;margin-top:auto;padding:8px 10px;font-size:14px}
+
+.filter-bar-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.filter-panel{background:var(--soft);padding:16px;border-radius:2px;margin-bottom:16px}
+.filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;align-items:end}
+.filter-field label{display:block;font-size:12px;font-weight:700;margin-bottom:4px;text-transform:uppercase}
+.filter-field input,.filter-field select{width:100%}
+.price-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.filter-head-mob{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.filter-backdrop{display:none}
+.mob-filter-btn{display:inline-flex;align-items:center;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px;align-items:center}
+.chip{font-size:12px;background:var(--soft);border:1px solid #d4d4d4;padding:4px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;min-height:30px}
+.chip button{border:0;background:none;padding:0 2px;min-height:auto;font-weight:700;line-height:1}
+.empty{grid-column:1/-1;background:var(--soft);padding:32px 20px;text-align:center;border-radius:2px}
+.empty p{max-width:44ch;margin:0 auto 14px;color:var(--muted)}
+
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.skel{background:linear-gradient(90deg,#efeeec 25%,#f9f8f6 50%,#efeeec 75%);background-size:200% 100%;animation:shimmer 1.2s infinite linear;border-radius:2px}
+.skel-card{display:flex;flex-direction:column;gap:8px}
+.skel-img{aspect-ratio:4/5;width:100%}
+.skel-line{height:14px;width:82%}.skel-line.sm{width:54%;height:12px}
+
 .p-gal{display:flex;flex-direction:column;gap:10px}
 .p-stage{position:relative;aspect-ratio:4/5;background:var(--soft);overflow:hidden;border-radius:2px;cursor:zoom-in}
 .p-stage.zoomed{cursor:zoom-out}
 .p-stage img{width:100%;height:100%;object-fit:cover;transition:transform .2s ease-out;transform-origin:center center;display:block}
 .p-stage.zoomed img{transform:scale(2)}
-.p-zoom-btn{position:absolute;bottom:10px;right:10px;background:rgba(255,255,255,.92);border:1px solid #ccc;font-size:12px;padding:6px 10px;z-index:2}
+.p-zoom-btn{position:absolute;bottom:10px;right:10px;background:rgba(255,255,255,.92);border:1px solid #ccc;font-size:12px;padding:6px 10px;z-index:2;min-height:32px}
 .p-thumbs{display:flex;gap:8px;overflow-x:auto}
 .p-thumb{width:72px;height:90px;padding:0;border:2px solid transparent;background:var(--soft);flex:none;overflow:hidden;border-radius:2px}
 .p-thumb[aria-current="true"]{border-color:var(--ink)}
@@ -78,442 +152,1076 @@ section{padding:32px 4vw}.soft{background:var(--soft)}
 .sz-btn{min-width:48px;padding:8px 12px;font-weight:700;background:#fff;border:1px solid #ccc}
 .sz-btn[aria-checked="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
 .sz-btn:disabled{text-decoration:line-through;opacity:.4;cursor:not-allowed}
-.p-meta{border-top:1px solid #e5e5e5;margin-top:16px;padding-top:12px}
-.p-meta details{border-bottom:1px solid #e5e5e5;padding:10px 0}
+.p-meta{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.p-meta details{border-bottom:1px solid var(--line);padding:10px 0}
 .p-meta summary{font-weight:700;cursor:pointer}
-.crumbs{font-size:13px;color:#595959;margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
-.crumbs a,.crumbs button{background:none;border:0;padding:0;text-decoration:underline;font:inherit;color:inherit}
-.wish-btn{flex:none;width:34px;height:34px;min-height:34px;border-radius:50%;padding:0;display:grid;place-items:center;background:#fff;border:1px solid #d4d4d4;color:var(--ink);font-size:16px;line-height:1}
-.wish-btn[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
-.card-title{font-weight:700;text-decoration:none;display:block;margin:0;line-height:1.3;flex:1;min-width:0}
-.card-title:hover{text-decoration:underline}
-.card-meta{font-size:13px;color:#595959}
-.card .row{margin:auto 0 0;padding-top:6px;gap:6px}
-.card .row select{flex:0 0 auto;padding:7px 9px}
-.card .row .cta{flex:1;padding:7px 10px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px;align-items:center}
-.chip{font-size:12px;background:var(--soft);border:1px solid #ddd;padding:4px 10px;border-radius:99px}
-.empty{grid-column:1/-1;background:var(--soft);padding:32px 20px;text-align:center;border-radius:2px}
-.empty p{max-width:44ch;margin:0 auto 14px;color:#595959}
-@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
-.skel{background:linear-gradient(90deg,#efeeec 25%,#f9f8f6 50%,#efeeec 75%);background-size:200% 100%;animation:shimmer 1.2s infinite linear;border-radius:2px}
-.skel-card{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid #e5e5e5;border-radius:4px;background:#fff}
-.skel-line{height:14px;width:82%}.skel-line.sm{width:54%;height:12px}
-s{color:var(--muted);margin:0 6px}.red{color:var(--red);font-weight:700}
+.crumbs{font-size:13px;color:var(--muted);margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
+.crumbs a,.crumbs button{background:none;border:0;padding:0;min-height:auto;text-decoration:underline;font:inherit;color:inherit}
+
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:32px}
-.line{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #e5e5e5;padding:8px 0;align-items:center}
+.line{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:10px 0;align-items:center}
+.nl-box{max-width:560px}
+.nl-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.nl-form input{flex:1 1 220px}
+
 dialog{border:0;width:min(560px,96vw);max-height:92vh;padding:22px}dialog::backdrop{background:#0009}
 dialog form>input,dialog form>select,dialog form>textarea,dialog label>input,dialog label>select,dialog label>textarea{width:100%;margin-bottom:6px}
 dialog.drawer{margin:0 0 0 auto;width:min(440px,100vw);height:100dvh;max-height:100dvh;padding:0;display:flex;flex-direction:column;animation:slideIn .2s ease-out}
 dialog.drawer:not([open]){display:none}
 @keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
-.dr-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #e5e5e5;position:sticky;top:0;background:#fff;z-index:2}
+.dr-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}
 .dr-head h2{margin:0;font-size:24px}
 .dr-body{padding:16px 20px 28px;overflow-y:auto;flex:1}
 .ship-bar{background:var(--soft);padding:12px;border-radius:2px;margin-bottom:14px;font-size:13px}
 .track{height:8px;background:#e0deda;border-radius:99px;overflow:hidden;margin-top:8px}
 .fill{height:100%;background:var(--ink);transition:width .25s ease}.fill.done{background:#157347}
-.bag-item{display:flex;gap:12px;border-bottom:1px solid #e5e5e5;padding:12px 0;align-items:center}
+.bag-item{display:flex;gap:12px;border-bottom:1px solid var(--line);padding:12px 0;align-items:center}
 .bag-thumb{width:56px;height:70px;object-fit:cover;background:var(--soft);flex:none;border-radius:2px}
 .bag-info{flex:1;min-width:0}
 .bag-qty{display:flex;align-items:center;gap:6px;margin-top:6px}
-.bag-qty button{padding:4px 10px}
-.bag-rm{background:none;border:0;padding:4px 6px;font-size:12px;color:#595959;text-decoration:underline}
+.bag-qty button{padding:4px 10px;min-height:32px}
+.bag-rm{background:none;border:0;padding:4px 6px;min-height:32px;font-size:12px;color:var(--muted);text-decoration:underline}
 .field{margin-bottom:10px}
 .field label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
 .field input,.field select,.field textarea{width:100%}
 .field .invalid{border-color:var(--red)}
 .err{color:var(--red);font-size:12px;margin-top:2px;min-height:1em}
 table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px 14px}
-.page{max-width:760px;margin:0 auto}
+
+.page{max-width:780px;margin:0 auto}
 .page h2{margin-top:8px}.page h3{margin:24px 0 8px;font-size:17px}
 .page ul{padding-left:20px;line-height:1.7}
 .notice{background:var(--soft);border-left:4px solid var(--red);padding:12px 14px;margin:14px 0;font-size:14px}
-footer{background:var(--ink);color:#fff;padding:40px 4vw 28px}
-.ft-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px;margin-bottom:24px}
+.user-card{display:flex;align-items:center;gap:12px;background:var(--soft);padding:16px;border-radius:2px;margin-bottom:20px;flex-wrap:wrap}
+.user-card img{width:48px;height:48px;border-radius:50%;object-fit:cover}
+
+footer{background:var(--ink);color:#fff;padding:44px 4vw 28px}
+.ft-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:24px;margin-bottom:24px}
 .ft-col b,.ft-col h3{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin:0 0 10px;color:#fff}
-.ft-col a,.ft-col button{display:block;background:none;border:0;padding:4px 0;color:#d6d4d0;text-decoration:none;text-align:left;font-size:14px}
+.ft-col a,.ft-col button{display:block;background:none;border:0;padding:4px 0;min-height:32px;color:#d6d4d0;text-decoration:none;text-align:left;font-size:14px}
 .ft-col a:hover,.ft-col button:hover{color:#fff;text-decoration:underline}
 .ft-base{border-top:1px solid #2e2e2e;padding-top:16px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;font-size:13px;color:#c7c5c0}
+
+@media(max-width:767px){
+  .filter-panel{position:fixed;inset:0 auto 0 0;width:min(340px,90vw);z-index:25;background:#fff;overflow-y:auto;margin:0;border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .24s ease;padding:20px}
+  .filter-panel.open{transform:translateX(0)}
+  .filter-backdrop.open{display:block;position:fixed;inset:0;background:#0009;z-index:24}
+}
 @media(min-width:640px){
-  section{padding:44px 4vw}
-  .hero{min-height:72vh}
+  section{padding:52px 4vw}
+  .hero,.slides,.slide.active{min-height:76vh}
   #q{flex:0 1 220px;order:0;font-size:15px}
-  .col-grid{grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+  .rail>.card{flex:0 0 260px}
+  .cat-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+  .banners{grid-template-columns:1fr 1fr}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px 16px}
+}
+@media(min-width:768px){
+  .filter-head-mob,.mob-filter-btn{display:none}
 }
 @media(prefers-reduced-motion:reduce){
-  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 </style>
 </head>
 <body>
 <a class="skip" href="#home">Skip to content</a>
-<div class="bar">New surplus drops in limited quantities. Free standard delivery above ₹1,999.</div>
+
+<div class="bar" aria-live="polite">
+  <span id="annText">Free standard delivery above ₹1,999 across India.</span>
+</div>
+
 <header>
-<a class="logo" href="#">ZINABAR</a>
-<input id="q" type="search" placeholder="Search" aria-label="Search">
-<button onclick="showOrders()">Account</button>
-<button onclick="showWish()">Wishlist (<span id="wc">0</span>)</button>
-<button class="cta" onclick="openBag()">Bag (<span id="bc">0</span>)</button>
-<nav id="nav" aria-label="Categories"></nav>
+  <a class="logo" href="#">ZINABAR</a>
+  <input id="q" type="search" placeholder="Search tees, cargos, hoodies..." aria-label="Search products">
+  <button type="button" id="authBtn" onclick="openAccountOrLogin()">Sign in</button>
+  <button type="button" onclick="showWish()">Wishlist (<span id="wc">0</span>)</button>
+  <button type="button" class="cta" onclick="openBag()">Bag (<span id="bc">0</span>)</button>
+  <nav id="nav" aria-label="Categories"></nav>
 </header>
 
 <main id="home">
-<section class="hero" id="hero"><h1>Last season’s best.<br>At surplus prices.</h1><p>Premium overstock &amp; end-of-line fashion in India, priced as surplus. Limited quantities per drop.</p><div class="row"><button class="cta" onclick="browse({})">Shop now</button><button class="ghost" onclick="scrollToDrops()">New drops</button></div></section>
-<section><h2>Categories</h2><div class="cats" id="cats"></div></section>
-<section class="soft"><h2>Collections</h2><div class="col-grid" id="collections"></div></section>
-<div id="rails"></div>
-<section id="shop"><h2 id="title">All styles</h2>
-<div class="row"><select id="fc" aria-label="Category"></select><select id="fa" aria-label="Audience"><option value="">All</option><option>Men</option><option>Women</option></select><select id="fs" aria-label="Size"></select>
-<select id="fm" aria-label="Price"><option value="">Any price</option><option value="499">Under ₹499</option><option value="999">Under ₹999</option><option value="1999">Under ₹1,999</option></select>
-<select id="so" aria-label="Sort"><option value="new">Newest</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="off">Biggest discount</option></select>
-<label><input id="fi" type="checkbox"> In stock</label><button onclick="browse({})">Clear</button></div>
-<div class="chips" id="activeFilters"></div>
-<div class="grid" id="grid"><div class="skel-card"><div class="skel skel-line"></div><div class="skel skel-line sm"></div><div class="skel skel-line"></div></div><div class="skel-card"><div class="skel skel-line"></div><div class="skel skel-line sm"></div><div class="skel skel-line"></div></div><div class="skel-card"><div class="skel skel-line"></div><div class="skel skel-line sm"></div><div class="skel skel-line"></div></div><div class="skel-card"><div class="skel skel-line"></div><div class="skel skel-line sm"></div><div class="skel skel-line"></div></div></div></section>
-<section class="two soft"><div><h2>Why surplus</h2><p>ZINABAR brings together overstock and end-of-line fashion, so good clothes get worn and you pay less. Quantities are limited.</p></div><div><h2>Quality</h2><p>Each product page lists its fabric and details. Check the size guide before ordering.</p></div></section>
+  <!-- Hero Slider -->
+  <section class="hero" aria-label="Featured surplus drops">
+    <div class="slides" id="heroSlides"></div>
+    <div class="hero-ui">
+      <button type="button" class="hero-arrow" aria-label="Previous slide" onclick="stepSlide(-1)">‹</button>
+      <div id="heroDots" class="row" style="margin:0"></div>
+      <button type="button" class="hero-arrow" aria-label="Next slide" onclick="stepSlide(1)">›</button>
+    </div>
+  </section>
+
+  <!-- 1. New Arrivals -->
+  <section id="new-arrivals">
+    <div class="sec-head">
+      <h2>New Arrivals</h2>
+      <button type="button" class="link-btn" onclick="browse({sort:'new'})">Shop all new</button>
+    </div>
+    <div class="rail" id="railNew"></div>
+  </section>
+
+  <!-- 2. Shop by Category -->
+  <section class="soft" id="categories-section">
+    <div class="sec-head">
+      <h2>Shop by Category</h2>
+      <div class="row" style="margin:0">
+        <button type="button" onclick="browse({aud:'Men'})">Men</button>
+        <button type="button" onclick="browse({aud:'Women'})">Women</button>
+        <button type="button" onclick="browse({aud:'Kids'})">Kids</button>
+        <button type="button" onclick="browse({cat:'Accessories'})">Accessories</button>
+      </div>
+    </div>
+    <div class="cat-grid" id="catTiles"></div>
+  </section>
+
+  <!-- 3. Clearance / Biggest Discounts -->
+  <section id="clearance">
+    <div class="sec-head">
+      <h2>Clearance / Biggest Discounts</h2>
+      <button type="button" class="link-btn" onclick="browse({sort:'off'})">View all deals</button>
+    </div>
+    <div class="rail" id="railClearance"></div>
+  </section>
+
+  <!-- 4. Limited Drops and Under ₹999 Banners -->
+  <section class="soft">
+    <div class="banners">
+      <div class="banner" style="background-image:url('collections/jackets.jpg')">
+        <h2>Limited Drops</h2>
+        <p style="margin:0 0 14px;max-width:36ch;color:#f3f2ef">End-of-line outerwear, heavyweight tees &amp; hoodies in small-batch runs.</p>
+        <button type="button" class="cta" onclick="browse({drop:true})">Shop limited drops</button>
+      </div>
+      <div class="banner light">
+        <h2>Under ₹999</h2>
+        <p style="margin:0 0 14px;max-width:36ch">Everyday streetwear staples and accessories priced under ₹999.</p>
+        <div class="row" style="margin:0">
+          <button type="button" class="cta" onclick="browse({max:999})">Shop under ₹999</button>
+          <button type="button" onclick="browse({max:499})">Under ₹499</button>
+          <button type="button" onclick="browse({max:1999})">Under ₹1,999</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Best Sellers (rendered only when real sales exist) -->
+  <section id="best-sellers" hidden>
+    <div class="sec-head"><h2>Best Sellers</h2></div>
+    <div class="rail" id="railBest"></div>
+  </section>
+
+  <!-- Full Catalog & Filters -->
+  <section id="shop">
+    <div class="filter-bar-top">
+      <h2 id="title" style="margin:0">All styles</h2>
+      <div class="row" style="margin:0">
+        <button type="button" class="mob-filter-btn" onclick="openFilters()">Filters <span id="mobFCount"></span></button>
+        <select id="so" aria-label="Sort products">
+          <option value="new">Newest</option>
+          <option value="low">Price: low to high</option>
+          <option value="high">Price: high to low</option>
+          <option value="off">Biggest discount</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="filter-backdrop" id="filterBackdrop" onclick="closeFilters()"></div>
+    <aside class="filter-panel" id="filterPanel" aria-label="Product filters">
+      <div class="filter-head-mob">
+        <h3 style="margin:0">Filters</h3>
+        <button type="button" onclick="closeFilters()">Done</button>
+      </div>
+      <div class="filter-grid">
+        <div class="filter-field"><label for="fc">Category</label><select id="fc"></select></div>
+        <div class="filter-field"><label for="fa">Audience</label><select id="fa"><option value="">All</option><option>Men</option><option>Women</option><option>Unisex</option><option>Kids</option></select></div>
+        <div class="filter-field"><label for="fs">Size</label><select id="fs"></select></div>
+        <div class="filter-field"><label for="fcol">Colour</label><select id="fcol"></select></div>
+        <div class="filter-field"><label for="fm">Price tier</label><select id="fm"><option value="">Any price</option><option value="499">Under ₹499</option><option value="999">Under ₹999</option><option value="1999">Under ₹1,999</option></select></div>
+        <div class="filter-field"><label>Price range (₹)</label><div class="price-pair"><input id="fmin" type="number" min="0" placeholder="Min" aria-label="Minimum price"><input id="fmax" type="number" min="0" placeholder="Max" aria-label="Maximum price"></div></div>
+        <div class="filter-field"><label for="fdisc">Discount</label><select id="fdisc"><option value="">Any discount</option><option value="30">30% off or more</option><option value="50">50% off or more</option><option value="60">60% off or more</option></select></div>
+        <div class="filter-field"><label><input id="fi" type="checkbox"> In stock only</label><button type="button" style="width:100%" onclick="browse({})">Clear all</button></div>
+      </div>
+    </aside>
+
+    <div class="chips" id="activeFilters"></div>
+    <div class="grid" id="grid">
+      <div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line"></div><div class="skel skel-line sm"></div></div>
+      <div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line"></div><div class="skel skel-line sm"></div></div>
+      <div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line"></div><div class="skel skel-line sm"></div></div>
+      <div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line"></div><div class="skel skel-line sm"></div></div>
+    </div>
+  </section>
+
+  <!-- 6. About ZINABAR -->
+  <section class="soft" id="about">
+    <div class="two">
+      <div>
+        <h2>About ZINABAR</h2>
+        <p><b>Last season’s best. At surplus prices.</b></p>
+        <p>ZINABAR curates authentic export overstock and end-of-line streetwear across India so well-made garments get worn instead of wasted—and you pay fair surplus prices in ₹.</p>
+      </div>
+      <div>
+        <h3>Quality &amp; Transparency</h3>
+        <p>Every piece lists its fabric weight, measurements, and available sizing honestly. Products labelled <b>Demo</b> are placeholder showcase items until replaced with live warehouse stock.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Email Signup -->
+  <section id="signup">
+    <div class="nl-box">
+      <h2>Get Drop Alerts</h2>
+      <p style="margin:0;color:var(--muted)">Sign up for new surplus arrivals and clearance restocks. No spam.</p>
+      <form class="nl-form" onsubmit="sendNewsletter(event)" novalidate>
+        <input id="nlEmail" type="email" required placeholder="Enter your email address" aria-label="Email address for drop alerts">
+        <button type="submit" class="cta">Notify me</button>
+      </form>
+      <p id="nlMsg" class="red" role="status" style="margin:8px 0 0;min-height:1.2em"></p>
+    </div>
+  </section>
 </main>
+
 <main id="product" hidden></main>
 <main id="page" hidden></main>
 
 <footer>
   <div class="ft-grid">
-    <div class="ft-col"><b>ZINABAR</b><p style="color:#d6d4d0;margin:0 0 8px">Last season’s best. At surplus prices.</p><p style="color:#b5b3ae;font-size:13px;margin:0">Premium overstock &amp; end-of-line fashion across India. Prices in ₹.</p></div>
-    <div class="ft-col"><h3>Shop</h3><a href="#new-drops" onclick="scrollToDrops()">New drops</a><button type="button" onclick="browse({max:499})">Under ₹499</button><button type="button" onclick="browse({max:999})">Under ₹999</button><button type="button" onclick="browse({max:1999})">Under ₹1,999</button><button type="button" onclick="browse({aud:'Men'})">Men</button><button type="button" onclick="browse({aud:'Women'})">Women</button></div>
-    <div class="ft-col"><h3>Help &amp; Policies</h3><a href="#contact">Contact</a><a href="#shipping">Shipping</a><a href="#returns">Returns</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a></div>
+    <div class="ft-col">
+      <b>ZINABAR</b>
+      <p style="color:#d6d4d0;margin:0 0 8px">Last season’s best. At surplus prices.</p>
+      <p style="color:#b5b3ae;font-size:13px;margin:0">Modern Indian streetwear surplus. All prices in ₹.</p>
+    </div>
+    <div class="ft-col">
+      <h3>Shop</h3>
+      <a href="#new-arrivals" onclick="scrollToEl('new-arrivals')">New Arrivals</a>
+      <a href="#clearance" onclick="scrollToEl('clearance')">Clearance Deals</a>
+      <button type="button" onclick="browse({max:999})">Under ₹999</button>
+      <button type="button" onclick="browse({aud:'Men'})">Men</button>
+      <button type="button" onclick="browse({aud:'Women'})">Women</button>
+      <button type="button" onclick="browse({aud:'Kids'})">Kids</button>
+    </div>
+    <div class="ft-col">
+      <h3>Support</h3>
+      <a href="#contact">Contact</a>
+      <a href="#faq">FAQ</a>
+      <a href="#track">Track Order</a>
+      <a href="#shipping">Shipping Policy</a>
+      <a href="#returns">Return Policy</a>
+      <a href="#privacy">Privacy Policy</a>
+      <a href="#terms">Terms of Service</a>
+    </div>
+    <div class="ft-col">
+      <h3>Social</h3>
+      <a href="https://instagram.com/zinabar.placeholder" target="_blank" rel="noopener noreferrer">Instagram (placeholder)</a>
+      <a href="https://x.com/zinabar_placeholder" target="_blank" rel="noopener noreferrer">X / Twitter (placeholder)</a>
+      <a href="https://youtube.com/@zinabar_placeholder" target="_blank" rel="noopener noreferrer">YouTube (placeholder)</a>
+    </div>
   </div>
-  <div class="ft-base"><span>© ZINABAR India. Surplus fashion in limited quantities.</span><span>Prices in ₹ · Free standard delivery above ₹1,999</span></div>
+  <div class="ft-base">
+    <span>© ZINABAR India. Surplus streetwear in limited quantities.</span>
+    <span>Free standard delivery above ₹1,999</span>
+  </div>
 </footer>
 
-<dialog id="box"><div id="boxBody"></div><button onclick="box.close()">Close</button></dialog>
-<dialog id="bagDrawer" class="drawer" aria-label="Shopping bag"><div class="dr-head"><h2>Your bag</h2><button type="button" onclick="bagDrawer.close()" aria-label="Close bag">Close</button></div><div class="dr-body" id="bagBody"></div></dialog>
+<dialog id="box"><div id="boxBody"></div><button type="button" onclick="box.close()">Close</button></dialog>
+<dialog id="bagDrawer" class="drawer" aria-label="Shopping bag">
+  <div class="dr-head"><h2>Your bag</h2><button type="button" onclick="bagDrawer.close()" aria-label="Close bag">Close</button></div>
+  <div class="dr-body" id="bagBody"></div>
+</dialog>
 
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-<script>
-// Paste your Razorpay TEST Key ID. Never put the Key Secret here.
-const RAZORPAY_KEY_ID="rzp_test_XXXXXXXXXXXX";
-const HERO_IMAGE="collections/hero.jpg";
-const RETURNS="See our <a href=\"#returns\">Returns policy</a> for full details (placeholder terms pending store confirmation).";
-const CATS=["Oversized Tees","Shirts","Hoodies","Sweatshirts","Jeans","Cargos","Jackets","Footwear","Accessories","Dresses","Tops","Ethnic","Bags","Kids"];
-const CAT_IMG={"Oversized Tees":"collections/oversized-tees.jpg","Shirts":"collections/shirts.jpg","Hoodies":"collections/hoodies.jpg","Sweatshirts":"collections/sweatshirts.jpg","Jeans":"collections/jeans.jpg","Cargos":"collections/cargos.jpg","Jackets":"collections/jackets.jpg","Footwear":"collections/footwear.jpg","Accessories":"collections/accessories.jpg","Dresses":"collections/dresses.jpg","Tops":"collections/tops.jpg","Ethnic":"collections/ethnic.jpg","Bags":"collections/bags.jpg","Kids":"collections/kids.jpg"};
-const SHIP=[["Standard delivery, 4 to 6 days",79],["Express delivery, 1 to 2 days",149],["Same-day local, selected PIN codes",199],["Store pickup",0]];
+<script type="module">
+import { CATS, CAT_IMG, PROD_IMG, DEFAULT_ITEMS } from "./data/catalog.js";
+
+let RAZORPAY_KEY_ID = "rzp_test_XXXXXXXXXXXX";
+const RETURNS = "See our <a href=\"#returns\">Return Policy</a> for full details (placeholder terms pending store confirmation).";
+const SHIP = [["Standard delivery, 4 to 6 days",79],["Express delivery, 1 to 2 days",149],["Same-day local, selected PIN codes",199],["Store pickup",0]];
+const HERO_SLIDES = [
+  { img: "collections/hero.jpg", title: "Last season’s best.<br>At surplus prices.", sub: "Premium overstock & end-of-line Indian streetwear. Limited quantities per drop.", cta: "Shop now", action: () => browse({}) },
+  { img: "collections/jackets.jpg", title: "End-of-line<br>Outerwear.", sub: "Heavyweight jackets, hoodies & cargos priced up to 65% off retail.", cta: "Shop clearance", action: () => browse({ sort: "off" }) },
+  { img: "collections/dresses.jpg", title: "Women &amp;<br>Unisex Drops.", sub: "Clean surplus cuts, cotton poplin, and everyday accessories under ₹999.", cta: "Shop under ₹999", action: () => browse({ max: 999 }) }
+];
 
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const rs=n=>"₹"+n.toLocaleString("en-IN");
+const rs=n=>"₹"+Number(n||0).toLocaleString("en-IN");
 
-const free=c=>["Accessories","Bags"].includes(c)?{Free:5}:c==="Footwear"?{7:2,8:2,9:2}:{S:2,M:2,L:2,XL:1};
-const inferAud=c=>["Dresses","Tops"].includes(c)?"Women":["Accessories","Bags","Footwear","Oversized Tees","Hoodies","Sweatshirts"].includes(c)?"Unisex":"Men";
-const PROD_IMG={"Oversized Tees":"products/oversized-tees.jpg","Shirts":"products/shirts.jpg","Hoodies":"products/hoodies.jpg","Sweatshirts":"products/sweatshirts.jpg","Jeans":"products/jeans.jpg","Cargos":"products/cargos.jpg","Jackets":"products/jackets.jpg","Footwear":"products/footwear.jpg","Accessories":"products/accessories.jpg","Dresses":"products/dresses.jpg"};
-const defaultImgs=c=>[PROD_IMG[c],CAT_IMG[c]].filter(Boolean);
-const SAMPLE_META={
-  "Oversized Tees":{fabric:"100% combed cotton, 240 GSM",desc:"Drop-shoulder boxy fit from last season's export surplus run."},
-  "Shirts":{fabric:"100% cotton Oxford weave",desc:"Structured collar button-down from end-of-line production."},
-  "Hoodies":{fabric:"Cotton-blend brushed fleece, 360 GSM",desc:"Heavyweight panelled fleece hoodie with double-lined hood."},
-  "Jeans":{fabric:"100% rigid cotton denim, 13 oz",desc:"Relaxed wide-leg silhouette with contrast topstitching."},
-  "Cargos":{fabric:"Cotton ripstop twill",desc:"Multi-pocket utility cargos with adjustable hems."},
-  "Jackets":{fabric:"Water-repellent nylon shell, mesh lining",desc:"Colour-blocked zip blouson in limited surplus sizing."},
-  "Footwear":{fabric:"Full-grain leather & suede upper, rubber cupsole",desc:"Low-top court sneaker from small-batch surplus stock."},
-  "Accessories":{fabric:"100% cotton corduroy",desc:"Six-panel unstructured cap with metal buckle strap."},
-  "Dresses":{fabric:"100% crisp cotton poplin",desc:"Wrap-front shirt dress with contrast tie waist belt."},
-  "Tops":{fabric:"95% cotton, 5% elastane rib knit",desc:"Fitted everyday rib top in end-of-line colourway."},
-  "Bags":{fabric:"Heavy 16 oz cotton canvas with leatherette trim",desc:"Structured daily carryall with zip closure."}
+let items = load("items_v2", null) || structuredClone(DEFAULT_ITEMS);
+let bag = load("bag", {}), wish = load("wish", []), orders = load("orders", []);
+let wishOnly = false, dropOnly = false;
+let cardSel = {};
+let pCurId = null, pImgIdx = 0, pSize = "", pColor = "";
+let slideIdx = 0, slideTimer = null;
+let fbConfig = null, fbAuth = null, fbUser = null;
+
+const total = p => Object.values(p.sizes || {}).reduce((a, b) => a + b, 0);
+const off = p => Math.max(0, Math.round((1 - p.price / p.mrp) * 100));
+const find = id => items.find(p => p.id == id);
+const firstSize = p => Object.keys(p.sizes || {}).find(s => p.sizes[s] > 0) || "";
+const firstColor = p => (p.colors && p.colors[0]?.name) || "";
+const getSel = p => {
+  const cur = cardSel[p.id] || {};
+  const s = (cur.s && p.sizes?.[cur.s] > 0) ? cur.s : firstSize(p);
+  const c = cur.c || firstColor(p);
+  return { s, c };
 };
-let items=load("items",null)||[["Boxy heavyweight tee","Oversized Tees",449,999,"Men",true],["Oxford shirt","Shirts",599,1799,"Men",false],["Fleece hoodie","Hoodies",999,2499,"Unisex",true],["Wide-leg jeans","Jeans",999,2999,"Men",false],["Six-pocket cargos","Cargos",899,2199,"Men",false],["Utility jacket","Jackets",1299,3999,"Men",true],["Canvas sneakers","Footwear",799,1999,"Unisex",false],["Cotton cap","Accessories",299,799,"Unisex",false],["Belted poplin shirt dress","Dresses",899,2499,"Women",true],["Ribbed knit crop top","Tops",449,1199,"Women",true],["Canvas structured tote","Bags",1199,2999,"Women",false]].map((a,i)=>({id:i+1,name:a[0],cat:a[1],price:a[2],mrp:a[3],audience:a[4],drop:a[5],sample:true}));
-// Upgrade items saved by the previous version
-items=items.map(p=>{const cur=p.imgs||(p.img?[p.img]:[]);const meta=SAMPLE_META[p.cat]||{};return{...p,audience:p.audience||inferAud(p.cat),sizes:p.sizes||free(p.cat),imgs:cur.length?cur:(p.sample?defaultImgs(p.cat):[]),fabric:p.fabric||meta.fabric||"",desc:p.desc||meta.desc||""}});
-let bag=load("bag",{}),wish=load("wish",[]),orders=load("orders",[]),wishOnly=false;
 
-const total=p=>Object.values(p.sizes).reduce((a,b)=>a+b,0);
-const off=p=>Math.round((1-p.price/p.mrp)*100);
-const find=id=>items.find(p=>p.id==id);
-const first=p=>Object.keys(p.sizes).find(s=>p.sizes[s]>0);
-for(const k of Object.keys(bag)) if(!k.includes("|")){const p=find(k);if(p&&first(p))bag[k+"|"+first(p)]=bag[k];delete bag[k]}
-const lines=()=>Object.entries(bag).map(([k,n])=>{const[id,s]=k.split("|"),p=find(id);return p&&p.sizes[s]>0?{k,p,s,n:Math.min(n,p.sizes[s])}:null}).filter(Boolean);
-const sub=()=>lines().reduce((a,l)=>a+l.p.price*l.n,0);
-const save=()=>[store("items",items),store("bag",bag),store("wish",wish),store("orders",orders)].every(Boolean);
-
-const img=p=>p.imgs[0]?`<img loading="lazy" decoding="async" width="720" height="720" src="${esc(p.imgs[0])}" alt="${esc(p.name)}">`:"Photo coming soon";
-const price=p=>`<b>${rs(p.price)}</b><s>${rs(p.mrp)}</s><span class="red">${off(p)}% off</span>`;
-const stock=p=>!total(p)?"Sold out":total(p)<=3?`Only ${total(p)} left`:"In stock";
-const card=p=>{const saved=wish.includes(p.id);const sz=Object.keys(p.sizes).filter(s=>p.sizes[s]>0).map(esc).join(" · ")||"Out of stock";return`<article class="card"><div class="card-head"><a class="card-title" href="#p-${p.id}">${esc(p.name)}</a><button type="button" class="wish-btn" onclick="like(${p.id})" aria-pressed="${saved}" aria-label="${saved?"Remove from wishlist":"Save to wishlist"}">${saved?"♥":"♡"}</button></div><div>${price(p)}</div><div class="card-meta">${sz} · <span class="red">${stock(p)}</span></div><div class="row"><select aria-label="Size for ${esc(p.name)}">${opts(p)}</select><button class="cta" ${total(p)?"":"disabled"} onclick="add(${p.id},this.previousElementSibling.value)">Quick add</button></div></article>`};
-const opts=p=>Object.entries(p.sizes).map(([s,n])=>`<option value="${esc(s)}" ${n?"":"disabled"}>${esc(s)}</option>`).join("");
-
-function add(id,s){const p=find(id),k=id+"|"+s,n=bag[k]||0;if(!p||!(p.sizes[s]>n))return toast("No more stock in that size.");bag[k]=n+1;save();render();openBag()}
-function like(id){wish=wish.includes(id)?wish.filter(x=>x!==id):[...wish,id];save();render()}
-function qty(k,d){const[id,s]=k.split("|");const p=find(id);bag[k]=p?Math.min((bag[k]||0)+d,p.sizes[s]):0;if(bag[k]<1)delete bag[k];save();render();openBag()}
-function rmLine(k){delete bag[k];save();render();openBag()}
-function show(html){$("boxBody").innerHTML=html;if(!box.open)box.showModal()}
-function toast(t){show(`<p>${esc(t)}</p>`)}
-
-function browse(f){wishOnly=!!f.wish;$("q").value="";$("fc").value=f.cat||"";$("fa").value=f.aud||"";$("fs").value="";$("fm").value=f.max||"";$("fi").checked=false;if(location.hash)history.pushState("",document.title,location.pathname+location.search);render();$("shop").scrollIntoView()}
-function scrollToDrops(){if(location.hash)history.pushState("",document.title,location.pathname+location.search);route();($("new-drops")||$("shop")).scrollIntoView()}
-const showWish=()=>browse({wish:true});
-const matchAud=(p,a)=>!a||p.audience===a||p.audience==="Unisex";
-
-function renderCollections(){
-  const cols=[
-    {t:"Under ₹499",sub:`${items.filter(p=>p.price<499).length} surplus finds`,img:"collections/oversized-tees.jpg",f:{max:499}},
-    {t:"Under ₹999",sub:`${items.filter(p=>p.price<999).length} surplus finds`,img:"collections/cargos.jpg",f:{max:999}},
-    {t:"Under ₹1,999",sub:`${items.filter(p=>p.price<1999).length} surplus finds`,img:"collections/jackets.jpg",f:{max:1999}},
-    {t:"Men",sub:`${items.filter(p=>matchAud(p,"Men")).length} styles`,img:"collections/shirts.jpg",f:{aud:"Men"},show:items.some(p=>matchAud(p,"Men"))},
-    {t:"Women",sub:`${items.filter(p=>matchAud(p,"Women")).length} styles`,img:"collections/dresses.jpg",f:{aud:"Women"},show:items.some(p=>matchAud(p,"Women"))},
-    {t:"Accessories",sub:`${items.filter(p=>p.cat==="Accessories").length} styles`,img:"collections/accessories.jpg",f:{cat:"Accessories"},show:items.some(p=>p.cat==="Accessories")}
-  ].filter(c=>c.show!==false);
-  $("collections").innerHTML=cols.map(c=>`<button class="col-card" onclick='browse(${JSON.stringify(c.f)})'><img loading="lazy" decoding="async" width="600" height="600" src="${c.img}" alt="${esc(c.t)}"><span><b>${esc(c.t)}</b><small>${esc(c.sub)}</small></span></button>`).join("");
+for (const k of Object.keys(bag)) {
+  const parts = k.split("|");
+  if (parts.length === 1) {
+    const p = find(parts[0]);
+    if (p && firstSize(p)) bag[`${p.id}|${firstSize(p)}|${firstColor(p)}`] = bag[k];
+    delete bag[k];
+  } else if (parts.length === 2) {
+    const p = find(parts[0]);
+    if (p) bag[`${parts[0]}|${parts[1]}|${firstColor(p)}`] = bag[k];
+    delete bag[k];
+  }
 }
 
-function render(){
-  renderCollections();
-  const newest=[...items].sort((a,b)=>b.id-a.id);
-  const sizes=[...new Set(items.flatMap(p=>Object.keys(p.sizes)))],cur=$("fs").value;
-  $("fs").innerHTML='<option value="">All sizes</option>'+sizes.map(s=>`<option>${esc(s)}</option>`).join("");$("fs").value=cur;
-  const q=$("q").value.toLowerCase(),c=$("fc").value,a=$("fa").value,s=$("fs").value,m=+$("fm").value;
-  const list=newest.filter(p=>(!wishOnly||wish.includes(p.id))&&(!c||p.cat===c)&&matchAud(p,a)&&(!s||p.sizes[s]>0)&&(!m||p.price<m)&&(!$("fi").checked||total(p))&&(p.name+" "+p.cat+" "+(p.audience||"")).toLowerCase().includes(q));
-  const so=$("so").value;
-  if(so!=="new")list.sort((a,b)=>so==="low"?a.price-b.price:so==="high"?b.price-a.price:off(b)-off(a));
-  $("title").textContent=wishOnly?"Wishlist":[a,c,m?`Under ₹${m.toLocaleString("en-IN")}`:""].filter(Boolean).join(" · ")||"All styles";
-  const chips=[wishOnly?"Wishlist":null,q?`Search: "${q}"`:null,c||null,a||null,s?`Size: ${s}`:null,m?`Under ₹${m.toLocaleString("en-IN")}`:null,$("fi").checked?"In stock only":null].filter(Boolean);
-  $("activeFilters").innerHTML=`<span class="card-meta">${list.length} style${list.length===1?"":"s"}</span>`+chips.map(ch=>`<span class="chip">${esc(ch)}</span>`).join("")+(chips.length?`<button onclick="browse({})">Reset filters</button>`:"");
-  $("grid").innerHTML=list.map(card).join("")||`<div class="empty"><h3>No matching styles</h3><p>${wishOnly?"Your wishlist is empty or filtered out.":"Nothing matches "+(chips.length?chips.map(esc).join(", "):"these filters")+"."}</p><button class="cta" onclick="browse({})">Browse all styles</button></div>`;
-  const sold=id=>orders.filter(o=>o.status!=="Cancelled").flatMap(o=>o.lines).filter(l=>l.id===id).reduce((a,l)=>a+l.n,0);
-  const drops=newest.filter(p=>p.drop);
-  const bigOff=[...items].sort((x,y)=>off(y)-off(x));
-  $("rails").innerHTML=[
-    ["New drops",drops.length?drops:newest,"new-drops"],
-    ["Biggest discounts",bigOff,"biggest-discounts"],
-    ["Trending now",newest.filter(p=>p.trend)],
-    ["Best sellers",newest.filter(p=>sold(p.id)).sort((x,y)=>sold(y.id)-sold(x.id))],
-    ["Limited stock",newest.filter(p=>total(p)&&total(p)<=3)]
-  ].filter(r=>r[1].length).map(([t,l,id])=>`<section${id?` id="${id}"`:""}><h2>${t}</h2><div class="grid">${l.slice(0,4).map(card).join("")}</div></section>`).join("");
-  $("bc").textContent=lines().reduce((a,l)=>a+l.n,0);$("wc").textContent=wish.filter(find).length;
+const lines = () => Object.entries(bag).map(([k, n]) => {
+  const [id, s, c = ""] = k.split("|");
+  const p = find(id);
+  return p && p.sizes?.[s] > 0 ? { k, p, s, c, n: Math.min(n, p.sizes[s]) } : null;
+}).filter(Boolean);
+const sub = () => lines().reduce((a, l) => a + l.p.price * l.n, 0);
+const save = () => [store("items_v2", items), store("bag", bag), store("wish", wish), store("orders", orders)].every(Boolean);
+
+const imgTag = (src, cls, alt, fb) =>
+  `<img class="${cls}" loading="lazy" decoding="async" width="700" height="875" src="${esc(src)}" alt="${esc(alt)}" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='${esc(fb)}'}">`;
+
+const card = p => {
+  const saved = wish.includes(p.id);
+  const soldOut = total(p) === 0;
+  const sel = getSel(p);
+  const fb = p.fallback || PROD_IMG[p.cat] || CAT_IMG[p.cat] || "collections/hero.jpg";
+  const img1 = p.imgs?.[0] || fb;
+  const img2 = p.imgs?.[1] || img1;
+  const disc = off(p);
+  const swatchesHtml = (p.colors || []).map(cl =>
+    `<button type="button" class="swatch" style="background:${esc(cl.hex)}" title="${esc(cl.name)}" aria-label="Colour ${esc(cl.name)}" aria-pressed="${cl.name === sel.c}" onclick="pickColor(${p.id},'${esc(cl.name)}',this)"></button>`
+  ).join("");
+  const sizeBtnsHtml = Object.entries(p.sizes || {}).map(([sz, qtyLeft]) =>
+    `<button type="button" class="csz" role="radio" aria-checked="${sz === sel.s}" ${qtyLeft > 0 ? "" : "disabled"} onclick="pickCardSize(${p.id},'${esc(sz)}',this)">${esc(sz)}</button>`
+  ).join("");
+
+  return `<article class="card" data-pid="${p.id}">
+    <div class="card-media">
+      <div class="badges">
+        ${disc > 0 ? `<span class="badge">-${disc}%</span>` : ""}
+        ${p.demo ? `<span class="badge demo">Demo</span>` : ""}
+        ${soldOut ? `<span class="badge sold">Sold out</span>` : ""}
+      </div>
+      <a class="pic" href="#p-${p.id}" aria-label="View ${esc(p.name)}">
+        ${imgTag(img1, "img-1", p.name, fb)}
+        ${imgTag(img2, "img-2", `${p.name} alternate view`, fb)}
+      </a>
+    </div>
+    <div class="card-head">
+      <a class="card-title" href="#p-${p.id}">${esc(p.name)}</a>
+      <button type="button" class="wish-btn" onclick="like(${p.id})" aria-pressed="${saved}" aria-label="${saved ? "Remove from wishlist" : "Save to wishlist"}">${saved ? "♥" : "♡"}</button>
+    </div>
+    <div class="card-price"><b>${rs(p.price)}</b><s>${rs(p.mrp)}</s><span class="red">${disc}% off</span></div>
+    ${swatchesHtml ? `<div class="swatches" role="group" aria-label="Colours for ${esc(p.name)}">${swatchesHtml}</div>` : ""}
+    <div class="card-sizes" role="radiogroup" aria-label="Sizes for ${esc(p.name)}">${sizeBtnsHtml}</div>
+    <button type="button" class="cta" ${soldOut ? "disabled" : ""} onclick="addCard(${p.id})">${soldOut ? "Sold out" : "Add to bag"}</button>
+  </article>`;
+};
+
+function pickColor(id, colorName, btn) {
+  cardSel[id] = { ...(cardSel[id] || {}), c: colorName };
+  const wrap = btn?.closest(".swatches");
+  if (wrap) wrap.querySelectorAll(".swatch").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+}
+
+function pickCardSize(id, sz, btn) {
+  cardSel[id] = { ...(cardSel[id] || {}), s: sz };
+  const wrap = btn?.closest(".card-sizes");
+  if (wrap) wrap.querySelectorAll(".csz").forEach(b => b.setAttribute("aria-checked", String(b === btn)));
+}
+
+function addCard(id) {
+  const p = find(id);
+  if (!p) return;
+  const sel = getSel(p);
+  if (!sel.s) return toast("This item is sold out.");
+  add(id, sel.s, sel.c);
+}
+
+function add(id, s, c = "") {
+  const p = find(id);
+  const col = c || firstColor(p);
+  const k = `${id}|${s}|${col}`;
+  const n = bag[k] || 0;
+  if (!p || !(p.sizes?.[s] > n)) return toast("No more stock available in that size.");
+  bag[k] = n + 1;
+  save(); render(); openBag();
+}
+
+function like(id) {
+  wish = wish.includes(id) ? wish.filter(x => x !== id) : [...wish, id];
+  save(); render();
+}
+
+function qty(k, d) {
+  const [id, s] = k.split("|");
+  const p = find(id);
+  bag[k] = p ? Math.min((bag[k] || 0) + d, p.sizes[s]) : 0;
+  if (bag[k] < 1) delete bag[k];
+  save(); render(); openBag();
+}
+
+function rmLine(k) {
+  delete bag[k]; save(); render(); openBag();
+}
+
+function show(html) { $("boxBody").innerHTML = html; if (!box.open) box.showModal(); }
+function toast(t) { show(`<p>${esc(t)}</p>`); }
+
+function openFilters() {
+  $("filterPanel").classList.add("open");
+  $("filterBackdrop").classList.add("open");
+}
+function closeFilters() {
+  $("filterPanel").classList.remove("open");
+  $("filterBackdrop").classList.remove("open");
+}
+
+function browse(f = {}) {
+  wishOnly = Boolean(f.wish);
+  dropOnly = Boolean(f.drop);
+  $("q").value = "";
+  $("fc").value = f.cat || "";
+  $("fa").value = f.aud || "";
+  $("fs").value = f.size || "";
+  $("fcol").value = f.color || "";
+  $("fm").value = f.max || "";
+  $("fmin").value = f.min || "";
+  $("fmax").value = "";
+  $("fdisc").value = f.disc || "";
+  $("fi").checked = Boolean(f.inStock);
+  if (f.sort) $("so").value = f.sort;
+  if (location.hash) history.pushState("", document.title, location.pathname + location.search);
+  render();
+  $("shop").scrollIntoView();
+}
+function scrollToEl(id) {
+  if (location.hash) history.pushState("", document.title, location.pathname + location.search);
+  route();
+  $(id)?.scrollIntoView();
+}
+const showWish = () => browse({ wish: true });
+const matchAud = (p, a) => !a || p.audience === a || (a !== "Kids" && p.audience === "Unisex");
+
+function clearFilter(key) {
+  if (key === "wish") wishOnly = false;
+  else if (key === "drop") dropOnly = false;
+  else if (key === "priceRange") { $("fmin").value = ""; $("fmax").value = ""; }
+  else if (key === "fi") $("fi").checked = false;
+  else if ($(key)) $(key).value = "";
+  render();
+}
+
+function renderCatTiles() {
+  $("catTiles").innerHTML = CATS.map(c => {
+    const count = items.filter(p => p.cat === c).length;
+    return `<button type="button" class="cat-tile" onclick="browse({cat:'${esc(c)}'})">
+      <img loading="lazy" decoding="async" width="600" height="600" src="${CAT_IMG[c]}" alt="${esc(c)}">
+      <span><b>${esc(c)}</b><small>${count} styles</small></span>
+    </button>`;
+  }).join("");
+}
+
+function render() {
+  renderCatTiles();
+  const newest = [...items].sort((a, b) => b.id - a.id);
+
+  const sizes = [...new Set(items.flatMap(p => Object.keys(p.sizes || {})))];
+  const curS = $("fs").value;
+  $("fs").innerHTML = '<option value="">All sizes</option>' + sizes.map(s => `<option>${esc(s)}</option>`).join("");
+  $("fs").value = curS;
+
+  const colors = [...new Set(items.flatMap(p => (p.colors || []).map(c => c.name)))].sort();
+  const curC = $("fcol").value;
+  $("fcol").innerHTML = '<option value="">All colours</option>' + colors.map(c => `<option>${esc(c)}</option>`).join("");
+  $("fcol").value = curC;
+
+  const q = $("q").value.trim().toLowerCase();
+  const c = $("fc").value, a = $("fa").value, s = $("fs").value, col = $("fcol").value;
+  const maxTier = +$("fm").value;
+  const minP = $("fmin").value !== "" ? +$("fmin").value : 0;
+  const maxP = $("fmax").value !== "" ? +$("fmax").value : 0;
+  const discMin = +$("fdisc").value;
+  const inStockOnly = $("fi").checked;
+
+  const list = newest.filter(p =>
+    (!wishOnly || wish.includes(p.id)) &&
+    (!dropOnly || p.drop) &&
+    (!c || p.cat === c) &&
+    matchAud(p, a) &&
+    (!s || (p.sizes?.[s] || 0) > 0) &&
+    (!col || (p.colors || []).some(cl => cl.name === col)) &&
+    (!maxTier || p.price < maxTier) &&
+    (!minP || p.price >= minP) &&
+    (!maxP || p.price <= maxP) &&
+    (!discMin || off(p) >= discMin) &&
+    (!inStockOnly || total(p) > 0) &&
+    (!q || (p.name + " " + p.cat + " " + (p.audience || "") + " " + (p.colors || []).map(x => x.name).join(" ")).toLowerCase().includes(q))
+  );
+
+  const so = $("so").value;
+  if (so === "low") list.sort((x, y) => x.price - y.price);
+  else if (so === "high") list.sort((x, y) => y.price - x.price);
+  else if (so === "off") list.sort((x, y) => off(y) - off(x));
+
+  $("title").textContent = wishOnly ? "Wishlist" : dropOnly ? "Limited Drops" : [a, c, maxTier ? `Under ₹${maxTier.toLocaleString("en-IN")}` : ""].filter(Boolean).join(" · ") || "All styles";
+
+  const chipDefs = [
+    wishOnly ? ["Wishlist", "wish"] : null,
+    dropOnly ? ["Limited drops", "drop"] : null,
+    q ? [`Search: "${q}"`, "q"] : null,
+    c ? [c, "fc"] : null,
+    a ? [a, "fa"] : null,
+    s ? [`Size: ${s}`, "fs"] : null,
+    col ? [`Colour: ${col}`, "fcol"] : null,
+    maxTier ? [`Under ₹${maxTier.toLocaleString("en-IN")}`, "fm"] : null,
+    (minP || maxP) ? [`₹${minP || 0}–${maxP ? "₹" + maxP : "∞"}`, "priceRange"] : null,
+    discMin ? [`${discMin}%+ off`, "fdisc"] : null,
+    inStockOnly ? ["In stock", "fi"] : null
+  ].filter(Boolean);
+
+  $("mobFCount").textContent = chipDefs.length ? `(${chipDefs.length})` : "";
+  $("activeFilters").innerHTML = `<span class="card-meta">${list.length} style${list.length === 1 ? "" : "s"}</span>` +
+    chipDefs.map(([label, key]) => `<span class="chip">${esc(label)} <button type="button" aria-label="Remove ${esc(label)}" onclick="clearFilter('${key}')">×</button></span>`).join("") +
+    (chipDefs.length ? `<button type="button" onclick="browse({})">Clear all</button>` : "");
+
+  $("grid").innerHTML = list.map(card).join("") ||
+    `<div class="empty"><h3>No matching styles</h3><p>Nothing matches your selected filters. Reset filters to explore all ${items.length} surplus styles.</p><button type="button" class="cta" onclick="browse({})">Clear all filters</button></div>`;
+
+  const drops = newest.filter(p => p.drop);
+  $("railNew").innerHTML = (drops.length ? drops : newest).slice(0, 10).map(card).join("");
+  $("railClearance").innerHTML = [...items].sort((x, y) => off(y) - off(x)).slice(0, 10).map(card).join("");
+
+  const sold = id => orders.filter(o => o.status !== "Cancelled").flatMap(o => o.lines || []).filter(l => l.id === id).reduce((acc, l) => acc + l.n, 0);
+  const best = newest.filter(p => sold(p.id) > 0).sort((x, y) => sold(y.id) - sold(x.id)).slice(0, 8);
+  $("best-sellers").hidden = best.length === 0;
+  if (best.length) $("railBest").innerHTML = best.map(card).join("");
+
+  $("bc").textContent = lines().reduce((acc, l) => acc + l.n, 0);
+  $("wc").textContent = wish.filter(find).length;
   route();
 }
-let pCurId=null,pImgIdx=0,pSize="";
-function setMainImg(i){
-  const p=find(location.hash.slice(3));if(!p||!p.imgs[i])return;
-  pImgIdx=i;
-  const st=$("pStage"),im=$("pMainImg");
-  if(im){im.src=p.imgs[i];st.classList.remove("zoomed");im.style.transformOrigin="center center"}
-  document.querySelectorAll(".p-thumb").forEach((b,idx)=>b.setAttribute("aria-current",String(idx===i)));
+
+function setMainImg(i) {
+  const p = find(location.hash.slice(3));
+  if (!p || !p.imgs?.[i]) return;
+  pImgIdx = i;
+  const st = $("pStage"), im = $("pMainImg");
+  if (im) { im.src = p.imgs[i]; st.classList.remove("zoomed"); im.style.transformOrigin = "center center"; }
+  document.querySelectorAll(".p-thumb").forEach((b, idx) => b.setAttribute("aria-current", String(idx === i)));
 }
-function toggleZoom(e){
-  const st=$("pStage"),im=$("pMainImg"),zb=$("pZoomBtn");if(!st||!im)return;
-  const z=st.classList.toggle("zoomed");
-  if(z&&e&&e.clientX){const r=st.getBoundingClientRect();im.style.transformOrigin=`${((e.clientX-r.left)/r.width)*100}% ${((e.clientY-r.top)/r.height)*100}%`}
-  else if(!z){im.style.transformOrigin="center center"}
-  if(zb)zb.textContent=z?"Reset zoom":"Zoom";
+function toggleZoom(e) {
+  const st = $("pStage"), im = $("pMainImg"), zb = $("pZoomBtn");
+  if (!st || !im) return;
+  const z = st.classList.toggle("zoomed");
+  if (z && e && e.clientX) {
+    const r = st.getBoundingClientRect();
+    im.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`;
+  } else if (!z) im.style.transformOrigin = "center center";
+  if (zb) zb.textContent = z ? "Reset zoom" : "Zoom";
 }
-function panZoom(e){
-  const st=$("pStage"),im=$("pMainImg");if(!st||!im||!st.classList.contains("zoomed"))return;
-  const r=st.getBoundingClientRect();
-  im.style.transformOrigin=`${Math.max(0,Math.min(100,((e.clientX-r.left)/r.width)*100))}% ${Math.max(0,Math.min(100,((e.clientY-r.top)/r.height)*100))}%`;
+function panZoom(e) {
+  const st = $("pStage"), im = $("pMainImg");
+  if (!st || !im || !st.classList.contains("zoomed")) return;
+  const r = st.getBoundingClientRect();
+  im.style.transformOrigin = `${Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100))}% ${Math.max(0, Math.min(100, ((e.clientY - r.top) / r.height) * 100))}%`;
 }
-function pickSize(id,s){
-  const p=find(id);if(!p||!(p.sizes[s]>0))return;
-  pSize=s;
-  document.querySelectorAll(".sz-btn").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.sz===s)));
-  const ps=$("ps"),sk=$("pStock");
-  if(ps)ps.value=s;
-  if(sk){const n=p.sizes[s];sk.textContent=n<=3?`Only ${n} left in ${s} · ${total(p)} total in stock`:`${n} left in ${s} · In stock`}
+function pickSize(id, s) {
+  const p = find(id);
+  if (!p || !(p.sizes?.[s] > 0)) return;
+  pSize = s;
+  document.querySelectorAll(".sz-btn").forEach(b => b.setAttribute("aria-checked", String(b.dataset.sz === s)));
+  if ($("ps")) $("ps").value = s;
 }
-function sizeGuideHtml(cat){
-  if(cat==="Footwear")return`<table><tr><th>UK / IN</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr><tr><th>Foot (cm)</th><td>25.0</td><td>25.8</td><td>26.7</td><td>27.5</td><td>28.3</td></tr></table>`;
-  if(["Accessories","Bags"].includes(cat))return`<p>Free size / One size fits most. Exact strap or crown dimensions are listed in the description where available.</p>`;
-  return`<table><tr><th>Size</th><th>S</th><th>M</th><th>L</th><th>XL</th></tr><tr><th>Chest (in)</th><td>36–38</td><td>38–40</td><td>40–42</td><td>42–44</td></tr><tr><th>Waist (in)</th><td>28–30</td><td>30–32</td><td>32–34</td><td>34–36</td></tr></table><p>Fits vary by brand, especially oversized surplus cuts.</p>`;
+function pickPageColor(cName, btn) {
+  pColor = cName;
+  btn.closest(".swatches")?.querySelectorAll(".swatch").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+  if ($("pColName")) $("pColName").textContent = cName;
 }
-const PAGES={
-  contact:{title:"Contact Us",body:`<p>Questions about sizing, fabric, or an order? Reach out to our team.</p>
-    <div class="notice"><strong>Store details (placeholder):</strong> Replace these placeholders with your official ZINABAR contact details before launch.</div>
+function sizeGuideHtml(cat) {
+  if (cat === "Footwear") return `<table><tr><th>UK / IN</th><th>7</th><th>8</th><th>9</th><th>10</th></tr><tr><th>Foot (cm)</th><td>25.8</td><td>26.7</td><td>27.5</td><td>28.3</td></tr></table>`;
+  if (["Accessories", "Bags"].includes(cat)) return `<p>Free size / One size fits most.</p>`;
+  if (cat === "Kids") return `<table><tr><th>Age</th><th>4Y</th><th>6Y</th><th>8Y</th><th>10Y</th></tr><tr><th>Chest (in)</th><td>23</td><td>25</td><td>27</td><td>29</td></tr></table>`;
+  if (["Jeans", "Cargos"].includes(cat)) return `<table><tr><th>Waist</th><th>28</th><th>30</th><th>32</th><th>34</th></tr><tr><th>Inseam (in)</th><td>30</td><td>30.5</td><td>31</td><td>31.5</td></tr></table>`;
+  return `<table><tr><th>Size</th><th>S</th><th>M</th><th>L</th><th>XL</th></tr><tr><th>Chest (in)</th><td>38–40</td><td>40–42</td><td>42–44</td><td>44–46</td></tr></table><p>Oversized surplus cuts are intentionally relaxed.</p>`;
+}
+
+const PAGES = {
+  contact: {
+    title: "Contact Us",
+    body: `<p>Need sizing help, bulk inquiries, or order support? Reach out to the ZINABAR team.</p>
+    <div class="notice"><strong>Placeholder details:</strong> Replace with your official ZINABAR business contact details before launch.</div>
     <ul>
       <li><b>Email:</b> [support@zinabar-store.example]</li>
       <li><b>WhatsApp / Phone:</b> [+91 98XXX XXXXX]</li>
-      <li><b>Support hours:</b> [Mon–Sat, 10:00 AM – 6:30 PM IST]</li>
-      <li><b>Studio / Dispatch address:</b> [ZINABAR Surplus Warehouse, Street Address, City, State – PIN]</li>
+      <li><b>Hours:</b> [Mon–Sat, 10:00 AM – 6:30 PM IST]</li>
+      <li><b>Studio / Dispatch:</b> [ZINABAR Studio, Street Address, City, State – PIN]</li>
     </ul>
     <h3>Send a message</h3>
     <form onsubmit="sendContact(event)" novalidate>
       <div class="field"><label for="ct-nm">Name</label><input id="ct-nm" name="nm" required placeholder="Your name"></div>
       <div class="field"><label for="ct-em">Email</label><input id="ct-em" name="em" type="email" required placeholder="you@example.com"></div>
       <div class="field"><label for="ct-ms">Message</label><textarea id="ct-ms" name="ms" rows="3" required placeholder="Order #, product name, or question"></textarea></div>
-      <button class="cta">Send inquiry</button>
+      <button type="submit" class="cta">Send inquiry</button>
       <p id="ctMsg" class="red" role="status"></p>
-    </form>`},
-  shipping:{title:"Shipping Policy",body:`<p>We ship surplus drops across India. Standard delivery is <b>free on orders above ₹1,999</b>.</p>
-    <h3>Delivery options</h3>
-    <ul>${SHIP.map(x=>`<li><b>${x[0]}:</b> ${x[1]?rs(x[1]):"Free"}${x[0].startsWith("Standard")?" (Free above ₹1,999)":""}</li>`).join("")}</ul>
-    <h3>Dispatch &amp; tracking</h3>
+    </form>`
+  },
+  faq: {
+    title: "Frequently Asked Questions",
+    body: `<h3>Are ZINABAR items authentic?</h3><p>Yes—ZINABAR sources end-of-line and factory export surplus pieces. Each item is inspected before dispatch. Items marked <b>Demo</b> are showcase placeholders.</p>
+    <h3>Why are quantities limited?</h3><p>Surplus runs come in leftover factory size ratios and are rarely restocked once sold out.</p>
+    <h3>Do I need an account to browse?</h3><p>No. You can browse, filter, save to wishlist, and build your bag freely. Google sign-in is requested only at checkout.</p>
+    <h3>How do I get free delivery?</h3><p>Standard delivery is free on all orders above ₹1,999.</p>`
+  },
+  track: {
+    title: "Track Your Order",
+    body: `<p>Enter your order number below to check status on this device or your signed-in account.</p>
+    <form onsubmit="trackOrderLookup(event)" class="nl-form" novalidate>
+      <input id="trkNo" type="text" placeholder="Enter Order # (e.g. 17657...)" aria-label="Order number">
+      <button type="submit" class="cta">Track order</button>
+    </form>
+    <div id="trkRes" style="margin-top:16px"></div>`
+  },
+  shipping: {
+    title: "Shipping Policy",
+    body: `<p>We ship surplus drops across India. Standard delivery is <b>free on orders above ₹1,999</b>.</p>
+    <ul>${SHIP.map(x => `<li><b>${x[0]}:</b> ${x[1] ? rs(x[1]) : "Free"}</li>`).join("")}</ul>
     <ul>
-      <li><b>Dispatch time:</b> [Orders are packed and dispatched within 1–2 business days.]</li>
+      <li><b>Dispatch timeline:</b> [Orders dispatch within 1–2 business days.]</li>
       <li><b>Courier partners:</b> [Delhivery / Bluedart / India Post — placeholder.]</li>
-      <li><b>Order tracking:</b> [Tracking links are shared via SMS/email once dispatched.]</li>
-      <li><b>Store pickup:</b> [Available at our studio address during business hours; bring your order number.]</li>
-    </ul>`},
-  returns:{title:"Returns & Exchanges",body:`<div class="notice"><strong>Policy placeholder:</strong> Confirm your exact return window and final-sale rules before publishing live.</div>
+    </ul>`
+  },
+  returns: {
+    title: "Return & Exchange Policy",
+    body: `<div class="notice"><strong>Placeholder policy:</strong> Update your return window and final-sale rules before selling live.</div>
     <ul>
-      <li><b>Return window:</b> [Eligible within 7 days of delivery for unused items with original tags and packaging intact.]</li>
-      <li><b>Surplus condition:</b> Minor factory wash variations are normal for end-of-line surplus; damaged or wrong items are replaced or refunded in full.</li>
-      <li><b>Non-returnable items:</b> [Accessories, innerwear, or items marked Final Sale — placeholder.]</li>
-      <li><b>Exchanges &amp; refunds:</b> [Size exchanges depend on remaining surplus stock. Refunds are processed to the original payment method within 5–7 business days after inspection.]</li>
+      <li><b>Window:</b> [7 days from delivery for unused items with original tags intact.]</li>
+      <li><b>Exchanges:</b> Subject to remaining surplus stock in the requested size.</li>
+      <li><b>Refunds:</b> [Processed to original payment method within 5–7 business days after inspection.]</li>
     </ul>
-    <p>To initiate a return or size exchange, please reach out via our <a href="#contact">Contact page</a> with your order number.</p>`},
-  privacy:{title:"Privacy Policy",body:`<div class="notice"><strong>Policy placeholder:</strong> Customize legal entity name and grievance officer details for India DPDP compliance.</div>
-    <p>ZINABAR collects only the information needed to fulfill your order and support inquiries.</p>
+    <p>Reach out via <a href="#contact">Contact</a> with your order number to start a return.</p>`
+  },
+  privacy: {
+    title: "Privacy Policy",
+    body: `<div class="notice"><strong>Placeholder policy:</strong> Add your registered business entity and grievance officer details.</div>
     <ul>
-      <li><b>Information we collect:</b> Name, 10-digit mobile number, email address, and delivery address/PIN code entered at checkout.</li>
-      <li><b>Payments:</b> Online payments are processed via Razorpay; ZINABAR does not store card, UPI, or netbanking credentials.</li>
-      <li><b>Local storage:</b> Your shopping bag, wishlist, and device order history are stored locally in your browser.</li>
-      <li><b>Data requests:</b> Contact [privacy@zinabar-store.example] to request correction or deletion of your information.</li>
-    </ul>`},
-  terms:{title:"Terms of Service",body:`<div class="notice"><strong>Terms placeholder:</strong> Update business registration, GSTIN, and governing jurisdiction before launch.</div>
+      <li><b>Account &amp; checkout data:</b> Google sign-in email/name, 10-digit mobile, and shipping address/PIN used solely to fulfill orders.</li>
+      <li><b>Payments:</b> Online payments are handled by Razorpay; ZINABAR never stores card or UPI credentials.</li>
+      <li><b>Deletion requests:</b> Email [privacy@zinabar-store.example].</li>
+    </ul>`
+  },
+  terms: {
+    title: "Terms of Service",
+    body: `<div class="notice"><strong>Placeholder terms:</strong> Update GSTIN and jurisdiction city before live launch.</div>
     <ul>
-      <li><b>Pricing &amp; taxes:</b> All prices are listed in Indian Rupees (₹). [Prices are inclusive of applicable GST unless stated otherwise.]</li>
-      <li><b>Surplus availability:</b> Because ZINABAR carries limited overstock and end-of-line quantities, stock is reserved only upon order confirmation. If an item sells out simultaneously, we will notify you and issue a full refund.</li>
-      <li><b>Product descriptions:</b> We strive to display accurate photos, fabric notes, and measurements; slight colour variations may occur across screens.</li>
-      <li><b>Governing law:</b> [These terms are governed by the laws of India, with jurisdiction in City, State.]</li>
-    </ul>`}
+      <li><b>Pricing:</b> Listed in ₹. [Inclusive of applicable GST unless stated.]</li>
+      <li><b>Availability:</b> Stock is confirmed only after server checkout verification.</li>
+      <li><b>Jurisdiction:</b> [Governed by laws of India, courts of City, State.]</li>
+    </ul>`
+  }
 };
-function sendContact(e){
-  e.preventDefault();const f=e.target.elements,nm=f.nm.value.trim(),em=f.em.value.trim(),ms=f.ms.value.trim();
-  if(nm.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)||ms.length<5){$("ctMsg").textContent="Please enter your name, a valid email, and a message.";return}
-  $("ctMsg").textContent="Inquiry noted locally. Connect an email or backend endpoint to receive submissions online.";
+
+function sendContact(e) {
+  e.preventDefault();
+  const f = e.target.elements;
+  if (f.nm.value.trim().length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.em.value.trim()) || f.ms.value.trim().length < 5) {
+    $("ctMsg").textContent = "Enter your name, a valid email, and a message.";
+    return;
+  }
+  $("ctMsg").textContent = "Inquiry recorded locally. Connect a support email handler for live forwarding.";
   e.target.reset();
 }
-function route(){
-  const h=location.hash.slice(1),pg=PAGES[h],p=pg?null:find(h.startsWith("p-")?h.slice(2):"");
-  $("home").hidden=!!(p||pg);$("product").hidden=!p;$("page").hidden=!pg;
-  if(pg){pCurId=null;document.title=`${pg.title} | ZINABAR`;$("page").innerHTML=`<section class="page"><div class="crumbs"><a href="#">Home</a> / <span>${esc(pg.title)}</span></div><h2>${esc(pg.title)}</h2>${pg.body}</section>`;return}
-  if(!p){pCurId=null;document.title="ZINABAR | Last season’s best. At surplus prices.";return}
-  document.title=`${p.name} — ${rs(p.price)} | ZINABAR`;
-  if(pCurId!==p.id){pCurId=p.id;pImgIdx=0;pSize=first(p)||""}else if(!(p.sizes[pSize]>0)){pSize=first(p)||""}
-  const sameCat=items.filter(x=>x.id!==p.id&&x.cat===p.cat);
-  const sameAud=items.filter(x=>x.id!==p.id&&x.cat!==p.cat&&(x.audience===p.audience||x.audience==="Unisex"));
-  const rest=items.filter(x=>x.id!==p.id&&!sameCat.includes(x)&&!sameAud.includes(x));
-  const rel=[...sameCat,...sameAud,...rest].slice(0,4);
-  const szHtml=Object.entries(p.sizes).map(([s,n])=>`<button type="button" class="sz-btn" role="radio" data-sz="${esc(s)}" aria-checked="${s===pSize}" ${n?"":"disabled"} onclick="pickSize(${p.id},'${esc(s)}')">${esc(s)}</button>`).join("");
-  const stockTxt=!total(p)?"Sold out":pSize?(p.sizes[pSize]<=3?`Only ${p.sizes[pSize]} left in ${esc(pSize)} · ${total(p)} total in stock`:`${p.sizes[pSize]} left in ${esc(pSize)} · In stock`):stock(p);
-  $("product").innerHTML=`<section class="two">
+
+function trackOrderLookup(e) {
+  e.preventDefault();
+  const no = $("trkNo").value.trim().replace(/^#/, "");
+  const ord = orders.find(o => String(o.no) === no);
+  $("trkRes").innerHTML = ord
+    ? orderHtml(ord)
+    : `<p class="card-meta">No order matching #${esc(no)} found in your current history.${fbUser ? "" : ' <button type="button" class="link-btn" onclick="signInGoogle()">Sign in with Google</button> to load account orders.'}</p>`;
+}
+
+async function renderAccountPage() {
+  $("home").hidden = true; $("product").hidden = true; $("page").hidden = false;
+  document.title = "Account & Orders | ZINABAR";
+  if (fbUser) await syncServerOrders();
+  $("page").innerHTML = `<section class="page">
+    <div class="crumbs"><a href="#">Home</a> / <span>Account</span></div>
+    <h2>Your Account</h2>
+    ${fbUser ? `<div class="user-card">
+      ${fbUser.photoURL ? `<img src="${esc(fbUser.photoURL)}" alt="">` : ""}
+      <div style="flex:1"><b>${esc(fbUser.displayName || "ZINABAR Member")}</b><div class="card-meta">${esc(fbUser.email || "")}</div></div>
+      <button type="button" onclick="signOutGoogle()">Sign out</button>
+    </div>` : `<div class="notice">
+      Sign in with Google to view your server order history and complete checkout. Your bag is always preserved.
+      <div class="row" style="margin-top:10px"><button type="button" class="cta" onclick="signInGoogle()">Sign in with Google</button></div>
+    </div>`}
+    <h3>Order History</h3>
+    ${orders.map(orderHtml).join("") || `<p class="card-meta">No orders placed yet.</p>`}
+  </section>`;
+}
+
+function route() {
+  const h = location.hash.slice(1);
+  if (h === "account") { pCurId = null; renderAccountPage(); return; }
+  const pg = PAGES[h];
+  const p = pg ? null : find(h.startsWith("p-") ? h.slice(2) : "");
+  $("home").hidden = Boolean(p || pg);
+  $("product").hidden = !p;
+  $("page").hidden = !pg;
+
+  if (pg) {
+    pCurId = null;
+    document.title = `${pg.title} | ZINABAR`;
+    $("page").innerHTML = `<section class="page"><div class="crumbs"><a href="#">Home</a> / <span>${esc(pg.title)}</span></div><h2>${esc(pg.title)}</h2>${pg.body}</section>`;
+    return;
+  }
+  if (!p) {
+    pCurId = null;
+    document.title = "ZINABAR | Last season’s best. At surplus prices.";
+    return;
+  }
+
+  document.title = `${p.name} — ${rs(p.price)} | ZINABAR`;
+  if (pCurId !== p.id) {
+    pCurId = p.id; pImgIdx = 0; pSize = firstSize(p); pColor = firstColor(p);
+  } else if (!(p.sizes?.[pSize] > 0)) {
+    pSize = firstSize(p);
+  }
+
+  const fb = p.fallback || PROD_IMG[p.cat] || CAT_IMG[p.cat] || "collections/hero.jpg";
+  const sameCat = items.filter(x => x.id !== p.id && x.cat === p.cat);
+  const sameAud = items.filter(x => x.id !== p.id && x.cat !== p.cat && (x.audience === p.audience || x.audience === "Unisex"));
+  const rel = [...sameCat, ...sameAud].slice(0, 4);
+  const soldOut = total(p) === 0;
+  const szHtml = Object.entries(p.sizes || {}).map(([s, n]) =>
+    `<button type="button" class="sz-btn" role="radio" data-sz="${esc(s)}" aria-checked="${s === pSize}" ${n > 0 ? "" : "disabled"} onclick="pickSize(${p.id},'${esc(s)}')">${esc(s)}</button>`
+  ).join("");
+  const colHtml = (p.colors || []).map(cl =>
+    `<button type="button" class="swatch" style="background:${esc(cl.hex)}" aria-label="Colour ${esc(cl.name)}" aria-pressed="${cl.name === pColor}" onclick="pickPageColor('${esc(cl.name)}',this)"></button>`
+  ).join("");
+
+  $("product").innerHTML = `<section class="two">
     <div class="p-gal">
-      ${p.imgs.length?`<div class="p-stage" id="pStage" tabindex="0" role="button" aria-label="Toggle product image zoom" onclick="toggleZoom(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleZoom(event)}" onmousemove="panZoom(event)"><img id="pMainImg" decoding="async" width="720" height="720" src="${esc(p.imgs[pImgIdx]||p.imgs[0])}" alt="${esc(p.name)}"><button type="button" id="pZoomBtn" class="p-zoom-btn" onclick="event.stopPropagation();toggleZoom(event)">Zoom</button></div>`:'<div class="pic">Photo coming soon</div>'}
-      ${p.imgs.length>1?`<div class="p-thumbs">${p.imgs.map((u,i)=>`<button type="button" class="p-thumb" aria-label="Photo ${i+1}" aria-current="${i===pImgIdx}" onclick="setMainImg(${i})"><img src="${esc(u)}" alt="${esc(p.name)} view ${i+1}"></button>`).join("")}</div>`:""}
+      <div class="p-stage" id="pStage" tabindex="0" role="button" aria-label="Toggle product image zoom" onclick="toggleZoom(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleZoom(event)}" onmousemove="panZoom(event)">
+        <img id="pMainImg" decoding="async" width="700" height="875" src="${esc(p.imgs?.[pImgIdx] || p.imgs?.[0] || fb)}" alt="${esc(p.name)}" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='${esc(fb)}'}">
+        <button type="button" id="pZoomBtn" class="p-zoom-btn" onclick="event.stopPropagation();toggleZoom(event)">Zoom</button>
+      </div>
+      ${(p.imgs?.length || 0) > 1 ? `<div class="p-thumbs">${p.imgs.map((u, i) => `<button type="button" class="p-thumb" aria-label="Photo ${i + 1}" aria-current="${i === pImgIdx}" onclick="setMainImg(${i})"><img src="${esc(u)}" alt="${esc(p.name)} view ${i + 1}" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='${esc(fb)}'}"></button>`).join("")}</div>` : ""}
     </div>
     <div>
       <div class="crumbs"><a href="#">Home</a> / <button type="button" onclick="browse({cat:'${esc(p.cat)}'})">${esc(p.cat)}</button> / <span>${esc(p.name)}</span></div>
+      ${p.demo ? `<span class="badge demo" style="display:inline-block;margin-bottom:8px">Demo Product</span>` : ""}
       <h2>${esc(p.name)}</h2>
-      <div>${price(p)}</div>
-      <p class="red" id="pStock" aria-live="polite">${stockTxt}</p>
-      <div class="card-meta">Select size</div>
+      <div class="card-price"><b>${rs(p.price)}</b><s>${rs(p.mrp)}</s><span class="red">${off(p)}% off</span></div>
+      <p class="red" id="pStock">${soldOut ? "Sold out" : "In stock"}</p>
+      ${colHtml ? `<div class="card-meta">Colour: <b id="pColName">${esc(pColor)}</b></div><div class="swatches">${colHtml}</div>` : ""}
+      <div class="card-meta" style="margin-top:8px">Select size</div>
       <div class="sz-grid" role="radiogroup" aria-label="Select size">${szHtml}</div>
       <input type="hidden" id="ps" value="${esc(pSize)}">
-      <div class="row"><button class="cta" ${total(p)?"":"disabled"} onclick="add(${p.id},$('ps').value)">Add to bag</button><button onclick="like(${p.id})" aria-pressed="${wish.includes(p.id)}">${wish.includes(p.id)?"♥ Saved":"♡ Save to wishlist"}</button></div>
-      <p>${esc(p.desc||"Description coming soon.")}</p>
+      <div class="row">
+        <button type="button" class="cta" ${soldOut ? "disabled" : ""} onclick="add(${p.id},$('ps').value,pColor)">${soldOut ? "Sold out" : "Add to bag"}</button>
+        <button type="button" onclick="like(${p.id})" aria-pressed="${wish.includes(p.id)}">${wish.includes(p.id) ? "♥ Saved" : "♡ Save to wishlist"}</button>
+      </div>
+      <p>${esc(p.desc || "Surplus garment from end-of-line production.")}</p>
       <div class="p-meta">
-        <details open><summary>Fabric &amp; care</summary><p>${esc(p.fabric||"Not listed yet.")}</p><p class="card-meta">Surplus garments are inspected before dispatch; follow care label instructions.</p></details>
+        <details open><summary>Fabric &amp; care</summary><p>${esc(p.fabric || "Not listed yet.")}</p></details>
         <details><summary>Size guide</summary>${sizeGuideHtml(p.cat)}</details>
-        <details><summary>Delivery (Free standard above ₹1,999)</summary>${SHIP.map(x=>`<p>${x[0]}: ${x[1]?rs(x[1]):"Free"}</p>`).join("")}</details>
+        <details><summary>Delivery (Free standard above ₹1,999)</summary>${SHIP.map(x => `<p>${x[0]}: ${x[1] ? rs(x[1]) : "Free"}</p>`).join("")}</details>
         <details><summary>Returns &amp; exchanges</summary><p>${RETURNS}</p></details>
       </div>
     </div>
   </section>
-  ${rel.length?`<section class="soft"><h2>You may also like</h2><div class="grid">${rel.map(card).join("")}</div></section>`:""}`;
+  ${rel.length ? `<section class="soft"><h2>You may also like</h2><div class="grid">${rel.map(card).join("")}</div></section>` : ""}`;
 }
 
-let bagDraft={ship:"0",nm:"",ph:"",em:"",ad:"",pay:"online"};
-function saveDraft(){
-  const f=$("coForm")?.elements;if(!f)return;
-  bagDraft={ship:f.ship.value,nm:f.nm.value,ph:f.ph.value,em:f.em.value,ad:f.ad.value,pay:f.pay.value};
+let bagDraft = { ship: "0", nm: "", ph: "", em: "", ad: "", pay: "cod" };
+function saveDraft() {
+  const f = $("coForm")?.elements;
+  if (!f) return;
+  bagDraft = { ship: f.ship.value, nm: f.nm.value, ph: f.ph.value, em: f.em.value, ad: f.ad.value, pay: f.pay.value };
 }
-function openBag(){
+function openBag() {
   saveDraft();
-  const l=lines(),s=sub(),goal=1999,rem=Math.max(0,goal-s),pct=Math.min(100,Math.round((s/goal)*100));
-  const bar=`<div class="ship-bar" aria-live="polite">${rem?`Add <b>${rs(rem)}</b> more for <b>free standard delivery</b>`:`<b>Free standard delivery unlocked!</b>`}<div class="track"><div class="fill ${rem?"":"done"}" style="width:${pct}%"></div></div></div>`;
-  const listHtml=l.map(x=>`<div class="bag-item">${x.p.imgs[0]?`<img class="bag-thumb" src="${esc(x.p.imgs[0])}" alt="${esc(x.p.name)}">`:`<div class="bag-thumb"></div>`}<div class="bag-info"><b>${esc(x.p.name)}</b><div class="card-meta">Size ${esc(x.s)} · ${rs(x.p.price)}</div><div class="bag-qty"><button type="button" aria-label="Decrease quantity of ${esc(x.p.name)}" onclick="qty('${x.k}',-1)">−</button><span>${x.n}</span><button type="button" aria-label="Increase quantity of ${esc(x.p.name)}" onclick="qty('${x.k}',1)">+</button><button type="button" class="bag-rm" onclick="rmLine('${x.k}')">Remove</button></div></div><b>${rs(x.p.price*x.n)}</b></div>`).join("");
-  const formHtml=l.length?`<form id="coForm" onsubmit="checkout(event)" oninput="saveDraft()" novalidate>
-    <div class="field"><label for="co-ship">Delivery method</label><select id="co-ship" name="ship" onchange="sum(this.value);toggleAddr()">${SHIP.map((x,i)=>`<option value="${i}" ${String(i)===bagDraft.ship?"selected":""}>${x[0]} (${x[1]?rs(x[1]):"Free"})</option>`).join("")}</select></div>
-    <div class="field"><label for="co-nm">Full name</label><input id="co-nm" name="nm" autocomplete="name" placeholder="Full name" value="${esc(bagDraft.nm)}"><div class="err" id="err-nm"></div></div>
-    <div class="field"><label for="co-ph">10-digit mobile</label><input id="co-ph" name="ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile" value="${esc(bagDraft.ph)}"><div class="err" id="err-ph"></div></div>
-    <div class="field"><label for="co-em">Email</label><input id="co-em" name="em" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(bagDraft.em)}"><div class="err" id="err-em"></div></div>
-    <div class="field" id="adWrap"><label for="co-ad">Delivery address &amp; 6-digit PIN</label><textarea id="co-ad" name="ad" rows="2" autocomplete="street-address" placeholder="House/Street, City, 6-digit PIN code">${esc(bagDraft.ad)}</textarea><div class="err" id="err-ad"></div></div>
-    <div class="field"><label for="co-pay">Payment</label><select id="co-pay" name="pay"><option value="online" ${bagDraft.pay==="online"?"selected":""}>Pay online with Razorpay</option><option value="cod" ${bagDraft.pay==="cod"?"selected":""}>Cash on delivery or pickup</option></select></div>
-    <p id="sum"></p>
-    <button class="cta" style="width:100%">Place order</button>
-    <p id="msg" class="red" role="status"></p>
-  </form>`:"";
-  $("bagBody").innerHTML=l.length?`${bar}${listHtml}${formHtml}`:`<p>Your bag is empty.</p><button type="button" class="cta" onclick="bagDrawer.close();browse({})">Shop surplus</button>`;
-  if(!bagDrawer.open)bagDrawer.showModal();
-  if(l.length){sum(+bagDraft.ship||0);toggleAddr()}
+  const l = lines(), s = sub(), goal = 1999, rem = Math.max(0, goal - s), pct = Math.min(100, Math.round((s / goal) * 100));
+  const bar = `<div class="ship-bar" aria-live="polite">${rem ? `Add <b>${rs(rem)}</b> more for <b>free standard delivery</b>` : `<b>Free standard delivery unlocked!</b>`}<div class="track"><div class="fill ${rem ? "" : "done"}" style="width:${pct}%"></div></div></div>`;
+  const listHtml = l.map(x => {
+    const fb = x.p.fallback || CAT_IMG[x.p.cat] || "collections/hero.jpg";
+    const thumb = x.p.imgs?.[0] || fb;
+    return `<div class="bag-item"><img class="bag-thumb" src="${esc(thumb)}" alt="${esc(x.p.name)}" onerror="this.src='${esc(fb)}'"><div class="bag-info"><b>${esc(x.p.name)}</b><div class="card-meta">${x.c ? esc(x.c) + " · " : ""}Size ${esc(x.s)} · ${rs(x.p.price)}</div><div class="bag-qty"><button type="button" aria-label="Decrease quantity" onclick="qty('${x.k}',-1)">−</button><span>${x.n}</span><button type="button" aria-label="Increase quantity" onclick="qty('${x.k}',1)">+</button><button type="button" class="bag-rm" onclick="rmLine('${x.k}')">Remove</button></div></div><b>${rs(x.p.price * x.n)}</b></div>`;
+  }).join("");
+
+  let checkoutBlock = "";
+  if (l.length) {
+    if (!fbUser) {
+      checkoutBlock = `<div class="notice">
+        <b>Sign in with Google to checkout</b><br>
+        <span class="card-meta">Your bag items stay saved while you sign in.</span>
+        <div class="row" style="margin-top:10px">
+          <button type="button" class="cta" style="width:100%" onclick="signInGoogle({reopenBag:true})">Sign in with Google &amp; continue</button>
+        </div>
+        <p id="coAuthMsg" class="err" role="status"></p>
+      </div>`;
+    } else {
+      const nmVal = bagDraft.nm || fbUser.displayName || "";
+      const emVal = bagDraft.em || fbUser.email || "";
+      checkoutBlock = `<div class="card-meta" style="margin:10px 0">Signed in as <b>${esc(fbUser.email || fbUser.displayName)}</b> · <button type="button" class="link-btn" onclick="signOutGoogle()">Sign out</button></div>
+      <form id="coForm" onsubmit="checkout(event)" oninput="saveDraft()" novalidate>
+        <div class="field"><label for="co-ship">Delivery method</label><select id="co-ship" name="ship" onchange="sum(this.value);toggleAddr()">${SHIP.map((x, i) => `<option value="${i}" ${String(i) === bagDraft.ship ? "selected" : ""}>${x[0]} (${x[1] ? rs(x[1]) : "Free"})</option>`).join("")}</select></div>
+        <div class="field"><label for="co-nm">Full name</label><input id="co-nm" name="nm" autocomplete="name" placeholder="Full name" value="${esc(nmVal)}"><div class="err" id="err-nm"></div></div>
+        <div class="field"><label for="co-ph">10-digit mobile</label><input id="co-ph" name="ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile" value="${esc(bagDraft.ph)}"><div class="err" id="err-ph"></div></div>
+        <div class="field"><label for="co-em">Email</label><input id="co-em" name="em" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(emVal)}"><div class="err" id="err-em"></div></div>
+        <div class="field" id="adWrap"><label for="co-ad">Delivery address &amp; 6-digit PIN</label><textarea id="co-ad" name="ad" rows="2" autocomplete="street-address" placeholder="House/Street, City, 6-digit PIN code">${esc(bagDraft.ad)}</textarea><div class="err" id="err-ad"></div></div>
+        <div class="field"><label for="co-pay">Payment</label><select id="co-pay" name="pay"><option value="cod" ${bagDraft.pay === "cod" ? "selected" : ""}>Cash on delivery or pickup</option><option value="online" ${bagDraft.pay === "online" ? "selected" : ""}>Pay online (Razorpay Test Mode)</option></select></div>
+        <p id="sum"></p>
+        <button type="submit" class="cta" style="width:100%">Place order</button>
+        <p id="msg" class="red" role="status"></p>
+      </form>`;
+    }
+  }
+
+  $("bagBody").innerHTML = l.length
+    ? `${bar}${listHtml}${checkoutBlock}`
+    : `<p>Your bag is empty.</p><button type="button" class="cta" onclick="bagDrawer.close();browse({})">Shop surplus</button>`;
+  if (!bagDrawer.open) bagDrawer.showModal();
+  if (l.length && fbUser) { sum(+bagDraft.ship || 0); toggleAddr(); }
 }
-function toggleAddr(){const f=$("coForm")?.elements,w=$("adWrap");if(f&&w)w.hidden=(+f.ship.value===3)}
-const fee=i=>i==0&&sub()>=1999?0:SHIP[i][1];
-function sum(i){const f=fee(i);$("sum").innerHTML=`Items: ${rs(sub())}<br>Delivery: ${f?rs(f):"Free"}<br><b>Total: ${rs(sub()+f)}</b>`}
-function setErr(f,name,msg){const el=f[name],er=$("err-"+name);if(el){el.classList.toggle("invalid",!!msg);el.setAttribute("aria-invalid",String(!!msg))}if(er)er.textContent=msg||""}
-function checkout(e){
+
+function toggleAddr() { const f = $("coForm")?.elements, w = $("adWrap"); if (f && w) w.hidden = (+f.ship.value === 3); }
+const fee = i => i == 0 && sub() >= 1999 ? 0 : SHIP[i][1];
+function sum(i) { const f = fee(i); $("sum").innerHTML = `Items: ${rs(sub())}<br>Delivery: ${f ? rs(f) : "Free"}<br><b>Total: ${rs(sub() + f)}</b>`; }
+function setErr(f, name, msg) { const el = f[name], er = $("err-" + name); if (el) { el.classList.toggle("invalid", Boolean(msg)); el.setAttribute("aria-invalid", String(Boolean(msg))); } if (er) er.textContent = msg || ""; }
+
+async function checkout(e) {
   e.preventDefault();
-  const f=e.target.elements,i=+f.ship.value,l=lines(),amt=sub()+fee(i);
-  const nm=f.nm.value.trim(),ph=f.ph.value.replace(/\D/g,"").slice(-10),em=f.em.value.trim(),ad=f.ad.value.trim();
-  let ok=true,firstBad=null;
-  const check=(name,cond,msg)=>{setErr(f,name,cond?"":msg);if(!cond){ok=false;if(!firstBad)firstBad=f[name]}};
-  check("nm",nm.length>=2,"Enter your full name (at least 2 characters).");
-  check("ph",/^[6-9]\d{9}$|^\d{10}$/.test(ph),"Enter a valid 10-digit mobile number.");
-  check("em",/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em),"Enter a valid email address.");
-  if(i!==3){check("ad",ad.length>=8&&/\b\d{6}\b/.test(ad),"Enter your full address including a 6-digit PIN code.")}else{setErr(f,"ad","")}
-  if(!ok){$("msg").textContent="Please fix the highlighted fields.";firstBad?.focus();return}
-  $("msg").textContent="";
-  const place=async pay=>{
-    let serverSaved=false;
-    try{
-      const res=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:nm,phone:ph,email:em,shipIndex:i,address:ad,pay,lines:l.map(x=>({id:x.p.id,s:x.s,n:x.n}))})});
-      const ct=res.headers.get("content-type")||"";
-      if(ct.includes("application/json")){
-        const data=await res.json();
-        if(!res.ok){$("msg").textContent=data.error||"Could not place order.";return}
-        if(Array.isArray(data.items))items=data.items;
-        orders.unshift(data.order);
-        serverSaved=true;
-      }
-    }catch{}
-    if(!serverSaved){
-      l.forEach(x=>x.p.sizes[x.s]-=x.n);
-      orders.unshift({no:Date.now(),name:nm,phone:ph,address:i===3?"Store pickup":ad,ship:SHIP[i][0],pay,total:amt,status:"New",lines:l.map(x=>({id:x.p.id,name:x.p.name,s:x.s,n:x.n}))});
-    }
-    bag={};bagDraft={ship:"0",nm:"",ph:"",em:"",ad:"",pay:"online"};save();render();
-    $("bagBody").innerHTML=`<h3>Order ${serverSaved?"confirmed":"saved"}</h3><p>${esc(pay)}. Total <b>${rs(amt)}</b>.</p>${serverSaved?`<p class="card-meta">Order #${orders[0].no} recorded.</p>`:`<p class="card-meta">Stored locally in static preview mode.</p>`}<button type="button" class="cta" onclick="bagDrawer.close()">Continue shopping</button>`;
+  if (!fbUser) { openBag(); return; }
+  const f = e.target.elements, i = +f.ship.value, l = lines(), amt = sub() + fee(i);
+  const nm = f.nm.value.trim(), ph = f.ph.value.replace(/\D/g, "").slice(-10), em = f.em.value.trim(), ad = f.ad.value.trim();
+  let ok = true, firstBad = null;
+  const check = (name, cond, msg) => { setErr(f, name, cond ? "" : msg); if (!cond) { ok = false; if (!firstBad) firstBad = f[name]; } };
+  check("nm", nm.length >= 2, "Enter your full name (at least 2 characters).");
+  check("ph", /^\d{10}$/.test(ph), "Enter a valid 10-digit mobile number.");
+  check("em", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em), "Enter a valid email address.");
+  if (i !== 3) check("ad", ad.length >= 8 && /\b\d{6}\b/.test(ad), "Enter your full address including a 6-digit PIN code.");
+  else setErr(f, "ad", "");
+  if (!ok) { $("msg").textContent = "Please fix the highlighted fields."; firstBad?.focus(); return; }
+  $("msg").textContent = "";
+
+  const place = async pay => {
+    const idToken = await fbUser.getIdToken();
+    const res = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
+      body: JSON.stringify({
+        name: nm, phone: ph, email: em, shipIndex: i, address: ad, pay,
+        lines: l.map(x => ({ id: x.p.id, s: x.s, c: x.c, n: x.n }))
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { $("msg").textContent = data.error || "Could not place order."; return; }
+    if (Array.isArray(data.items)) items = data.items;
+    orders.unshift(data.order);
+    bag = {}; bagDraft = { ship: "0", nm: "", ph: "", em: "", ad: "", pay: "cod" };
+    save(); render();
+    $("bagBody").innerHTML = `<h3>Order confirmed</h3><p>Order <b>#${data.order.no}</b> · ${esc(pay)}<br>Total: <b>${rs(data.order.total)}</b></p><button type="button" class="cta" onclick="bagDrawer.close();location.hash='account'">View in Account</button>`;
   };
-  if(f.pay.value==="cod")return place("Cash on delivery or pickup");
-  if(!window.Razorpay||RAZORPAY_KEY_ID.includes("XXXX"))return $("msg").textContent="Online payment is not set up yet. Select Cash on delivery or pickup.";
+
+  if (f.pay.value === "cod") return place("Cash on delivery or pickup");
+  if (!window.Razorpay || RAZORPAY_KEY_ID.includes("XXXX")) {
+    $("msg").textContent = "Online payment is in test mode (add a Razorpay test key in Vercel RAZORPAY_KEY_ID) or choose Cash on delivery.";
+    return;
+  }
   bagDrawer.close();
-  new Razorpay({key:RAZORPAY_KEY_ID,amount:amt*100,currency:"INR",name:"ZINABAR",prefill:{name:nm,email:em,contact:ph},theme:{color:"#D9232E"},handler:r=>place("Razorpay (unverified) "+r.razorpay_payment_id)}).open();
+  new Razorpay({
+    key: RAZORPAY_KEY_ID, amount: amt * 100, currency: "INR", name: "ZINABAR",
+    prefill: { name: nm, email: em, contact: ph }, theme: { color: "#C41C26" },
+    handler: r => place("Razorpay (Test) " + r.razorpay_payment_id)
+  }).open();
 }
-const orderHtml=o=>`<div class="line"><span>#${o.no}, ${rs(o.total)}<br>${o.lines.map(l=>`${esc(l.name)} ${esc(l.s)} × ${l.n}`).join(", ")}<br>${esc(o.pay)}</span><b>${esc(o.status)}</b></div>`;
-function showOrders(){show(`<h2>Your orders</h2>${orders.map(o=>orderHtml(o)).join("")||"<p>No orders on this device yet.</p>"}<p class="card-meta">Customer sign-in is not available yet.</p>`)}
-async function bootCatalog(){
-  try{
-    const res=await fetch("/api/products");
-    if(res.ok&&(res.headers.get("content-type")||"").includes("application/json")){
-      const data=await res.json();
-      if(Array.isArray(data.items)){items=data.items;store("items",items)}
+
+const orderHtml = o => `<div class="line"><span><b>#${o.no}</b> · ${rs(o.total)}<br><small>${(o.lines || []).map(l => `${esc(l.name)}${l.c ? " (" + esc(l.c) + ")" : ""} ${esc(l.s)} × ${l.n}`).join(", ")}</small><br><small>${esc(o.pay)} · ${esc(o.ship || "")}</small></span><b>${esc(o.status)}</b></div>`;
+function showOrders() { location.hash = "account"; }
+function openAccountOrLogin() { if (fbUser) location.hash = "account"; else signInGoogle({ goAccount: true }); }
+
+async function sendNewsletter(e) {
+  e.preventDefault();
+  const em = $("nlEmail").value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { $("nlMsg").textContent = "Enter a valid email address."; return; }
+  $("nlMsg").textContent = "Submitting...";
+  try {
+    const res = await fetch("/api/newsletter", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: em }) });
+    if (res.ok && (res.headers.get("content-type") || "").includes("application/json")) {
+      const d = await res.json();
+      $("nlMsg").textContent = d.message || "Subscribed for drop alerts.";
+      e.target.reset();
+      return;
     }
-  }catch{}
+  } catch {}
+  $("nlMsg").textContent = "Subscribed locally for drop alerts.";
+  e.target.reset();
+}
+
+async function initAuth() {
+  try {
+    const res = await fetch("/api/config");
+    if (!res.ok || !(res.headers.get("content-type") || "").includes("application/json")) return;
+    const cfg = await res.json();
+    if (cfg.razorpayKeyId) RAZORPAY_KEY_ID = cfg.razorpayKeyId;
+    if (!cfg.firebase) return;
+    fbConfig = cfg.firebase;
+    const [{ initializeApp }, authMod] = await Promise.all([
+      import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js")
+    ]);
+    const app = initializeApp(fbConfig);
+    fbAuth = { mod: authMod, instance: authMod.getAuth(app) };
+    authMod.onAuthStateChanged(fbAuth.instance, user => {
+      fbUser = user;
+      $("authBtn").textContent = user ? (user.displayName?.split(" ")[0] || "Account") : "Sign in";
+      if (location.hash === "#account") renderAccountPage();
+      if (bagDrawer.open) openBag();
+    });
+  } catch {}
+}
+
+async function signInGoogle(opts = {}) {
+  if (!fbAuth) {
+    const m = $("coAuthMsg");
+    const msg = "Google Sign-In is not configured yet. Add FIREBASE_API_KEY, FIREBASE_AUTH_DOMAIN, FIREBASE_PROJECT_ID, and FIREBASE_APP_ID in Vercel.";
+    if (m) m.textContent = msg; else toast(msg);
+    return;
+  }
+  try {
+    const provider = new fbAuth.mod.GoogleAuthProvider();
+    await fbAuth.mod.signInWithPopup(fbAuth.instance, provider);
+    if (opts.reopenBag) openBag();
+    else if (opts.goAccount) location.hash = "account";
+  } catch (err) {
+    const m = $("coAuthMsg");
+    if (m) m.textContent = err?.message || "Sign-in cancelled.";
+    else toast(err?.message || "Google sign-in failed.");
+  }
+}
+
+async function signOutGoogle() {
+  if (fbAuth) await fbAuth.mod.signOut(fbAuth.instance);
+  fbUser = null;
+  $("authBtn").textContent = "Sign in";
+  if (location.hash === "#account") renderAccountPage();
+  if (bagDrawer.open) openBag();
+}
+
+async function syncServerOrders() {
+  if (!fbUser) return;
+  try {
+    const idToken = await fbUser.getIdToken();
+    const res = await fetch("/api/orders", { headers: { Authorization: `Bearer ${idToken}` } });
+    if (res.ok && (res.headers.get("content-type") || "").includes("application/json")) {
+      const d = await res.json();
+      if (Array.isArray(d.orders)) {
+        orders = d.orders;
+        store("orders", orders);
+        render();
+      }
+    }
+  } catch {}
+}
+
+function buildHero() {
+  $("heroSlides").innerHTML = HERO_SLIDES.map((s, i) =>
+    `<div class="slide ${i === 0 ? "active" : ""}" style="background-image:url('${s.img}')"><div class="slide-body"><h1>${s.title}</h1><p>${s.sub}</p><button type="button" class="cta" data-slide-cta="${i}">${s.cta}</button></div></div>`
+  ).join("");
+  $("heroDots").innerHTML = HERO_SLIDES.map((_, i) =>
+    `<button type="button" class="dot" aria-label="Slide ${i + 1}" aria-current="${i === 0}" onclick="setSlide(${i})"></button>`
+  ).join("");
+  $("heroSlides").querySelectorAll("[data-slide-cta]").forEach(btn => {
+    btn.onclick = () => HERO_SLIDES[+btn.dataset.slideCta].action();
+  });
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    slideTimer = setInterval(() => stepSlide(1), 5500);
+  }
+}
+function setSlide(i) {
+  slideIdx = (i + HERO_SLIDES.length) % HERO_SLIDES.length;
+  $("heroSlides").querySelectorAll(".slide").forEach((el, idx) => el.classList.toggle("active", idx === slideIdx));
+  $("heroDots").querySelectorAll(".dot").forEach((el, idx) => el.setAttribute("aria-current", String(idx === slideIdx)));
+}
+function stepSlide(d) { setSlide(slideIdx + d); }
+
+const ANNOUNCEMENTS = [
+  "Free standard delivery above ₹1,999 across India.",
+  "New surplus drops — end-of-line streetwear added weekly.",
+  "Limited stock — once a surplus size sells out, it’s gone."
+];
+let annIdx = 0;
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  setInterval(() => {
+    const el = $("annText");
+    if (!el) return;
+    el.style.opacity = "0";
+    setTimeout(() => {
+      annIdx = (annIdx + 1) % ANNOUNCEMENTS.length;
+      el.textContent = ANNOUNCEMENTS[annIdx];
+      el.style.opacity = "1";
+    }, 200);
+  }, 4200);
+}
+
+async function bootCatalog() {
+  try {
+    const res = await fetch("/api/products");
+    if (res.ok && (res.headers.get("content-type") || "").includes("application/json")) {
+      const data = await res.json();
+      if (Array.isArray(data.items) && data.items.length) {
+        items = data.items;
+        store("items_v2", items);
+      }
+    }
+  } catch {}
   render();
 }
 
-$("nav").innerHTML=CATS.map(c=>`<button type="button" class="nav-btn" onclick="browse({cat:'${c}'})">${c}</button>`).join("");
-$("cats").innerHTML=CATS.map(c=>`<button class="cat" onclick="browse({cat:'${c}'})"><i>${CAT_IMG[c]?`<img loading="lazy" decoding="async" width="88" height="88" src="${CAT_IMG[c]}" alt="">`:c[0]}</i>${c}</button>`).join("");
-$("fc").innerHTML='<option value="">All categories</option>'+CATS.map(c=>`<option>${c}</option>`).join("");
-if(HERO_IMAGE){$("hero").style.backgroundImage=`url("${HERO_IMAGE}")`}
-const skelHtml=(n=4)=>Array.from({length:n},()=>'<div class="skel-card"><div class="skel skel-line"></div><div class="skel skel-line sm"></div><div class="skel skel-line"></div></div>').join("");
+$("nav").innerHTML = CATS.map(c => `<button type="button" class="nav-btn" onclick="browse({cat:'${c}'})">${c}</button>`).join("");
+$("fc").innerHTML = '<option value="">All categories</option>' + CATS.map(c => `<option>${c}</option>`).join("");
+buildHero();
+
+const skelHtml = (n = 4) => Array.from({ length: n }, () => '<div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line"></div><div class="skel skel-line sm"></div></div>').join("");
 let skelTimer;
-function renderFiltered(){clearTimeout(skelTimer);$("grid").innerHTML=skelHtml(4);skelTimer=setTimeout(render,120)}
-["fc","fa","fs","fm","so","fi"].forEach(id=>$(id).onchange=renderFiltered);
-$("q").oninput=()=>{if(location.hash)location.hash="";renderFiltered();$("shop").scrollIntoView()};
-onhashchange=()=>{route();if(location.hash.slice(1)in PAGES||location.hash.startsWith("#p-"))scrollTo(0,0)};
-renderCollections();route();
-bagDrawer.addEventListener("click",e=>{if(e.target===bagDrawer)bagDrawer.close()});
-box.addEventListener("click",e=>{if(e.target===box)box.close()});
-setTimeout(bootCatalog,120);
+function renderFiltered() {
+  clearTimeout(skelTimer);
+  $("grid").innerHTML = skelHtml(4);
+  skelTimer = setTimeout(render, 120);
+}
+["fc", "fa", "fs", "fcol", "fm", "fmin", "fmax", "fdisc", "so", "fi"].forEach(id => $(id).onchange = renderFiltered);
+$("q").oninput = () => { if (location.hash) location.hash = ""; renderFiltered(); $("shop").scrollIntoView(); };
+onhashchange = () => { route(); if (location.hash) scrollTo(0, 0); };
+bagDrawer.addEventListener("click", e => { if (e.target === bagDrawer) bagDrawer.close(); });
+box.addEventListener("click", e => { if (e.target === box) box.close(); });
+
+Object.assign(window, {
+  browse, scrollToEl, add, addCard, like, qty, rmLine, openBag, checkout,
+  pickSize, pickPageColor, pickCardSize, pickColor, setMainImg, toggleZoom, panZoom,
+  showOrders, showWish, openAccountOrLogin, signInGoogle, signOutGoogle,
+  openFilters, closeFilters, clearFilter, setSlide, stepSlide,
+  sendContact, sendNewsletter, trackOrderLookup, sum, toggleAddr
+});
+
+renderCatTiles();
+route();
+initAuth();
+setTimeout(bootCatalog, 100);
 </script>
 </body>
 </html>

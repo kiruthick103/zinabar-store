@@ -1,0 +1,94 @@
+import { requireAdmin } from "../../lib/auth.js";
+import { CATS, getItems, saveItems } from "../../lib/store.js";
+
+function sanitizeProduct(body, existing) {
+  const name = String(body.name || "").trim();
+  const cat = String(body.cat || "");
+  const mrp = Number(body.mrp);
+  const price = Number(body.price);
+  const audience = ["Men", "Women", "Unisex"].includes(body.audience) ? body.audience : "Unisex";
+  if (name.length < 2) return { error: "Product name is required." };
+  if (!CATS.includes(cat)) return { error: "Select a valid category." };
+  if (!Number.isFinite(mrp) || mrp < 1) return { error: "Enter a valid MRP." };
+  if (!Number.isFinite(price) || price < 1 || price > mrp) {
+    return { error: "Selling price must be between ₹1 and MRP." };
+  }
+  const sizes = {};
+  if (body.sizes && typeof body.sizes === "object" && !Array.isArray(body.sizes)) {
+    for (const [k, v] of Object.entries(body.sizes)) {
+      const sz = String(k).trim();
+      const qty = Number(v);
+      if (!/^[A-Za-z0-9 ]{1,8}$/.test(sz) || !Number.isInteger(qty) || qty < 0 || qty > 9999) {
+        return { error: "Invalid size/stock entry." };
+      }
+      sizes[sz] = qty;
+    }
+  }
+  if (!Object.keys(sizes).length) return { error: "Provide at least one size and stock count." };
+  const rawImgs = Array.isArray(body.imgs) ? body.imgs.slice(0, 4) : (existing?.imgs || []);
+  const imgs = rawImgs.filter(u => typeof u === "string" && (u.startsWith("collections/") || u.startsWith("products/") || u.startsWith("https://") || u.startsWith("data:image/")));
+  return {
+    product: {
+      id: existing?.id || Date.now(),
+      name,
+      cat,
+      audience,
+      mrp: Math.round(mrp),
+      price: Math.round(price),
+      sizes,
+      imgs,
+      desc: String(body.desc || "").trim().slice(0, 1000),
+      fabric: String(body.fabric || "").trim().slice(0, 200),
+      drop: Boolean(body.drop),
+      trend: Boolean(body.trend),
+      sample: false
+    }
+  };
+}
+
+export async function GET(request) {
+  const denied = requireAdmin(request);
+  if (denied) return denied;
+  const items = await getItems();
+  return Response.json({ items }, { headers: { "Cache-Control": "no-store" } });
+}
+
+export async function POST(request) {
+  const denied = requireAdmin(request);
+  if (denied) return denied;
+  let body;
+  try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON" }, { status: 400 }); }
+  const { product, error } = sanitizeProduct(body, null);
+  if (error) return Response.json({ error }, { status: 400 });
+  const items = await getItems();
+  items.push(product);
+  await saveItems(items);
+  return Response.json({ product, items }, { status: 201, headers: { "Cache-Control": "no-store" } });
+}
+
+export async function PUT(request) {
+  const denied = requireAdmin(request);
+  if (denied) return denied;
+  let body;
+  try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON" }, { status: 400 }); }
+  const items = await getItems();
+  const idx = items.findIndex(p => p.id == body.id);
+  if (idx === -1) return Response.json({ error: "Product not found" }, { status: 404 });
+  const { product, error } = sanitizeProduct(body, items[idx]);
+  if (error) return Response.json({ error }, { status: 400 });
+  items[idx] = product;
+  await saveItems(items);
+  return Response.json({ product, items }, { headers: { "Cache-Control": "no-store" } });
+}
+
+export async function DELETE(request) {
+  const denied = requireAdmin(request);
+  if (denied) return denied;
+  const id = new URL(request.url).searchParams.get("id");
+  if (!id) return Response.json({ error: "Missing product id" }, { status: 400 });
+  const items = await getItems();
+  const next = items.filter(p => String(p.id) !== String(id));
+  if (next.length === items.length) return Response.json({ error: "Product not found" }, { status: 404 });
+  await saveItems(next);
+  return Response.json({ items: next }, { headers: { "Cache-Control": "no-store" } });
+}

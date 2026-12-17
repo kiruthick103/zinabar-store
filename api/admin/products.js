@@ -36,23 +36,32 @@ function sanitizeProduct(body, existing) {
     }
   }
   if (!Object.keys(sizes).length) return { error: "Provide at least one size and stock count." };
-  const rawImgs = Array.isArray(body.imgs) ? body.imgs.slice(0, 4) : (existing?.imgs || []);
-  const imgs = rawImgs.filter(u => typeof u === "string" && (u.startsWith("collections/") || u.startsWith("products/") || u.startsWith("https://") || u.startsWith("data:image/")));
+  const rawImgs = Array.isArray(body.imgs) ? body.imgs.slice(0, 6) : (existing?.imgs || []);
+  const imgs = rawImgs.filter(u => typeof u === "string" && (u.startsWith("collections/") || u.startsWith("/collections/") || u.startsWith("products/") || u.startsWith("/products/") || u.startsWith("https://") || u.startsWith("data:image/")));
   const colors = sanitizeColors(body.colors ?? existing?.colors);
+  const costRaw = Number(body.costPrice);
+  const costPrice = Number.isFinite(costRaw) && costRaw >= 0 ? Math.round(costRaw) : (existing?.costPrice || 0);
   return {
     product: {
       id: existing?.id || Date.now(),
+      sku: String(body.sku || existing?.sku || "").trim().slice(0, 40),
+      brand: String(body.brand || existing?.brand || "ZINABAR Surplus").trim().slice(0, 60),
       name,
       cat,
       audience,
       mrp: Math.round(mrp),
       price: Math.round(price),
+      costPrice,
+      taxNote: String(body.taxNote || existing?.taxNote || "Inclusive of all taxes").trim().slice(0, 80),
+      badge: String(body.badge || "").trim().slice(0, 30),
       colors: colors.length ? colors : [{ name: "Black", hex: "#141414" }],
       sizes,
       imgs,
       fallback: existing?.fallback || `collections/${cat.toLowerCase().replace(/\s+/g, "-")}.jpg`,
-      desc: String(body.desc || "").trim().slice(0, 1000),
-      fabric: String(body.fabric || "").trim().slice(0, 200),
+      desc: String(body.desc || "").trim().slice(0, 1500),
+      fabric: String(body.fabric || "").trim().slice(0, 240),
+      fit: String(body.fit || existing?.fit || "").trim().slice(0, 100),
+      care: String(body.care || existing?.care || "").trim().slice(0, 200),
       drop: Boolean(body.drop),
       trend: Boolean(body.trend),
       demo: Boolean(body.demo)

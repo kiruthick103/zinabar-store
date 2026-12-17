@@ -5,6 +5,10 @@
       "destination": "/zinabar-store.html"
     },
     {
+      "source": "/product/:id",
+      "destination": "/zinabar-store.html"
+    },
+    {
       "source": "/admin",
       "destination": "/api/admin/page"
     }

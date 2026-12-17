@@ -20,7 +20,7 @@ const VALID_TYPES = new Set([
 ]);
 
 export async function POST(request) {
-  const rl = enforceRateLimit(request, "track", 120, 60);
+  const rl = await enforceRateLimit(request, "track", 120, 60);
   if (rl) return rl;
 
   let body;
@@ -83,6 +83,8 @@ export async function POST(request) {
 export async function GET(request) {
   const denied = requireAdmin(request);
   if (denied) return denied;
+  const rl = await enforceRateLimit(request, "admin-analytics", 60, 60);
+  if (rl) return rl;
   const sp = new URL(request.url).searchParams;
   const range = ["today", "7d", "30d"].includes(sp.get("range")) ? sp.get("range") : "7d";
   const data = await getSimpleAnalytics(range);

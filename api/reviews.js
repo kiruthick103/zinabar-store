@@ -29,7 +29,7 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
-  const rl = enforceRateLimit(request, "reviews-post", 20, 60);
+  const rl = await enforceRateLimit(request, "reviews-post", 20, 60);
   if (rl) return rl;
   let body;
   try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON" }, { status: 400 }); }

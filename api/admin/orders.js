@@ -1,4 +1,4 @@
-import { getAdminIdentity, requireAdmin } from "../../lib/auth.js";
+import { enforceRateLimit, getAdminIdentity, requireAdmin } from "../../lib/auth.js";
 import { sendOrderLifecycleEmail } from "../../lib/email.js";
 import { appendAudit, deleteOrderByNo, getOrders, getSettings, updateOrderInDb } from "../../lib/store.js";
 
@@ -14,9 +14,56 @@ export async function GET(request) {
   return Response.json({ orders }, { headers: { "Cache-Control": "no-store" } });
 }
 
+export async function POST(request) {
+  const denied = requireAdmin(request);
+  if (denied) return denied;
+  const rl = await enforceRateLimit(request, "admin-orders", 30, 60);
+  if (rl) return rl;
+  const admin = getAdminIdentity(request);
+  const sp = new URL(request.url).searchParams;
+  if (sp.get("testEmails") === "1") {
+    const settings = await getSettings();
+    const to = String(settings?.supportEmail || admin?.email || "").trim();
+    if (!to || !to.includes("@")) {
+      return Response.json({ error: "Set Support Email in Settings first." }, { status: 400 });
+    }
+    const baseOrd = {
+      no: 999001,
+      name: "ZINABAR Test Order",
+      email: to,
+      total: 999,
+      pay: "Test Email Check",
+      ship: "Standard delivery",
+      carrier: "TestCourier",
+      trackingNumber: "TRK-TEST-001",
+      lines: [{ name: "Test Product", s: "M", c: "Black", n: 1, price: 999 }]
+    };
+    const kinds = [
+      ["placed", "Placed"],
+      ["shipped", "Shipped"],
+      ["out_for_delivery", "Out for delivery"],
+      ["delivered", "Delivered"]
+    ];
+    const results = [];
+    for (const [kind, st] of kinds) {
+      const res = await sendOrderLifecycleEmail({ kind, order: { ...baseOrd, status: st }, settings });
+      results.push({ status: st, ...res });
+    }
+    const anySent = results.some(r => r.sent);
+    if (!anySent) {
+      return Response.json({ error: results[0]?.reason || "Could not send emails", results }, { status: 400 });
+    }
+    await appendAudit(admin?.email, "test_order_emails", to, `Sent 4 order status test emails to ${to}`);
+    return Response.json({ ok: true, to, results }, { headers: { "Cache-Control": "no-store" } });
+  }
+  return Response.json({ error: "Unsupported POST action" }, { status: 400 });
+}
+
 export async function PATCH(request) {
   const denied = requireAdmin(request);
   if (denied) return denied;
+  const rl = await enforceRateLimit(request, "admin-orders", 60, 60);
+  if (rl) return rl;
   const admin = getAdminIdentity(request);
   let body;
   try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON" }, { status: 400 }); }
@@ -55,6 +102,8 @@ export async function PATCH(request) {
 export async function DELETE(request) {
   const denied = requireAdmin(request);
   if (denied) return denied;
+  const rl = await enforceRateLimit(request, "admin-orders", 60, 60);
+  if (rl) return rl;
   const admin = getAdminIdentity(request);
   const no = new URL(request.url).searchParams.get("no");
   if (!no) return Response.json({ error: "Missing order number" }, { status: 400 });

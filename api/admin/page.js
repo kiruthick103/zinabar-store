@@ -157,7 +157,7 @@ if (gBtn) {
 </html>`;
 }
 
-const VALID_TABS = new Set(["analytics", "products", "categories", "orders", "customers", "marketing", "settings", "checklist"]);
+const VALID_TABS = new Set(["analytics", "products", "categories", "orders", "customers", "marketing", "inbox", "settings", "checklist"]);
 
 function adminHtml(identity, initialTab = "analytics") {
   const catsJson = JSON.stringify(CATS);
@@ -238,6 +238,7 @@ th{background:var(--soft);font-size:11px;text-transform:uppercase;letter-spacing
   <button type="button" class="tab" data-tab="orders" onclick="switchTab('orders')">Orders</button>
   <button type="button" class="tab" data-tab="customers" onclick="switchTab('customers')">Customers</button>
   <button type="button" class="tab" data-tab="marketing" onclick="switchTab('marketing')">Coupons, Banners &amp; Reviews</button>
+  <button type="button" class="tab" data-tab="inbox" onclick="switchTab('inbox')">Inbox <span id="inbBadge" class="badge"></span></button>
   <button type="button" class="tab" data-tab="settings" onclick="switchTab('settings')">Settings &amp; Audit</button>
   <button type="button" class="tab" data-tab="checklist" onclick="switchTab('checklist')">Launch Checklist <span id="chkBadge" class="badge"></span></button>
 </nav>
@@ -543,14 +544,31 @@ th{background:var(--soft);font-size:11px;text-transform:uppercase;letter-spacing
     </div>
   </section>
 
+  <!-- INBOX TAB -->
+  <section id="tab-inbox" hidden>
+    <div class="box">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px">
+        <h2 style="margin:0">Contact Inbox (<span id="inbCount">0</span>)</h2>
+        <button type="button" class="btn sm" onclick="loadInbox()">Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Date</th><th>From</th><th>Message</th><th>Status</th><th>Actions</th></tr></thead><tbody id="inbBody"></tbody></table>
+      </div>
+    </div>
+  </section>
+
   <!-- LAUNCH CHECKLIST TAB -->
   <section id="tab-checklist" hidden>
     <div class="box">
       <div class="row" style="justify-content:space-between;margin-bottom:12px">
         <h2 style="margin:0">Store Launch Readiness</h2>
-        <button type="button" class="btn sm" onclick="loadChecklist()">Re-check now</button>
+        <div class="row" style="margin:0">
+          <button type="button" class="btn sm" onclick="sendTestOrderEmails()">Test Order Emails</button>
+          <button type="button" class="btn sm" onclick="loadChecklist()">Re-check now</button>
+        </div>
       </div>
       <div id="chkList"></div>
+      <p id="chkEmailMsg" class="muted" style="margin-top:8px"></p>
     </div>
   </section>
 </main>
@@ -595,6 +613,8 @@ function switchTab(name, push=true) {
     renderCatManager();
   } else if (name === "customers") {
     loadCustomers();
+  } else if (name === "inbox") {
+    loadInbox();
   } else if (name === "settings") {
     loadSettingsAndAudit();
   } else if (name === "checklist") {
@@ -1068,6 +1088,39 @@ async function saveSettingsForm(e) {
     await Promise.all([loadSettingsAndAudit(), loadChecklist()]);
   } catch (err) { $("stMsg").textContent = err.message; }
 }
+async function loadInbox() {
+  try {
+    const d = await api("/api/admin/inbox");
+    const list = d.messages || [];
+    const openCnt = list.filter(m => m.status !== "resolved").length;
+    if ($("inbBadge")) $("inbBadge").textContent = openCnt > 0 ? openCnt : "";
+    if ($("inbCount")) $("inbCount").textContent = list.length;
+    if ($("inbBody")) {
+      $("inbBody").innerHTML = list.map(m => {
+        const res = m.status === "resolved";
+        return "<tr><td class='muted'>" + new Date(m.created_at).toLocaleString("en-IN") + "</td><td><b>" + esc(m.name) + "</b><div class='muted'>" + esc(m.email) + (m.phone ? " · " + esc(m.phone) : "") + "</div></td><td style='max-width:420px;white-space:pre-wrap'>" + esc(m.message) + "</td><td><span class='badge " + (res ? "live" : "low") + "'>" + (res ? "Resolved" : "Open") + "</span></td><td><div class='row'><button type='button' class='btn sm' onclick='toggleInboxStatus(" + m.id + "," + (res ? 0 : 1) + ")'>" + (res ? "Reopen" : "Mark Resolved") + "</button><button type='button' class='btn sm red' onclick='delInbox(" + m.id + ")'>Del</button></div></td></tr>";
+      }).join("") || "<tr><td colspan='5' class='muted'>No contact messages yet.</td></tr>";
+    }
+  } catch {}
+}
+async function toggleInboxStatus(id, resolveFlag) {
+  await api("/api/admin/inbox", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, status: resolveFlag ? "resolved" : "open" }) });
+  loadInbox();
+}
+async function delInbox(id) {
+  if (!confirm("Delete message #" + id + "?")) return;
+  await api("/api/admin/inbox?id=" + id, { method: "DELETE" });
+  loadInbox();
+}
+async function sendTestOrderEmails() {
+  if ($("chkEmailMsg")) $("chkEmailMsg").textContent = "Sending 4 order lifecycle test emails...";
+  try {
+    const d = await api("/api/admin/orders?testEmails=1", { method: "POST" });
+    if ($("chkEmailMsg")) $("chkEmailMsg").textContent = "Sent Placed, Shipped, Out for delivery & Delivered test emails to " + d.to + ".";
+  } catch (err) {
+    if ($("chkEmailMsg")) $("chkEmailMsg").textContent = "Error: " + err.message;
+  }
+}
 async function loadChecklist() {
   try {
     const c = await api("/api/admin/checklist");
@@ -1110,7 +1163,7 @@ async function init() {
       CATS = cr.categories.cats || CATS; SUBCATS = cr.categories.subcats || SUBCATS; HIDDEN_CATS = cr.categories.hidden || [];
       $("pCat").innerHTML = CATS.map(c => "<option>" + esc(c) + "</option>").join(""); syncProdSubcat();
     }
-    renderCatalog(); renderOrders(); renderMarketing(); loadChecklist(); switchTab(currentTab, false);
+    renderCatalog(); renderOrders(); renderMarketing(); loadInbox(); loadChecklist(); switchTab(currentTab, false);
   } catch {}
 }
 init();

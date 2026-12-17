@@ -1,4 +1,4 @@
-import { getAdminIdentity, requireAdmin } from "../../lib/auth.js";
+import { enforceRateLimit, getAdminIdentity, requireAdmin } from "../../lib/auth.js";
 import {
   appendAudit,
   deleteProductById,
@@ -97,6 +97,8 @@ export async function GET(request) {
 export async function POST(request) {
   const denied = requireAdmin(request);
   if (denied) return denied;
+  const rl = await enforceRateLimit(request, "admin-products", 90, 60);
+  if (rl) return rl;
   const admin = getAdminIdentity(request);
   const url = new URL(request.url);
 
@@ -155,6 +157,8 @@ export async function POST(request) {
 export async function PUT(request) {
   const denied = requireAdmin(request);
   if (denied) return denied;
+  const rl = await enforceRateLimit(request, "admin-products", 90, 60);
+  if (rl) return rl;
   const admin = getAdminIdentity(request);
   let body;
   try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON" }, { status: 400 }); }
@@ -171,6 +175,8 @@ export async function PUT(request) {
 export async function PATCH(request) {
   const denied = requireAdmin(request);
   if (denied) return denied;
+  const rl = await enforceRateLimit(request, "admin-products", 90, 60);
+  if (rl) return rl;
   const admin = getAdminIdentity(request);
   let body;
   try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON" }, { status: 400 }); }
@@ -186,6 +192,8 @@ export async function PATCH(request) {
 export async function DELETE(request) {
   const denied = requireAdmin(request);
   if (denied) return denied;
+  const rl = await enforceRateLimit(request, "admin-products", 90, 60);
+  if (rl) return rl;
   const admin = getAdminIdentity(request);
   const url = new URL(request.url);
   const id = url.searchParams.get("id");

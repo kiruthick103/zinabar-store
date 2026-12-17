@@ -11,7 +11,7 @@ function geoFromReq(request) {
 }
 
 export async function GET(request) {
-  const rl = enforceRateLimit(request, "orders-read", 60, 60);
+  const rl = await enforceRateLimit(request, "orders-read", 60, 60);
   if (rl) return rl;
   const auth = await requireCustomer(request);
   if (auth.error) return auth.error;
@@ -20,7 +20,7 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
-  const rl = enforceRateLimit(request, "orders-create", 20, 60);
+  const rl = await enforceRateLimit(request, "orders-create", 20, 60);
   if (rl) return rl;
   const auth = await requireCustomer(request);
   if (auth.error) return auth.error;
@@ -121,7 +121,7 @@ export async function POST(request) {
 }
 
 export async function PATCH(request) {
-  const rl = enforceRateLimit(request, "orders-patch", 20, 60);
+  const rl = await enforceRateLimit(request, "orders-patch", 20, 60);
   if (rl) return rl;
   const auth = await requireCustomer(request);
   if (auth.error) return auth.error;

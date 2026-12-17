@@ -1,13 +1,15 @@
-import { getAdminIdentity, requireAdmin } from "../../lib/auth.js";
+import { enforceRateLimit, getAdminIdentity, requireAdmin } from "../../lib/auth.js";
 import {
   appendAudit,
   createBannerInDb,
+  deleteContactMessage,
   createCouponInDb,
   deleteBannerInDb,
   deleteCouponInDb,
   getAuditLogs,
   getBanners,
   getCategories,
+  getContactMessages,
   getCoupons,
   getLaunchChecklist,
   getOrders,
@@ -18,7 +20,8 @@ import {
   saveCategories,
   saveSettings,
   toggleBannerInDb,
-  toggleCouponInDb
+  toggleCouponInDb,
+  updateContactMessageStatus
 } from "../../lib/store.js";
 
 function resourceOf(request) {
@@ -57,6 +60,7 @@ export async function GET(request) {
   if (res === "banners") return Response.json({ banners: await getBanners() }, { headers: { "Cache-Control": "no-store" } });
   if (res === "settings") return Response.json({ settings: await getSettings() }, { headers: { "Cache-Control": "no-store" } });
   if (res === "checklist") return Response.json(await getLaunchChecklist(), { headers: { "Cache-Control": "no-store" } });
+  if (res === "inbox") return Response.json({ messages: await getContactMessages() }, { headers: { "Cache-Control": "no-store" } });
   if (res === "audit") return Response.json({ audit: await getAuditLogs() }, { headers: { "Cache-Control": "no-store" } });
 
   return Response.json({ subscribers: await getSubscribers() }, { headers: { "Cache-Control": "no-store" } });
@@ -65,6 +69,8 @@ export async function GET(request) {
 export async function POST(request) {
   const denied = requireAdmin(request);
   if (denied) return denied;
+  const rl = await enforceRateLimit(request, "admin-misc", 60, 60);
+  if (rl) return rl;
   const admin = getAdminIdentity(request);
   const res = resourceOf(request);
   let body;
@@ -109,6 +115,8 @@ export async function POST(request) {
 export async function PUT(request) {
   const denied = requireAdmin(request);
   if (denied) return denied;
+  const rl = await enforceRateLimit(request, "admin-misc", 60, 60);
+  if (rl) return rl;
   const admin = getAdminIdentity(request);
   const res = resourceOf(request);
   let body;
@@ -166,6 +174,8 @@ export async function PUT(request) {
 export async function PATCH(request) {
   const denied = requireAdmin(request);
   if (denied) return denied;
+  const rl = await enforceRateLimit(request, "admin-misc", 60, 60);
+  if (rl) return rl;
   const admin = getAdminIdentity(request);
   const res = resourceOf(request);
   let body;
@@ -181,12 +191,19 @@ export async function PATCH(request) {
     await appendAudit(admin?.email, "toggle_banner", String(body.id), `Toggled banner #${body.id}`);
     return Response.json({ banners }, { headers: { "Cache-Control": "no-store" } });
   }
+  if (res === "inbox") {
+    const messages = await updateContactMessageStatus(body.id, body.status);
+    await appendAudit(admin?.email, "inbox_status", String(body.id), `Inquiry #${body.id} -> ${body.status}`);
+    return Response.json({ messages }, { headers: { "Cache-Control": "no-store" } });
+  }
   return Response.json({ error: "Unsupported PATCH resource" }, { status: 400 });
 }
 
 export async function DELETE(request) {
   const denied = requireAdmin(request);
   if (denied) return denied;
+  const rl = await enforceRateLimit(request, "admin-misc", 60, 60);
+  if (rl) return rl;
   const admin = getAdminIdentity(request);
   const sp = new URL(request.url).searchParams;
   const res = resourceOf(request);
@@ -202,6 +219,12 @@ export async function DELETE(request) {
     const banners = await deleteBannerInDb(id);
     await appendAudit(admin?.email, "delete_banner", String(id), `Deleted banner #${id}`);
     return Response.json({ banners }, { headers: { "Cache-Control": "no-store" } });
+  }
+  if (res === "inbox") {
+    const id = sp.get("id");
+    const messages = await deleteContactMessage(id);
+    await appendAudit(admin?.email, "delete_inquiry", String(id), `Deleted inquiry #${id}`);
+    return Response.json({ messages }, { headers: { "Cache-Control": "no-store" } });
   }
   const email = (sp.get("email") || "").trim().toLowerCase();
   const subscribers = await removeSubscriber(email);

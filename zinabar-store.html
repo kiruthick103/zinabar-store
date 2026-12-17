@@ -1126,8 +1126,10 @@ function getPageDef(key) {
       ${info ? `<ul>${info}</ul>` : ""}
       <h3>Send a message</h3>
       <form onsubmit="sendContact(event)" novalidate>
+        <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label for="ct-hp">Leave empty</label><input id="ct-hp" name="website" type="text" tabindex="-1" autocomplete="off"></div>
         <div class="field"><label for="ct-nm">Name</label><input id="ct-nm" name="nm" required placeholder="Your name"></div>
         <div class="field"><label for="ct-em">Email</label><input id="ct-em" name="em" type="email" required placeholder="you@example.com"></div>
+        <div class="field"><label for="ct-ph">Phone (optional)</label><input id="ct-ph" name="ph" type="tel" placeholder="10-digit mobile"></div>
         <div class="field"><label for="ct-ms">Message</label><textarea id="ct-ms" name="ms" rows="3" required placeholder="Order #, product name, or question"></textarea></div>
         <button type="submit" class="cta">Send inquiry</button>
         <p id="ctMsg" class="red" role="status"></p>
@@ -1185,15 +1187,32 @@ function getPageDef(key) {
   };
   return null;
 }
-function sendContact(e) {
+async function sendContact(e) {
   e.preventDefault();
   const f = e.target.elements;
-  if (f.nm.value.trim().length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.em.value.trim()) || f.ms.value.trim().length < 5) {
+  const name = f.nm.value.trim();
+  const email = f.em.value.trim();
+  const phone = (f.ph?.value || "").trim();
+  const message = f.ms.value.trim();
+  const website = f.website?.value || "";
+  if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || message.length < 5) {
     $("ctMsg").textContent = "Enter your name, a valid email, and a message.";
     return;
   }
-  $("ctMsg").textContent = "Message noted. For immediate order help, use your Account → Orders tools.";
-  e.target.reset();
+  $("ctMsg").textContent = "Sending...";
+  try {
+    const res = await fetch("/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, phone, message, website })
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) { $("ctMsg").textContent = d.error || "Could not send message."; return; }
+    $("ctMsg").textContent = d.message || "Inquiry sent!";
+    e.target.reset();
+  } catch {
+    $("ctMsg").textContent = "Network error sending inquiry.";
+  }
 }
 
 function trackOrderLookup(e) {

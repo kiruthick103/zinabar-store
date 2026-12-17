@@ -452,3 +452,30 @@ begin
   end if;
 end;
 $$;
+
+-- 7. Contact Inquiries Inbox & Distributed Rate Limits + Daily Event Pruning
+create table if not exists public.contact_messages (
+  id bigint generated always as identity primary key,
+  name text not null,
+  email text not null,
+  phone text default '',
+  message text not null,
+  status text not null default 'open' check (status in ('open', 'resolved')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists idx_contact_messages_created_at on public.contact_messages (created_at desc);
+alter table public.contact_messages enable row level security;
+drop policy if exists "contact_messages_admin_all" on public.contact_messages;
+create policy "contact_messages_admin_all" on public.contact_messages for all to authenticated
+  using (exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin'))
+  with check (exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin'));
+
+create table if not exists public.rate_limits (
+  bucket_key text primary key,
+  req_count integer not null default 1,
+  reset_at timestamptz not null
+);
+alter table public.rate_limits enable row level security;
+drop policy if exists "rate_limits_deny_all" on public.rate_limits;
+create policy "rate_limits_deny_all" on public.rate_limits for all to anon, authenticated using (false) with check (false);

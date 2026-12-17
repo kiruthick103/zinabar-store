@@ -25,7 +25,7 @@ function sanitizeAddress(a, fallbackId) {
 }
 
 export async function GET(request) {
-  const rl = enforceRateLimit(request, "profile-read", 60, 60);
+  const rl = await enforceRateLimit(request, "profile-read", 60, 60);
   if (rl) return rl;
   const auth = await requireCustomer(request);
   if (auth.error) return auth.error;
@@ -42,7 +42,7 @@ export async function GET(request) {
 }
 
 export async function PATCH(request) {
-  const rl = enforceRateLimit(request, "profile-write", 45, 60);
+  const rl = await enforceRateLimit(request, "profile-write", 45, 60);
   if (rl) return rl;
   const auth = await requireCustomer(request);
   if (auth.error) return auth.error;
@@ -103,7 +103,7 @@ export async function PATCH(request) {
 }
 
 export async function DELETE(request) {
-  const rl = enforceRateLimit(request, "profile-delete", 10, 300);
+  const rl = await enforceRateLimit(request, "profile-delete", 10, 300);
   if (rl) return rl;
   const auth = await requireCustomer(request);
   if (auth.error) return auth.error;

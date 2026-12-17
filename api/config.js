@@ -1,6 +1,7 @@
 import { enforceRateLimit, isAdminEmailConfigured, isFirebaseConfigured, isPasswordConfigured } from "../lib/auth.js";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "../lib/supabase.js";
-import { addSubscriber, getBanners, getCategories, getCoupons, getSettings, shipOptionsFromSettings } from "../lib/store.js";
+import { sendContactInquiryEmail } from "../lib/email.js";
+import { addSubscriber, createContactMessage, getBanners, getCategories, getCoupons, getSettings, shipOptionsFromSettings } from "../lib/store.js";
 
 let sbGoogleCache = { val: false, ts: 0 };
 async function checkSupabaseGoogleEnabled() {
@@ -74,11 +75,35 @@ export async function GET() {
 }
 
 export async function POST(request) {
-  const rl = enforceRateLimit(request, "public-post", 30, 60);
-  if (rl) return rl;
   const sp = new URL(request.url).searchParams;
   let body;
   try { body = await request.json(); } catch { return Response.json({ error: "Invalid request" }, { status: 400 }); }
+
+  if (sp.get("action") === "contact") {
+    const crl = await enforceRateLimit(request, "contact-post", 6, 300);
+    if (crl) return crl;
+    // Honeypot spam trap: bots filling hidden "website" / "company" get silent success without saving/emailing
+    if (String(body?.website || body?.company || "").trim()) {
+      return Response.json({ ok: true, message: "Thank you. Your message has been received." }, { headers: { "Cache-Control": "no-store" } });
+    }
+    const name = String(body?.name || "").trim().slice(0, 80);
+    const email = String(body?.email || "").trim().toLowerCase().slice(0, 120);
+    const phone = String(body?.phone || "").replace(/[^0-9+\-\s]/g, "").trim().slice(0, 20);
+    const message = String(body?.message || "").trim().slice(0, 2000);
+    if (name.length < 2) return Response.json({ error: "Enter your full name." }, { status: 400 });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Response.json({ error: "Enter a valid email address." }, { status: 400 });
+    if (message.length < 5) return Response.json({ error: "Write a short message (at least 5 characters)." }, { status: 400 });
+
+    const [inquiry, settings] = await Promise.all([
+      createContactMessage({ name, email, phone, message }),
+      getSettings()
+    ]);
+    await sendContactInquiryEmail({ inquiry, settings }).catch(() => {});
+    return Response.json({ ok: true, message: "Inquiry sent! We saved your message and notified our support team." }, { status: 201, headers: { "Cache-Control": "no-store" } });
+  }
+
+  const rl = await enforceRateLimit(request, "public-post", 30, 60);
+  if (rl) return rl;
 
   if (sp.get("action") === "coupon" || body?.couponCode !== undefined) {
     const code = String(body.couponCode || "").trim().toUpperCase();

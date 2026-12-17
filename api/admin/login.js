@@ -42,7 +42,7 @@ export async function POST(request) {
     );
   }
 
-  const rl = enforceRateLimit(request, "admin-login", 15, 60);
+  const rl = await enforceRateLimit(request, "admin-login", 15, 60);
   if (rl) return rl;
   if (!isAuthConfigured()) {
     return Response.json({ error: "Admin authentication is not configured on the server." }, { status: 503 });

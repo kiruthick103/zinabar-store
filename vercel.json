@@ -87,6 +87,14 @@
     {
       "source": "/api/admin/checklist",
       "destination": "/api/admin/subscribers?res=checklist"
+    },
+    {
+      "source": "/api/contact",
+      "destination": "/api/config?action=contact"
+    },
+    {
+      "source": "/api/admin/inbox",
+      "destination": "/api/admin/subscribers?res=inbox"
     }
   ]
 }

@@ -98,19 +98,19 @@
     },
     {
       "source": "/theme.css",
-      "destination": "/public/theme.css"
+      "destination": "/assets/theme.css"
     },
     {
       "source": "/manifest.webmanifest",
-      "destination": "/public/manifest.webmanifest"
+      "destination": "/assets/manifest.webmanifest"
     },
     {
       "source": "/fonts/:path*",
-      "destination": "/public/fonts/:path*"
+      "destination": "/assets/fonts/:path*"
     },
     {
       "source": "/art/:path*",
-      "destination": "/public/art/:path*"
+      "destination": "/assets/art/:path*"
     }
   ]
 }

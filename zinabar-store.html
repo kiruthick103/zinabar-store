@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
-<sty<style>
+<style>
 :root{
   --bg:#FAF9F6;--card:#FFFFFF;--strip:#F1EFEA;--ink:#141414;--red:#C41C26;
   --muted:#5E5D59;--line:#E6E4DF;--shadow:0 2px 12px rgba(20,20,20,.05);--rad:12px
@@ -71,8 +71,8 @@ header{position:sticky;top:0;z-index:20;background:rgba(250,249,246,.95);backdro
 /* Main Container & Section Spacing */
 .wrap{max-width:1200px;margin:0 auto;padding:0 4vw}
 main>section{padding:24px 4vw}
-.home-sec{max-width:1200px;margin:0 auto;padding:24px 4vw}
-main#home{display:flex;flex-direction:column;gap:48px;padding:20px 0 56px}
+.home-sec{max-width:1200px;width:100%;min-width:0;margin:0 auto;padding:24px 4vw}
+main#home{display:flex;flex-direction:column;gap:48px;padding:20px 0 56px;width:100%;overflow-x:clip}
 .sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:18px}
 .sec-head h2{margin:0}
 .link-btn{background:none;border:0;padding:8px 0;min-height:44px;font-size:14px;font-weight:600;color:var(--muted);text-decoration:none}
@@ -302,7 +302,8 @@ footer{background:var(--ink);color:#fff;padding:36px 4vw 24px}
 @media(prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
-</style>ead>
+</style>
+</head>
 <body>
 <a class="skip" href="#home">Skip to content</a>
 
@@ -678,7 +679,21 @@ const imgTag = (src, cls, alt, fb) =>
   `<img class="${cls}" loading="lazy" decoding="async" width="700" height="875" src="${esc(src)}" alt="${esc(alt)}" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='${esc(fb)}'}">`;
 
 const CAT_SHORT = { "Oversized Tees": "Tees" };
-let qvSize = "", qvColor = "";
+let qvPid = 0, qvSize = "", qvColor = "";
+
+function pickQvColor(colorName, btn) {
+  qvColor = colorName;
+  btn?.parentElement?.querySelectorAll(".swatch").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+}
+function pickQvSize(sz, btn) {
+  qvSize = sz;
+  btn?.parentElement?.querySelectorAll(".csz").forEach(b => b.setAttribute("aria-checked", String(b === btn)));
+}
+function addFromQv(id) {
+  const pid = id || qvPid;
+  qvDialog.close();
+  add(pid, qvSize, qvColor);
+}
 
 function openQuickView(id) {
   const p = find(id);
@@ -686,13 +701,14 @@ function openQuickView(id) {
   const fb = asset(p.fallback || PROD_IMG[p.cat] || CAT_IMG[p.cat] || "collections/hero.jpg");
   const img = asset(p.imgs?.[0]) || fb;
   const soldOut = total(p) === 0;
+  qvPid = p.id;
   qvSize = firstSize(p);
   qvColor = firstColor(p);
   const swatchesHtml = (p.colors || []).map(cl =>
-    `<button type="button" class="swatch" style="background:${esc(cl.hex)}" title="${esc(cl.name)}" aria-label="Colour ${esc(cl.name)}" aria-pressed="${cl.name === qvColor}" onclick="qvColor='${esc(cl.name)}';this.parentElement.querySelectorAll('.swatch').forEach(b=>b.setAttribute('aria-pressed',String(b===this)))"></button>`
+    `<button type="button" class="swatch" style="background:${esc(cl.hex)}" title="${esc(cl.name)}" aria-label="Colour ${esc(cl.name)}" aria-pressed="${cl.name === qvColor}" onclick="pickQvColor('${esc(cl.name)}',this)"></button>`
   ).join("");
   const sizeBtnsHtml = Object.entries(p.sizes || {}).map(([sz, qtyLeft]) =>
-    `<button type="button" class="csz" role="radio" aria-checked="${sz === qvSize}" ${qtyLeft > 0 ? "" : "disabled"} onclick="qvSize='${esc(sz)}';this.parentElement.querySelectorAll('.csz').forEach(b=>b.setAttribute('aria-checked',String(b===this)))">${esc(sz)}</button>`
+    `<button type="button" class="csz" role="radio" aria-checked="${sz === qvSize}" ${qtyLeft > 0 ? "" : "disabled"} onclick="pickQvSize('${esc(sz)}',this)">${esc(sz)}</button>`
   ).join("");
   const disc = off(p);
   $("qvBody").innerHTML = `<div class="qv-grid">
@@ -708,7 +724,7 @@ function openQuickView(id) {
       <div class="card-meta" style="margin-top:10px">Select size</div>
       <div class="row" role="radiogroup">${sizeBtnsHtml}</div>
       <div class="row" style="margin-top:14px">
-        <button type="button" class="cta" style="flex:1" ${soldOut ? "disabled" : ""} onclick="qvDialog.close();add(${p.id},qvSize,qvColor)">${soldOut ? "Sold out" : "Add to bag"}</button>
+        <button type="button" class="cta" style="flex:1" ${soldOut ? "disabled" : ""} onclick="addFromQv(${p.id})">${soldOut ? "Sold out" : "Add to bag"}</button>
         <a href="${productHref(p.id)}" class="pill-btn" style="text-decoration:none;display:inline-flex;align-items:center" onclick="qvDialog.close();openProduct(${p.id},event)">Details →</a>
       </div>
     </div>
@@ -1297,6 +1313,8 @@ async function deleteAccountNow(e) {
   } catch { $("delMsg").textContent = "Network error."; }
 }
 
+function addFromProductPage(id) { add(id, $("ps")?.value || "", pColor || ""); }
+function setEditAddr(id) { editAddrId = id || ""; renderAccountPage(); }
 function renderAccountPageOnly() {
   if (!fbUser || !$("page")) return;
   const ordArea = $("accOrdList");
@@ -1345,7 +1363,7 @@ async function renderAccountPage() {
         </div>
         <div class="row" style="margin:0">
           ${!a.isDefault ? `<button type="button" onclick="saveProfilePatch({addressAction:'default',addressId:'${esc(a.id)}'}).then(renderAccountPage)">Set default</button>` : ""}
-          <button type="button" onclick="editAddrId='${esc(a.id)}';renderAccountPage()">Edit</button>
+          <button type="button" onclick="setEditAddr('${esc(a.id)}')">Edit</button>
           <button type="button" onclick="saveProfilePatch({addressAction:'delete',addressId:'${esc(a.id)}'}).then(renderAccountPage)">Delete</button>
         </div>
       </div>`).join("") || '<p class="card-meta">No addresses saved yet.</p>'}
@@ -1364,7 +1382,7 @@ async function renderAccountPage() {
         <label class="row"><input type="checkbox" name="isDefault" ${cur.isDefault ? "checked" : ""}> Make default delivery address</label>
         <div class="row">
           <button type="submit" class="cta">Save address</button>
-          ${editAddrId ? '<button type="button" onclick="editAddrId=\'\';renderAccountPage()">Cancel edit</button>' : ""}
+          ${editAddrId ? '<button type="button" onclick="setEditAddr(\'\')">Cancel edit</button>' : ""}
         </div>
         <p id="addrMsg" class="red" role="status"></p>
       </form>`;
@@ -1654,7 +1672,7 @@ function route() {
       <div class="sz-grid" role="radiogroup" aria-label="Select size">${szHtml}</div>
       <input type="hidden" id="ps" value="${esc(pSize)}">
       <div class="row">
-        <button type="button" class="cta" ${soldOut ? "disabled" : ""} onclick="add(${p.id},$('ps').value,pColor)">${soldOut ? "Sold out" : "Add to bag"}</button>
+        <button type="button" class="cta" ${soldOut ? "disabled" : ""} onclick="addFromProductPage(${p.id})">${soldOut ? "Sold out" : "Add to bag"}</button>
         <button type="button" onclick="like(${p.id})" aria-pressed="${wish.includes(p.id)}">${wish.includes(p.id) ? "♥ Saved" : "♡ Save to wishlist"}</button>
       </div>
       <p>${esc(p.desc || "Surplus garment from end-of-line production.")}</p>
@@ -2081,7 +2099,10 @@ onhashchange = () => { route(); if (location.hash) scrollTo(0, 0); };
 window.addEventListener("popstate", () => { if (!parseShopPath()) route(); scrollTo(0, 0); });
 bagDrawer.addEventListener("click", e => { if (e.target === bagDrawer) bagDrawer.close(); });
 qvDialog.addEventListener("click", e => { if (e.target === qvDialog) qvDialog.close(); });
-if (matchMedia("(min-width:768px)").matches) document.querySelectorAll(".ft-acc").forEach(d => { d.open = true; });
+const ftMq = matchMedia("(min-width:768px)");
+const syncFooterAccordions = () => document.querySelectorAll(".ft-acc").forEach(d => { d.open = ftMq.matches; });
+syncFooterAccordions();
+ftMq.addEventListener?.("change", syncFooterAccordions);
 box.addEventListener("click", e => { if (e.target === box) box.close(); });
 
 if (!getConsent()) showConsentBanner();
@@ -2091,11 +2112,12 @@ else if (getConsent() === "accepted") {
 }
 
 Object.assign(window, {
-  browse, scrollToEl, add, addCard, like, qty, rmLine, openBag, checkout, applyCouponCode,
+  $, browse, scrollToEl, add, addCard, addFromProductPage, like, qty, rmLine, openBag, checkout, applyCouponCode,
   pickSize, pickPageColor, pickCardSize, pickColor, setMainImg, toggleZoom, panZoom,
   showOrders, showWish, openAccountOrLogin, openAccountTab, toggleProfMenu, closeProfMenu,
-  signInGoogle, signOutGoogle, openQuickView, toggleMobSearch, scrollCats,
+  signInGoogle, signOutGoogle, openQuickView, pickQvColor, pickQvSize, addFromQv, toggleMobSearch, scrollCats,
   savePersonalDetails, saveAddressForm, savePrefsForm, saveProfilePatch, deleteAccountNow,
+  setEditAddr, renderAccountPage, saveDraft,
   showInvoice, customerOrderAction, openReturnPrompt,
   openFilters, closeFilters, clearFilter, setSlide, stepSlide,
   sendContact, sendNewsletter, trackOrderLookup, sum, toggleAddr, openProduct, goHome,

@@ -1,11 +1,10 @@
 import { getAdminIdentity, requireAdmin } from "../../lib/auth.js";
 import {
   appendAudit,
-  deleteDemoItemsInDb,
   deleteProductById,
   getCategories,
   getItems,
-  restoreDemoItemsInDb,
+  uploadProductImageInDb,
   upsertProductInDb
 } from "../../lib/store.js";
 
@@ -46,7 +45,7 @@ function sanitizeProduct(body, existing, validCats, validSubcats) {
   const rawImgs = Array.isArray(body.imgs) ? body.imgs.slice(0, 6) : (existing?.imgs || []);
   const imgs = rawImgs.filter(u =>
     typeof u === "string" &&
-    (u.startsWith("collections/") || u.startsWith("/collections/") || u.startsWith("products/") || u.startsWith("/products/") || u.startsWith("https://") || u.startsWith("data:image/"))
+    (u.startsWith("https://") || u.startsWith("data:image/") || u.startsWith("/"))
   );
   const colors = sanitizeColors(body.colors ?? existing?.colors);
   const costRaw = Number(body.costPrice);
@@ -73,9 +72,17 @@ function sanitizeProduct(body, existing, validCats, validSubcats) {
       fabric: String(body.fabric || "").trim().slice(0, 240),
       fit: String(body.fit || existing?.fit || "").trim().slice(0, 100),
       care: String(body.care || existing?.care || "").trim().slice(0, 200),
+      status: body.status === "published" ? "published" : (body.status === "draft" ? "draft" : (existing?.status || "draft")),
+      measurements: Array.isArray(body.measurements) ? body.measurements.slice(0, 12).map(r => ({
+        size: String(r?.size || "").trim().slice(0, 20),
+        chest: String(r?.chest || "").trim().slice(0, 20),
+        waist: String(r?.waist || "").trim().slice(0, 20),
+        length: String(r?.length || "").trim().slice(0, 20)
+      })).filter(r => r.size) : (existing?.measurements || []),
+      lowStockThreshold: Number.isFinite(Number(body.lowStockThreshold)) ? Math.max(0, Math.min(50, Math.round(Number(body.lowStockThreshold)))) : (existing?.lowStockThreshold ?? 3),
       drop: Boolean(body.drop),
       trend: Boolean(body.trend),
-      demo: Boolean(body.demo)
+      demo: false
     }
   };
 }
@@ -93,14 +100,34 @@ export async function POST(request) {
   const admin = getAdminIdentity(request);
   const url = new URL(request.url);
 
-  if (url.searchParams.get("resetDemo") === "1") {
-    await restoreDemoItemsInDb();
-    await appendAudit(admin?.email, "restore_demo_catalog", "", "Restored demo catalog items");
-    return Response.json({ items: await getItems() }, { headers: { "Cache-Control": "no-store" } });
-  }
-
   let body;
   try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON" }, { status: 400 }); }
+
+  if (url.searchParams.get("upload") === "1") {
+    try {
+      const publicUrl = await uploadProductImageInDb(body.dataUrl, body.filename || "product.jpg");
+      return Response.json({ url: publicUrl }, { status: 201, headers: { "Cache-Control": "no-store" } });
+    } catch (err) {
+      return Response.json({ error: err.message || "Image upload failed" }, { status: 400 });
+    }
+  }
+
+  if (url.searchParams.get("duplicate")) {
+    const srcId = Number(url.searchParams.get("duplicate"));
+    const items = await getItems();
+    const src = items.find(p => p.id == srcId);
+    if (!src) return Response.json({ error: "Source product not found" }, { status: 404 });
+    const clone = {
+      ...src,
+      id: undefined,
+      name: src.name + " (Copy)",
+      sku: src.sku ? src.sku + "-COPY" : "",
+      status: "draft"
+    };
+    const saved = await upsertProductInDb(clone);
+    await appendAudit(admin?.email, "duplicate_product", String(saved.id), `Duplicated #${srcId} as #${saved.id}`);
+    return Response.json({ product: saved, items: await getItems() }, { status: 201, headers: { "Cache-Control": "no-store" } });
+  }
   const { cats, subcats } = await getCategories();
 
   if (url.searchParams.get("bulk") === "1" && Array.isArray(body.products)) {
@@ -137,7 +164,22 @@ export async function PUT(request) {
   const { product, error } = sanitizeProduct(body, existing, cats, subcats);
   if (error) return Response.json({ error }, { status: 400 });
   const saved = await upsertProductInDb(product);
-  await appendAudit(admin?.email, "update_product", String(saved.id), `Updated ${saved.name} (Rs ${saved.price})`);
+  await appendAudit(admin?.email, "update_product", String(saved.id), `Updated ${saved.name} (${saved.status})`);
+  return Response.json({ product: saved, items: await getItems() }, { headers: { "Cache-Control": "no-store" } });
+}
+
+export async function PATCH(request) {
+  const denied = requireAdmin(request);
+  if (denied) return denied;
+  const admin = getAdminIdentity(request);
+  let body;
+  try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON" }, { status: 400 }); }
+  const items = await getItems();
+  const existing = items.find(p => p.id == body.id);
+  if (!existing) return Response.json({ error: "Product not found" }, { status: 404 });
+  const nextStatus = body.status === "published" ? "published" : "draft";
+  const saved = await upsertProductInDb({ ...existing, status: nextStatus });
+  await appendAudit(admin?.email, "set_product_status", String(saved.id), `${saved.name} -> ${nextStatus}`);
   return Response.json({ product: saved, items: await getItems() }, { headers: { "Cache-Control": "no-store" } });
 }
 
@@ -146,11 +188,6 @@ export async function DELETE(request) {
   if (denied) return denied;
   const admin = getAdminIdentity(request);
   const url = new URL(request.url);
-  if (url.searchParams.get("demo") === "1") {
-    await deleteDemoItemsInDb();
-    await appendAudit(admin?.email, "delete_demo_products", "", "Removed all demo catalog products");
-    return Response.json({ items: await getItems() }, { headers: { "Cache-Control": "no-store" } });
-  }
   const id = url.searchParams.get("id");
   if (!id) return Response.json({ error: "Missing product id" }, { status: 400 });
   const ok = await deleteProductById(id);

@@ -1,24 +1,92 @@
 {
   "rewrites": [
-    { "source": "/", "destination": "/zinabar-store.html" },
-    { "source": "/product/:id", "destination": "/zinabar-store.html" },
-    { "source": "/shop/:path*", "destination": "/zinabar-store.html" },
-    { "source": "/account", "destination": "/zinabar-store.html" },
-    { "source": "/account/:tab", "destination": "/zinabar-store.html" },
-    { "source": "/admin", "destination": "/api/admin/page" },
-    { "source": "/admin/analytics", "destination": "/api/admin/page?tab=analytics" },
-    { "source": "/admin/:tab", "destination": "/api/admin/page?tab=:tab" },
-    { "source": "/api/admin/session", "destination": "/api/admin/login" },
-    { "source": "/api/admin/logout", "destination": "/api/admin/login?logout=1" },
-    { "source": "/api/admin/reviews", "destination": "/api/reviews?admin=1" },
-    { "source": "/api/admin/analytics", "destination": "/api/analytics?admin=1" },
-    { "source": "/api/track", "destination": "/api/analytics" },
-    { "source": "/api/newsletter", "destination": "/api/config?newsletter=1" },
-    { "source": "/api/admin/categories", "destination": "/api/admin/subscribers?res=categories" },
-    { "source": "/api/admin/customers", "destination": "/api/admin/subscribers?res=customers" },
-    { "source": "/api/admin/coupons", "destination": "/api/admin/subscribers?res=coupons" },
-    { "source": "/api/admin/banners", "destination": "/api/admin/subscribers?res=banners" },
-    { "source": "/api/admin/settings", "destination": "/api/admin/subscribers?res=settings" },
-    { "source": "/api/admin/audit", "destination": "/api/admin/subscribers?res=audit" }
+    {
+      "source": "/",
+      "destination": "/zinabar-store.html"
+    },
+    {
+      "source": "/product/:id",
+      "destination": "/zinabar-store.html"
+    },
+    {
+      "source": "/shop/:path*",
+      "destination": "/zinabar-store.html"
+    },
+    {
+      "source": "/account",
+      "destination": "/zinabar-store.html"
+    },
+    {
+      "source": "/account/:tab",
+      "destination": "/zinabar-store.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/api/admin/page"
+    },
+    {
+      "source": "/admin/analytics",
+      "destination": "/api/admin/page?tab=analytics"
+    },
+    {
+      "source": "/admin/:tab",
+      "destination": "/api/admin/page?tab=:tab"
+    },
+    {
+      "source": "/api/admin/session",
+      "destination": "/api/admin/login"
+    },
+    {
+      "source": "/api/admin/logout",
+      "destination": "/api/admin/login?logout=1"
+    },
+    {
+      "source": "/api/admin/reviews",
+      "destination": "/api/reviews?admin=1"
+    },
+    {
+      "source": "/api/admin/analytics",
+      "destination": "/api/analytics?admin=1"
+    },
+    {
+      "source": "/api/track",
+      "destination": "/api/analytics"
+    },
+    {
+      "source": "/api/newsletter",
+      "destination": "/api/config?newsletter=1"
+    },
+    {
+      "source": "/api/admin/categories",
+      "destination": "/api/admin/subscribers?res=categories"
+    },
+    {
+      "source": "/api/admin/customers",
+      "destination": "/api/admin/subscribers?res=customers"
+    },
+    {
+      "source": "/api/admin/coupons",
+      "destination": "/api/admin/subscribers?res=coupons"
+    },
+    {
+      "source": "/api/admin/banners",
+      "destination": "/api/admin/subscribers?res=banners"
+    },
+    {
+      "source": "/api/admin/settings",
+      "destination": "/api/admin/subscribers?res=settings"
+    },
+    {
+      "source": "/api/admin/audit",
+      "destination": "/api/admin/subscribers?res=audit"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/products?sitemap=1"
+    },
+    {
+      "source": "/api/admin/checklist",
+      "destination": "/api/admin/subscribers?res=checklist"
+    }
   ]
 }

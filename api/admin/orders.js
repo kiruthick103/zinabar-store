@@ -1,5 +1,6 @@
 import { getAdminIdentity, requireAdmin } from "../../lib/auth.js";
-import { appendAudit, getOrders, updateOrderInDb } from "../../lib/store.js";
+import { sendOrderLifecycleEmail } from "../../lib/email.js";
+import { appendAudit, getOrders, getSettings, updateOrderInDb } from "../../lib/store.js";
 
 const VALID_STATUSES = [
   "New", "Placed", "Packed", "Shipped", "Out for delivery", "Delivered",
@@ -41,6 +42,11 @@ export async function PATCH(request) {
 
   const res = await updateOrderInDb(body.no, patch);
   if (!res) return Response.json({ error: "Order not found" }, { status: 404 });
+  if (status === "Shipped" || status === "Out for delivery" || status === "Delivered") {
+    const kind = status === "Shipped" ? "shipped" : (status === "Out for delivery" ? "out_for_delivery" : "delivered");
+    const settings = await getSettings();
+    await sendOrderLifecycleEmail({ kind, order: res.order, settings }).catch(() => {});
+  }
   await appendAudit(admin?.email, "update_order", String(body.no), `Order #${body.no} updated (${status || "details"})`);
   const orders = await getOrders();
   return Response.json({ order: res.order, orders }, { headers: { "Cache-Control": "no-store" } });

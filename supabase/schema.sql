@@ -88,6 +88,9 @@ create table if not exists public.products (
   description text default '',
   drop_flag boolean not null default false,
   trend_flag boolean not null default false,
+  status text not null default 'draft' check (status in ('draft', 'published')),
+  measurements jsonb not null default '[]'::jsonb,
+  low_stock_threshold integer not null default 3 check (low_stock_threshold >= 0),
   demo boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -321,7 +324,9 @@ create policy "profiles_delete_own" on public.profiles for delete to authenticat
 
 -- PRODUCTS & VARIANTS RLS (public read, admin write)
 drop policy if exists "products_select_all" on public.products;
-create policy "products_select_all" on public.products for select to anon, authenticated using (true);
+create policy "products_select_all" on public.products for select to anon, authenticated using (
+    status = 'published' or exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin')
+  );
 drop policy if exists "products_admin_insert" on public.products;
 create policy "products_admin_insert" on public.products for insert to authenticated
   with check (exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin'));

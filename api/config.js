@@ -1,6 +1,6 @@
 import { enforceRateLimit, isAdminEmailConfigured, isFirebaseConfigured, isPasswordConfigured } from "../lib/auth.js";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "../lib/supabase.js";
-import { addSubscriber, getBanners, getCategories, getCoupons, getSettings } from "../lib/store.js";
+import { addSubscriber, getBanners, getCategories, getCoupons, getSettings, shipOptionsFromSettings } from "../lib/store.js";
 
 let sbGoogleCache = { val: false, ts: 0 };
 async function checkSupabaseGoogleEnabled() {
@@ -58,7 +58,10 @@ export async function GET() {
       supabase,
       firebase,
       supabaseGoogleEnabled,
-      razorpayKeyId: process.env.RAZORPAY_KEY_ID || "rzp_test_XXXXXXXXXXXX",
+      razorpayKeyId: (process.env.RAZORPAY_KEY_ID || "").trim(),
+      paymentMode: ((process.env.RAZORPAY_KEY_ID || "").trim().startsWith("rzp_live_") && Boolean((process.env.RAZORPAY_KEY_SECRET || "").trim())) ? "live" : "test",
+      onlinePaymentConfigured: Boolean((process.env.RAZORPAY_KEY_ID || "").trim() && !(process.env.RAZORPAY_KEY_ID || "").includes("XXXX")),
+      shipRates: shipOptionsFromSettings(settings),
       adminGoogleEnabled: Boolean((supabaseGoogleEnabled || firebase) && isAdminEmailConfigured()),
       adminPasswordEnabled: isPasswordConfigured(),
       settings,

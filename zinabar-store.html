@@ -7,6 +7,7 @@
 <meta name="description" content="Modern Indian streetwear surplus store. Shop end-of-line &amp; overstock tees, hoodies, cargos, jackets, footwear &amp; more. Free standard delivery above ₹1,999.">
 <link rel="canonical" href="https://zinabar-store.vercel.app/">
 <meta name="theme-color" content="#141414">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23141414'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FAF9F6' font-family='sans-serif' font-weight='700' font-size='34'%3EZ%3C/text%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ZINABAR">
 <meta property="og:locale" content="en_IN">
@@ -104,6 +105,8 @@ main#home{display:flex;flex-direction:column;gap:48px;padding:20px 0 56px;width:
 .cat-circle-btn[aria-pressed="true"] .cat-circle-img{border-color:var(--ink)}
 .cat-circle-btn[aria-pressed="true"] span{font-weight:600;color:var(--ink)}
 .cat-circle-btn span{font-size:12px;color:var(--muted);line-height:1.2}
+.cat-circle-btn.is-empty .cat-circle-img{opacity:.65}
+.cat-soon{font-size:10px;color:var(--muted);display:block}
 .cat-scroll-arrow{display:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);flex:none;align-items:center;justify-content:center}
 
 /* Calm Horizontal Rails & Under 999 Strip */
@@ -127,7 +130,7 @@ main#home{display:flex;flex-direction:column;gap:48px;padding:20px 0 56px;width:
 .badges{position:absolute;top:8px;left:8px;z-index:2;display:flex;flex-wrap:wrap;gap:4px;pointer-events:none}
 .badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--red);color:#fff;line-height:1.2}
 .badge.sold{background:rgba(20,20,20,.82);color:#fff}
-.badge.demo{background:rgba(20,20,20,.72);color:#fff}
+.badge.low{background:#9a3412;color:#fff}
 .wish-btn{position:absolute;top:4px;right:4px;z-index:3;width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.9);border:0;color:var(--ink);font-size:17px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
 .wish-btn[aria-pressed="true"]{color:var(--red)}
 .qv-btn{position:absolute;right:8px;bottom:8px;z-index:3;background:rgba(255,255,255,.94);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:36px;font-size:12px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.1);transition:opacity .2s ease,background .2s ease}
@@ -307,7 +310,7 @@ footer{background:var(--ink);color:#fff;padding:36px 4vw 24px}
 <body>
 <a class="skip" href="#home">Skip to content</a>
 
-<div class="bar" aria-live="polite">
+<div class="bar" id="annBar" aria-live="polite">
   <span id="annText">Free standard delivery above ₹1,999 across India.</span>
 </div>
 
@@ -438,8 +441,8 @@ footer{background:var(--ink);color:#fff;padding:36px 4vw 24px}
   <div class="ft-inner">
     <div class="ft-top">
       <div>
-        <b style="font-size:18px;letter-spacing:.04em">ZINABAR</b>
-        <p style="color:#cfcdc8;margin:6px 0 0;font-size:14px">Last season’s best, at surplus prices. Authentic export overstock across India.</p>
+        <b id="ftBrand" style="font-size:18px;letter-spacing:.04em">ZINABAR</b>
+        <p id="ftTagline" style="color:#cfcdc8;margin:6px 0 0;font-size:14px">Last season’s best. At surplus prices.</p>
       </div>
       <div>
         <label for="nlEmail" style="font-size:14px;font-weight:600;display:block">Drop alerts</label>
@@ -452,15 +455,10 @@ footer{background:var(--ink);color:#fff;padding:36px 4vw 24px}
     </div>
 
     <div class="ft-cols">
-      <details class="ft-acc">
+      <details class="ft-acc" id="ftShopAcc">
         <summary>Shop</summary>
-        <div class="ft-links">
-          <a href="#new-arrivals" onclick="scrollToEl('new-arrivals')">New arrivals</a>
-          <a href="#clearance" onclick="scrollToEl('clearance')">Deals</a>
-          <button type="button" onclick="browse({max:999})">Under ₹999</button>
-          <button type="button" onclick="browse({aud:'Men'})">Men</button>
-          <button type="button" onclick="browse({aud:'Women'})">Women</button>
-          <button type="button" onclick="browse({aud:'Kids'})">Kids</button>
+        <div class="ft-links" id="ftShopLinks">
+          <button type="button" onclick="browse({})">All styles</button>
         </div>
       </details>
 
@@ -484,13 +482,9 @@ footer{background:var(--ink);color:#fff;padding:36px 4vw 24px}
         </div>
       </details>
 
-      <details class="ft-acc">
+      <details class="ft-acc" id="ftSocialAcc" hidden>
         <summary>Social</summary>
-        <div class="ft-links">
-          <a href="https://instagram.com/zinabar.placeholder" target="_blank" rel="noopener noreferrer">Instagram</a>
-          <a href="https://x.com/zinabar_placeholder" target="_blank" rel="noopener noreferrer">X / Twitter</a>
-          <a href="https://youtube.com/@zinabar_placeholder" target="_blank" rel="noopener noreferrer">YouTube</a>
-        </div>
+        <div class="ft-links" id="ftSocialLinks"></div>
       </details>
     </div>
 
@@ -524,19 +518,19 @@ import { CATS as DEF_CATS, SUBCATS as DEF_SUBCATS, CAT_IMG, PROD_IMG, DEFAULT_IT
 let CATS = [...DEF_CATS];
 let SUBCATS = structuredClone(DEF_SUBCATS);
 let HIDDEN_CATS = [];
-let SETTINGS = { freeShipMin: 1999, codEnabled: true, storeName: "ZINABAR", announcements: [
-  "Free standard delivery above ₹1,999 across India.",
-  "New surplus drops — end-of-line streetwear added weekly.",
-  "Limited stock — once a surplus size sells out, it’s gone."
-] };
+let SETTINGS = {
+  storeName: "ZINABAR", tagline: "Last season’s best. At surplus prices.",
+  supportEmail: "", supportPhone: "", businessAddress: "", gstin: "",
+  instagramUrl: "", xUrl: "", youtubeUrl: "",
+  standardShipFee: 79, expressShipFee: 149, sameDayShipFee: 199, pickupFee: 0,
+  freeShipMin: 1999, returnWindowDays: 7, codEnabled: true, announcements: []
+};
 let BANNERS = [];
-let RAZORPAY_KEY_ID = "rzp_test_XXXXXXXXXXXX";
+let RAZORPAY_KEY_ID = "", PAYMENT_MODE = "test", ONLINE_PAY_ENABLED = false;
 const RETURNS = "See our <a href=\"/#returns\" onclick=\"goHome('returns',event)\">Return Policy</a> for full details.";
-const SHIP = [["Standard delivery, 4 to 6 days",79],["Express delivery, 1 to 2 days",149],["Same-day local, selected PIN codes",199],["Store pickup",0]];
+let SHIP = [["Standard delivery, 4 to 6 days",79],["Express delivery, 1 to 2 days",149],["Same-day local, selected PIN codes",199],["Store pickup",0]];
 const HERO_SLIDES = [
-  { img: "/collections/hero.jpg", title: "Last season’s best.<br>At surplus prices.", sub: "Premium overstock & end-of-line Indian streetwear. Limited quantities per drop.", cta: "Shop now", action: () => browse({}) },
-  { img: "/collections/jackets.jpg", title: "End-of-line<br>Outerwear.", sub: "Heavyweight jackets, hoodies & cargos priced up to 65% off retail.", cta: "Shop clearance", action: () => browse({ sort: "off" }) },
-  { img: "/collections/dresses.jpg", title: "Women &amp;<br>Unisex Drops.", sub: "Clean surplus cuts, cotton poplin, and everyday accessories under ₹999.", cta: "Shop under ₹999", action: () => browse({ max: 999 }) }
+  { img: "/collections/hero.jpg", title: "Last season’s best.<br>At surplus prices.", sub: "Curated streetwear surplus in India. Real inventory updated directly as drops arrive.", cta: "Shop now", action: () => browse({}) }
 ];
 
 const $=id=>document.getElementById(id);
@@ -546,9 +540,8 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const rs=n=>"₹"+Number(n||0).toLocaleString("en-IN");
 const slugify=s=>String(s||"").toLowerCase().trim().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 
-let items = load("items_v2", null) || structuredClone(DEFAULT_ITEMS);
-const defById = new Map(DEFAULT_ITEMS.map(d => [d.id, d]));
-items.forEach(p => { if (!p.subcat) p.subcat = defById.get(Number(p.id))?.subcat || (SUBCATS[p.cat] && SUBCATS[p.cat][0]) || ""; });
+let items = [];
+try { localStorage.removeItem("items_v2"); } catch {}
 
 let bag = load("bag", {}), wish = load("wish", []), orders = load("orders", []);
 let wishOnly = false, dropOnly = false;
@@ -735,8 +728,11 @@ function openQuickView(id) {
 
 const card = p => {
   const saved = wish.includes(p.id);
-  const soldOut = total(p) === 0;
-  const fb = asset(p.fallback || PROD_IMG[p.cat] || CAT_IMG[p.cat] || "collections/hero.jpg");
+  const qtyTotal = total(p);
+  const soldOut = qtyTotal === 0;
+  const lowLim = Number.isFinite(Number(p.lowStockThreshold)) ? Number(p.lowStockThreshold) : 3;
+  const isLow = !soldOut && qtyTotal <= lowLim;
+  const fb = asset(p.fallback || CAT_IMG[p.cat] || "collections/hero.jpg");
   const img1 = asset(p.imgs?.[0]) || fb;
   const img2 = asset(p.imgs?.[1]) || img1;
   const disc = off(p);
@@ -746,6 +742,7 @@ const card = p => {
     <div class="card-media">
       <div class="badges">
         ${soldOut ? `<span class="badge sold">Sold out</span>` : (disc > 0 ? `<span class="badge">-${disc}%</span>` : "")}
+        ${isLow ? `<span class="badge low">Low stock</span>` : ""}
       </div>
       <button type="button" class="wish-btn" onclick="like(${p.id})" aria-pressed="${saved}" aria-label="${saved ? "Remove from wishlist" : "Save to wishlist"}">${saved ? "♥" : "♡"}</button>
       <a class="pic" href="${href}" onclick="openProduct(${p.id},event)" aria-label="Open ${esc(p.name)} page">
@@ -824,10 +821,7 @@ function toast(t) { show(`<p>${esc(t)}</p>`); }
 function openFilters() { $("filterPanel").classList.add("open"); $("filterBackdrop").classList.add("open"); }
 function closeFilters() { $("filterPanel").classList.remove("open"); $("filterBackdrop").classList.remove("open"); }
 
-function buildNav() {
-  const visCats = CATS.filter(c => !HIDDEN_CATS.includes(c));
-  $("fc").innerHTML = '<option value="">All categories</option>' + visCats.map(c => `<option>${esc(c)}</option>`).join("");
-}
+
 function toggleMobSearch() {
   const s = $("hdSearch"), b = $("mobSearchBtn");
   const open = s.classList.toggle("open");
@@ -895,9 +889,9 @@ function populateSubSelect(catVal) {
   for (const p of source) {
     if (p.subcat) subCounts[p.subcat] = (subCounts[p.subcat] || 0) + 1;
   }
-  const allowed = catVal ? (SUBCATS[catVal] || Object.keys(subCounts)) : Object.keys(subCounts).sort();
+  const allowed = (catVal ? (SUBCATS[catVal] || Object.keys(subCounts)) : Object.keys(subCounts).sort()).filter(sc => (subCounts[sc] || 0) > 0);
   $("fsub").innerHTML = '<option value="">All sub-categories</option>' +
-    allowed.map(sc => `<option value="${esc(sc)}">${esc(sc)} (${subCounts[sc] || 0})</option>`).join("");
+    allowed.map(sc => `<option value="${esc(sc)}">${esc(sc)} (${subCounts[sc]})</option>`).join("");
   if (allowed.includes(prev)) $("fsub").value = prev;
 }
 
@@ -907,28 +901,53 @@ function renderCatTiles() {
   $("catCircles").innerHTML = visCats.map(c => {
     const label = CAT_SHORT[c] || c;
     const active = activeCat === c;
-    return `<button type="button" class="cat-circle-btn" aria-pressed="${active}" onclick="browse({cat:'${esc(c)}'})">
+    const count = items.filter(p => p.cat === c).length;
+    return `<button type="button" class="cat-circle-btn ${count === 0 ? "is-empty" : ""}" aria-pressed="${active}" onclick="browse({cat:'${esc(c)}'})">
       <div class="cat-circle-img">
         <img loading="lazy" decoding="async" width="160" height="160" src="${asset(CAT_IMG[c] || "collections/hero.jpg")}" alt="${esc(c)}">
       </div>
-      <span>${esc(label)}</span>
+      <span>${esc(label)}${count === 0 ? "<small class=\"cat-soon\">Coming soon</small>" : ""}</span>
     </button>`;
   }).join("");
 }
 
+function buildNav() {
+  const visCats = CATS.filter(c => !HIDDEN_CATS.includes(c) && (items.length === 0 || items.some(p => p.cat === c)));
+  $("fc").innerHTML = '<option value="">All categories</option>' + visCats.map(c => `<option>${esc(c)}</option>`).join("");
+}
+
 function render() {
   renderCatTiles();
+  const curCatVal = $("fc").value;
+  buildNav();
+  if ([...$("fc").options].some(o => o.value === curCatVal)) $("fc").value = curCatVal;
+
   const newest = [...items].sort((a, b) => b.id - a.id);
 
-  const sizes = [...new Set(items.flatMap(p => Object.keys(p.sizes || {})))];
+  const sizes = [...new Set(items.flatMap(p => Object.entries(p.sizes || {}).filter(([, n]) => n > 0).map(([sz]) => sz)))];
   const curS = $("fs").value;
   $("fs").innerHTML = '<option value="">All sizes</option>' + sizes.map(s => `<option>${esc(s)}</option>`).join("");
-  $("fs").value = curS;
+  $("fs").value = sizes.includes(curS) ? curS : "";
 
   const colors = [...new Set(items.flatMap(p => (p.colors || []).map(c => c.name)))].sort();
   const curC = $("fcol").value;
   $("fcol").innerHTML = '<option value="">All colours</option>' + colors.map(c => `<option>${esc(c)}</option>`).join("");
-  $("fcol").value = curC;
+  $("fcol").value = colors.includes(curC) ? curC : "";
+
+  const auds = ["Men", "Women", "Unisex", "Kids"].filter(av => items.some(p => matchAud(p, av)));
+  const curA = $("fa").value;
+  $("fa").innerHTML = '<option value="">All</option>' + auds.map(av => `<option>${av}</option>`).join("");
+  $("fa").value = auds.includes(curA) ? curA : "";
+
+  const tiers = [[499, "Under ₹499"], [999, "Under ₹999"], [1999, "Under ₹1,999"]].filter(([m]) => items.some(p => p.price < m));
+  const curM = $("fm").value;
+  $("fm").innerHTML = '<option value="">Any price</option>' + tiers.map(([m, lb]) => `<option value="${m}">${lb}</option>`).join("");
+  $("fm").value = tiers.some(([m]) => String(m) === curM) ? curM : "";
+
+  const discs = [30, 50, 60].filter(d => items.some(p => off(p) >= d));
+  const curD = $("fdisc").value;
+  $("fdisc").innerHTML = '<option value="">Any discount</option>' + discs.map(d => `<option value="${d}">${d}% off or more</option>`).join("");
+  $("fdisc").value = discs.some(d => String(d) === curD) ? curD : "";
 
   const c = $("fc").value;
   populateSubSelect(c);
@@ -940,16 +959,17 @@ function render() {
   const discMin = +$("fdisc").value;
   const inStockOnly = $("fi").checked;
 
-  // Sub-category quick access chips on selected category
+  // Sub-category quick access chips on selected category (show only non-empty sub-categories)
   if (c && (SUBCATS[c] || []).length) {
-    const subs = SUBCATS[c];
+    const subs = (SUBCATS[c] || []).filter(sc => items.some(p => p.cat === c && p.subcat === sc));
     const catCount = items.filter(p => p.cat === c).length;
-    $("subChips").innerHTML =
+    $("subChips").innerHTML = catCount > 0 ? (
       `<button type="button" class="sub-chip ${!subc ? "on" : ""}" onclick="browse({cat:'${esc(c)}'})">All ${esc(c)} (${catCount})</button>` +
       subs.map(sc => {
         const cnt = items.filter(p => p.cat === c && p.subcat === sc).length;
         return `<button type="button" class="sub-chip ${subc === sc ? "on" : ""}" onclick="browse({cat:'${esc(c)}',sub:'${esc(sc)}'})">${esc(sc)} (${cnt})</button>`;
-      }).join("");
+      }).join("")
+    ) : "";
   } else {
     $("subChips").innerHTML = "";
   }
@@ -997,12 +1017,39 @@ function render() {
     chipDefs.map(([label, key]) => `<span class="chip">${esc(label)} <button type="button" aria-label="Remove ${esc(label)}" onclick="clearFilter('${key}')">×</button></span>`).join("") +
     (chipDefs.length ? `<button type="button" onclick="browse({})">Clear all</button>` : "");
 
-  $("grid").innerHTML = list.map(card).join("") ||
-    `<div class="empty"><h3>No matching styles</h3><p>Nothing matches your selected filters. Reset filters to explore all ${items.length} surplus styles.</p><button type="button" class="cta" onclick="browse({})">Clear all filters</button></div>`;
+  const catItems = c ? items.filter(p => p.cat === c) : items;
+  if (!list.length && (items.length === 0 || catItems.length === 0)) {
+    const heading = c ? `${c} — New drop coming soon` : "New drop coming soon";
+    $("grid").innerHTML = `<div class="empty">
+      <h3>${esc(heading)}</h3>
+      <p>No live products in this section yet. Join Drop Alerts to get notified as soon as pieces are published.</p>
+      <form class="nl-form" style="max-width:400px;margin:12px auto 0" onsubmit="sendInlineDropAlert(event)" novalidate>
+        <input type="email" name="email" required placeholder="Enter your email for drop alerts" aria-label="Email for drop alerts">
+        <button type="submit" class="cta">Notify me</button>
+      </form>
+      <p id="emptyNlMsg" class="card-meta" style="margin-top:8px" role="status"></p>
+      ${items.length > 0 ? '<button type="button" class="pill-btn" style="margin-top:10px" onclick="browse({})">Browse all styles</button>' : ""}
+    </div>`;
+  } else {
+    $("grid").innerHTML = list.map(card).join("") ||
+      `<div class="empty"><h3>No matching styles</h3><p>Nothing matches your selected filters. Reset filters to explore all ${items.length} styles.</p><button type="button" class="cta" onclick="browse({})">Clear all filters</button></div>`;
+  }
 
   const drops = newest.filter(p => p.drop);
-  $("railNew").innerHTML = (drops.length ? drops : newest).slice(0, 10).map(card).join("");
-  $("railClearance").innerHTML = [...items].sort((x, y) => off(y) - off(x)).slice(0, 10).map(card).join("");
+  const newList = (drops.length ? drops : newest).slice(0, 10);
+  const dealList = items.filter(p => off(p) > 0).sort((x, y) => off(y) - off(x)).slice(0, 10);
+  const u999Count = items.filter(p => p.price < 999).length;
+
+  if ($("new-arrivals")) $("new-arrivals").hidden = newList.length === 0;
+  if ($("clearance")) $("clearance").hidden = dealList.length === 0;
+  if ($("under999-strip")) $("under999-strip").hidden = u999Count === 0;
+  if ($("shop")) {
+    const fcBox = document.querySelector(".filter-controls");
+    if (fcBox) fcBox.hidden = items.length === 0;
+  }
+
+  $("railNew").innerHTML = newList.map(card).join("");
+  $("railClearance").innerHTML = dealList.map(card).join("");
 
 
 
@@ -1047,7 +1094,14 @@ function pickPageColor(cName, btn) {
   btn.closest(".swatches")?.querySelectorAll(".swatch").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
   if ($("pColName")) $("pColName").textContent = cName;
 }
-function sizeGuideHtml(cat) {
+function sizeGuideHtml(pOrCat) {
+  const p = typeof pOrCat === "object" ? pOrCat : null;
+  const cat = p ? p.cat : pOrCat;
+  if (p?.measurements?.length) {
+    return `<table><tr><th>Size</th><th>Chest</th><th>Waist</th><th>Length</th></tr>` +
+      p.measurements.map(m => `<tr><td><b>${esc(m.size)}</b></td><td>${esc(m.chest || "—")}</td><td>${esc(m.waist || "—")}</td><td>${esc(m.length || "—")}</td></tr>`).join("") +
+      `</table>`;
+  }
   if (cat === "Footwear") return `<table><tr><th>UK / IN</th><th>7</th><th>8</th><th>9</th><th>10</th></tr><tr><th>Foot (cm)</th><td>25.8</td><td>26.7</td><td>27.5</td><td>28.3</td></tr></table>`;
   if (["Accessories", "Bags"].includes(cat)) return `<p>Free size / One size fits most.</p>`;
   if (cat === "Kids") return `<table><tr><th>Age</th><th>4Y</th><th>6Y</th><th>8Y</th><th>10Y</th></tr><tr><th>Chest (in)</th><td>23</td><td>25</td><td>27</td><td>29</td></tr></table>`;
@@ -1055,31 +1109,37 @@ function sizeGuideHtml(cat) {
   return `<table><tr><th>Size</th><th>S</th><th>M</th><th>L</th><th>XL</th></tr><tr><th>Chest (in)</th><td>38–40</td><td>40–42</td><td>42–44</td><td>44–46</td></tr></table><p>Oversized surplus cuts are intentionally relaxed.</p>`;
 }
 
-const PAGES = {
-  contact: {
-    title: "Contact Us",
-    body: `<p>Need sizing help, bulk inquiries, or order support? Reach out to the ZINABAR team.</p>
-    <ul>
-      <li><b>Email:</b> <span id="pgEmail">hello@zinabar.in</span></li>
-      <li><b>WhatsApp / Phone:</b> <span id="pgPhone">+91 80000 00000</span></li>
-      <li><b>Hours:</b> Mon–Sat, 10:00 AM – 6:30 PM IST</li>
-    </ul>
-    <h3>Send a message</h3>
-    <form onsubmit="sendContact(event)" novalidate>
-      <div class="field"><label for="ct-nm">Name</label><input id="ct-nm" name="nm" required placeholder="Your name"></div>
-      <div class="field"><label for="ct-em">Email</label><input id="ct-em" name="em" type="email" required placeholder="you@example.com"></div>
-      <div class="field"><label for="ct-ms">Message</label><textarea id="ct-ms" name="ms" rows="3" required placeholder="Order #, product name, or question"></textarea></div>
-      <button type="submit" class="cta">Send inquiry</button>
-      <p id="ctMsg" class="red" role="status"></p>
-    </form>`
-  },
-  faq: {
+function getPageDef(key) {
+  const name = SETTINGS.storeName || "ZINABAR";
+  const retDays = Number(SETTINGS.returnWindowDays || 7);
+  const freeMin = Number(SETTINGS.freeShipMin ?? 1999);
+  if (key === "contact") {
+    const info = [
+      SETTINGS.supportEmail ? `<li><b>Email:</b> ${esc(SETTINGS.supportEmail)}</li>` : "",
+      SETTINGS.supportPhone ? `<li><b>Phone:</b> ${esc(SETTINGS.supportPhone)}</li>` : "",
+      SETTINGS.businessAddress ? `<li><b>Address:</b> ${esc(SETTINGS.businessAddress)}</li>` : "",
+      SETTINGS.gstin ? `<li><b>GSTIN:</b> ${esc(SETTINGS.gstin)}</li>` : ""
+    ].filter(Boolean).join("");
+    return {
+      title: "Contact Us",
+      body: `<p>Need sizing help or order support? Reach out to ${esc(name)}.</p>
+      ${info ? `<ul>${info}</ul>` : ""}
+      <h3>Send a message</h3>
+      <form onsubmit="sendContact(event)" novalidate>
+        <div class="field"><label for="ct-nm">Name</label><input id="ct-nm" name="nm" required placeholder="Your name"></div>
+        <div class="field"><label for="ct-em">Email</label><input id="ct-em" name="em" type="email" required placeholder="you@example.com"></div>
+        <div class="field"><label for="ct-ms">Message</label><textarea id="ct-ms" name="ms" rows="3" required placeholder="Order #, product name, or question"></textarea></div>
+        <button type="submit" class="cta">Send inquiry</button>
+        <p id="ctMsg" class="red" role="status"></p>
+      </form>`
+    };
+  }
+  if (key === "faq") return {
     title: "Frequently Asked Questions",
-    body: `<h3>Are ZINABAR items authentic?</h3><p>Yes—ZINABAR sources end-of-line and factory export surplus pieces. Items marked <b>Demo</b> are showcase placeholders.</p>
-    <h3>Do I need an account to browse?</h3><p>No. You can browse, filter, save to wishlist, and build your bag freely. Google sign-in is requested only at checkout or to manage your profile.</p>
-    <h3>How do returns and exchanges work?</h3><p>Signed-in customers can request a return or exchange directly from their Order History within 7 days of delivery.</p>`
-  },
-  track: {
+    body: `<h3>How do returns and exchanges work?</h3><p>Signed-in customers can request a return or exchange from their Order History within ${retDays} days of delivery.</p>
+    <h3>When is delivery free?</h3><p>Standard delivery across India is free on orders above ${rs(freeMin)}.</p>`
+  };
+  if (key === "track") return {
     title: "Track Your Order",
     body: `<p>Enter your order number below to check status on this device or your signed-in account.</p>
     <form onsubmit="trackOrderLookup(event)" class="nl-form" novalidate>
@@ -1087,41 +1147,44 @@ const PAGES = {
       <button type="submit" class="cta">Track order</button>
     </form>
     <div id="trkRes" style="margin-top:16px"></div>`
-  },
-  shipping: {
+  };
+  if (key === "shipping") return {
     title: "Shipping Policy",
-    body: `<p>We ship surplus drops across India. Standard delivery is <b>free on orders above ₹1,999</b>.</p>
-    <ul>${SHIP.map(x => `<li><b>${x[0]}:</b> ${x[1] ? rs(x[1]) : "Free"}</li>`).join("")}</ul>`
-  },
-  returns: {
+    body: `<p>${esc(name)} ships across India. Standard delivery is <b>free on orders above ${rs(freeMin)}</b>.</p>
+    <ul>${SHIP.map(x => `<li><b>${esc(x[0])}:</b> ${x[1] ? rs(x[1]) : "Free"}</li>`).join("")}</ul>`
+  };
+  if (key === "returns") return {
     title: "Return & Exchange Policy",
     body: `<ul>
-      <li><b>Window:</b> 7 days from delivery for unused items with original tags intact.</li>
+      <li><b>Window:</b> ${retDays} days from delivery for unused items with original tags intact.</li>
       <li><b>How to request:</b> Open <a href="/account/orders" onclick="event.preventDefault();openAccountTab('orders')">Account → Orders</a> on delivered orders.</li>
       <li><b>Refunds:</b> Processed within 5–7 business days after inspection.</li>
+      ${SETTINGS.supportEmail ? `<li><b>Support:</b> ${esc(SETTINGS.supportEmail)}</li>` : ""}
     </ul>`
-  },
-  privacy: {
+  };
+  if (key === "privacy") return {
     title: "Privacy Policy",
-    body: `<h3>What we collect &amp; why</h3>
+    body: `<h3>What ${esc(name)} collects &amp; why</h3>
     <ul>
-      <li><b>Account &amp; checkout data:</b> Google name, email, 10-digit mobile number, saved addresses, and orders are used strictly to fulfill deliveries, invoices, and support.</li>
-      <li><b>Payments:</b> Online payments run through Razorpay; ZINABAR never stores card numbers, CVVs, or UPI PINs, and never stores passwords or payment details in analytics.</li>
-      <li><b>Optional Analytics (Consent Required):</b> Only if you choose <i>Accept analytics</i>, we record page views, product views, cart actions, device/browser type, and approximate city/state from network headers (raw IP addresses are never stored).</li>
-      <li><b>Retention:</b> Analytics events are kept up to 90 days and active session/cart snapshots expire after 30 minutes of inactivity.</li>
-      <li><b>Your Rights &amp; Account Deletion:</b> Signed-in customers can permanently delete their profile, addresses, saved bag, and anonymize personal records from <a href="/account/delete" onclick="event.preventDefault();openAccountTab('delete')">Account → Delete Account</a>, or update cookie choices anytime.</li>
+      <li><b>Account &amp; checkout data:</b> Name, email, 10-digit mobile number, saved addresses, and orders are used strictly to fulfill deliveries, tax invoices, and support.</li>
+      <li><b>Payments:</b> Online payments run through Razorpay; ${esc(name)} never stores card numbers, CVVs, or UPI PINs.</li>
+      <li><b>Optional Analytics (Consent Required):</b> Only if you choose <i>Accept analytics</i>, we record page views, product views, cart actions, device/browser type, and approximate city/state from network headers.</li>
+      <li><b>Retention:</b> Analytics events are kept up to 90 days.</li>
+      <li><b>Deletion Rights:</b> Signed-in customers can permanently delete their profile, addresses, saved bag, and anonymize personal records from <a href="/account/delete" onclick="event.preventDefault();openAccountTab('delete')">Account → Delete Account</a>.</li>
+      ${SETTINGS.supportEmail || SETTINGS.businessAddress ? `<li><b>Contact:</b> ${[SETTINGS.supportEmail, SETTINGS.businessAddress].filter(Boolean).map(esc).join(" · ")}</li>` : ""}
     </ul>
     <div class="row"><button type="button" class="cta" onclick="showConsentBanner()">Manage Cookie Preferences</button></div>`
-  },
-  terms: {
+  };
+  if (key === "terms") return {
     title: "Terms of Service",
     body: `<ul>
+      <li><b>Merchant:</b> ${esc(name)}${SETTINGS.businessAddress ? ", " + esc(SETTINGS.businessAddress) : ""}${SETTINGS.gstin ? " (GSTIN: " + esc(SETTINGS.gstin) + ")" : ""}.</li>
       <li><b>Pricing:</b> Listed in ₹. All product prices, coupons, and stock counts are verified on the server at checkout.</li>
-      <li><b>Availability:</b> Surplus stock is reserved only upon confirmed server order creation.</li>
+      <li><b>Returns:</b> Subject to our ${retDays}-day return &amp; exchange policy.</li>
     </ul>`
-  }
-};
-
+  };
+  return null;
+}
 function sendContact(e) {
   e.preventDefault();
   const f = e.target.elements;
@@ -1173,8 +1236,15 @@ function orderCardHtml(o, showActions = true) {
 function showInvoice(no) {
   const o = orders.find(x => String(x.no) === String(no));
   if (!o) return;
+  const bizMeta = [
+    SETTINGS.businessAddress ? esc(SETTINGS.businessAddress) : "",
+    SETTINGS.gstin ? "GSTIN: " + esc(SETTINGS.gstin) : "",
+    SETTINGS.supportEmail ? esc(SETTINGS.supportEmail) : "",
+    SETTINGS.supportPhone ? esc(SETTINGS.supportPhone) : ""
+  ].filter(Boolean).join("<br>");
   show(`<div id="invPrint">
-    <h3>ZINABAR Tax Invoice</h3>
+    <h3>${esc(SETTINGS.storeName || "ZINABAR")} Tax Invoice</h3>
+    ${bizMeta ? `<p class="card-meta">${bizMeta}</p>` : ""}
     <p class="card-meta">Order #${o.no} · ${esc(o.createdAt ? new Date(o.createdAt).toLocaleString("en-IN") : "")}</p>
     <p><b>Customer:</b> ${esc(o.name)} (${esc(o.phone || "")})<br><b>Ship to:</b> ${esc(o.address || "")}</p>
     <table style="width:100%;font-size:13px;margin:10px 0">
@@ -1609,7 +1679,7 @@ function route() {
     accTab = h.startsWith("account-") ? h.slice(8) : "details";
     pCurId = null; renderAccountPage(); return;
   }
-  const pg = PAGES[h];
+  const pg = getPageDef(h);
   const pid = pg ? "" : currentProductId();
   const p = pid ? find(pid) : null;
   $("home").hidden = Boolean(p || pg);
@@ -1618,16 +1688,14 @@ function route() {
 
   if (pg) {
     pCurId = null;
-    document.title = `${pg.title} | ZINABAR`;
+    document.title = `${pg.title} | ${SETTINGS.storeName || "ZINABAR"}`;
     $("page").innerHTML = `<section class="page"><div class="crumbs"><a href="/" onclick="goHome('',event)">Home</a> / <span>${esc(pg.title)}</span></div><h2>${esc(pg.title)}</h2>${pg.body}</section>`;
-    if ($("pgEmail")) $("pgEmail").textContent = SETTINGS.supportEmail || "hello@zinabar.in";
-    if ($("pgPhone")) $("pgPhone").textContent = SETTINGS.supportPhone || "+91 80000 00000";
     trackEvent("page_view");
     return;
   }
   if (!p) {
     pCurId = null;
-    document.title = "ZINABAR | Last season’s best. At surplus prices.";
+    document.title = `${SETTINGS.storeName || "ZINABAR"} | Last season’s best. At surplus prices.`;
     return;
   }
 
@@ -1675,12 +1743,12 @@ function route() {
       <div id="shareMsg" class="card-meta" aria-live="polite"></div>
       <div class="row" style="margin:4px 0">
         ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ""}
-        ${p.demo ? `<span class="badge demo">Demo Product</span>` : ""}
+        ${(!soldOut && total(p) <= (p.lowStockThreshold ?? 3)) ? `<span class="badge low">Low stock</span>` : ""}
       </div>
       <h2>${esc(p.name)}</h2>
       <div class="card-meta" id="pRatingHead" style="margin-bottom:8px"></div>
-      <div class="card-price"><b>${rs(p.price)}</b><s>${rs(p.mrp)}</s><span class="red">${off(p)}% off (Save ${rs(saveRs)})</span></div>
-      <div class="card-meta">${esc(p.taxNote || "Inclusive of all taxes")} · <span class="red" id="pStock">${soldOut ? "Sold out" : "In stock"}</span></div>
+      <div class="card-price"><b>${rs(p.price)}</b><s>${rs(p.mrp)}</s>${off(p) > 0 ? `<span class="red">${off(p)}% off (Save ${rs(saveRs)})</span>` : ""}</div>
+      <div class="card-meta">${esc(p.taxNote || "Inclusive of all taxes")} · <span class="red" id="pStock">${soldOut ? "Sold out" : (!soldOut && total(p) <= (p.lowStockThreshold ?? 3) ? "Low stock" : "In stock")}</span></div>
       ${colHtml ? `<div class="card-meta" style="margin-top:10px">Colour: <b id="pColName">${esc(pColor)}</b></div><div class="swatches">${colHtml}</div>` : ""}
       <div class="card-meta" style="margin-top:10px">Select size</div>
       <div class="sz-grid" role="radiogroup" aria-label="Select size">${szHtml}</div>
@@ -1698,7 +1766,7 @@ function route() {
       </div>
       <div class="p-meta">
         <details open><summary>Fabric &amp; care</summary><p>${esc(p.fabric || "Not listed yet.")}</p>${p.care ? `<p>${esc(p.care)}</p>` : ""}</details>
-        <details><summary>Size guide</summary>${sizeGuideHtml(p.cat)}</details>
+        <details><summary>Size guide</summary>${sizeGuideHtml(p)}</details>
         <details><summary>Delivery (Free standard above ${rs(SETTINGS.freeShipMin || 1999)})</summary>${SHIP.map(x => `<p>${x[0]}: ${x[1] ? rs(x[1]) : "Free"}</p>`).join("")}</details>
         <details><summary>Returns &amp; exchanges</summary><p>${RETURNS}</p></details>
       </div>
@@ -1771,7 +1839,7 @@ function openBag() {
         <div class="field"><label for="co-em">Email</label><input id="co-em" name="em" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(emVal)}"><div class="err" id="err-em"></div></div>
         <div class="field" id="adWrap"><label for="co-ad">Delivery address &amp; 6-digit PIN</label><textarea id="co-ad" name="ad" rows="2" autocomplete="street-address" placeholder="House/Street, City, 6-digit PIN code">${esc(adVal)}</textarea><div class="err" id="err-ad"></div></div>
         <div class="field"><label for="cpInput">Promo / Coupon code</label><div class="row" style="margin:0"><input id="cpInput" style="flex:1" placeholder="Enter coupon code" value="${esc(appliedCoupon?.code || "")}"><button type="button" onclick="applyCouponCode()">Apply</button></div><div class="card-meta" id="cpMsg"></div></div>
-        <div class="field"><label for="co-pay">Payment</label><select id="co-pay" name="pay">${SETTINGS.codEnabled !== false ? `<option value="cod" ${bagDraft.pay === "cod" ? "selected" : ""}>Cash on delivery or pickup</option>` : ""}<option value="online" ${bagDraft.pay === "online" ? "selected" : ""}>Pay online (Razorpay Test Mode)</option></select></div>
+        <div class="field"><label for="co-pay">Payment</label><select id="co-pay" name="pay">${SETTINGS.codEnabled !== false ? `<option value="cod" ${bagDraft.pay === "cod" ? "selected" : ""}>Cash on delivery or pickup</option>` : ""}${ONLINE_PAY_ENABLED ? `<option value="online" ${bagDraft.pay === "online" ? "selected" : ""}>${PAYMENT_MODE === "live" ? "Pay online (UPI, Cards, NetBanking)" : "Pay online (Razorpay Test Mode)"}</option>` : (!SETTINGS.codEnabled ? '<option value="">No payment method active</option>' : "")}</select></div>
         <p id="sum"></p>
         <button type="submit" class="cta" style="width:100%">Place order</button>
         <p id="msg" class="red" role="status"></p>
@@ -1815,7 +1883,7 @@ async function checkout(e) {
   if (!ok) { $("msg").textContent = "Please fix the highlighted fields."; firstBad?.focus(); return; }
   $("msg").textContent = "";
 
-  const place = async pay => {
+  const place = async (pay, rzpMeta = {}) => {
     const idToken = await fbUser.getIdToken();
     const defAddr = (profileData?.addresses || []).find(a => a.isDefault);
     const res = await fetch("/api/orders", {
@@ -1827,6 +1895,9 @@ async function checkout(e) {
         couponCode: appliedCoupon?.code || "",
         sid,
         analyticsConsent: getConsent() === "accepted",
+        razorpayPaymentId: rzpMeta.razorpay_payment_id || "",
+        razorpayOrderId: rzpMeta.razorpay_order_id || "",
+        razorpaySignature: rzpMeta.razorpay_signature || "",
         lines: l.map(x => ({ id: x.p.id, s: x.s, c: x.c, n: x.n }))
       })
     });
@@ -1840,21 +1911,82 @@ async function checkout(e) {
   };
 
   if (f.pay.value === "cod") return place("Cash on delivery or pickup");
-  if (!window.Razorpay || RAZORPAY_KEY_ID.includes("XXXX")) {
-    $("msg").textContent = "Online payment is in test mode (add a Razorpay test key in Vercel RAZORPAY_KEY_ID) or choose Cash on delivery.";
+  if (!f.pay.value) { $("msg").textContent = "Enable Cash on Delivery or configure payment keys in Admin."; return; }
+  if (!window.Razorpay || !ONLINE_PAY_ENABLED) {
+    $("msg").textContent = "Online payment keys are not configured yet. Choose Cash on delivery.";
     return;
   }
+  const idToken = await fbUser.getIdToken();
+  let rzpOrderId = "";
+  try {
+    const rOrd = await fetch("/api/orders?action=rzp-order", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
+      body: JSON.stringify({ amountInr: amt })
+    });
+    if (rOrd.ok) { const d = await rOrd.json(); rzpOrderId = d.orderId || ""; }
+  } catch {}
   bagDrawer.close();
   new Razorpay({
-    key: RAZORPAY_KEY_ID, amount: amt * 100, currency: "INR", name: "ZINABAR",
+    key: RAZORPAY_KEY_ID,
+    ...(rzpOrderId ? { order_id: rzpOrderId } : {}),
+    amount: amt * 100, currency: "INR", name: SETTINGS.storeName || "ZINABAR",
     prefill: { name: nm, email: em, contact: ph }, theme: { color: "#C41C26" },
-    handler: r => place("Razorpay (Test) " + r.razorpay_payment_id)
+    handler: r => place(PAYMENT_MODE === "live" ? "Razorpay Online" : "Razorpay (Test)", r)
   }).open();
 }
 
 function showOrders() { openAccountTab("orders"); }
 function openAccountOrLogin() { if (fbUser) openAccountTab("details"); else signInGoogle({ goAccount: true }); }
 
+async function sendInlineDropAlert(e) {
+  e.preventDefault();
+  const em = e.target.elements.email.value.trim();
+  const m = $("emptyNlMsg");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { if (m) m.textContent = "Enter a valid email address."; return; }
+  if (m) m.textContent = "Submitting...";
+  try {
+    const res = await fetch("/api/newsletter", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: em }) });
+    const d = await res.json().catch(() => ({}));
+    if (res.ok) { if (m) m.textContent = d.message || "Subscribed for drop alerts."; e.target.reset(); return; }
+    if (m) m.textContent = d.error || "Could not subscribe.";
+  } catch { if (m) m.textContent = "Network error."; }
+}
+function applySettingsToUi() {
+  if ($("ftBrand")) $("ftBrand").textContent = SETTINGS.storeName || "ZINABAR";
+  if ($("ftTagline")) $("ftTagline").textContent = SETTINGS.tagline || "Last season’s best. At surplus prices.";
+  if ($("ftFreeMin")) $("ftFreeMin").textContent = rs(SETTINGS.freeShipMin ?? 1999);
+  const anns = Array.isArray(SETTINGS.announcements) && SETTINGS.announcements.length
+    ? SETTINGS.announcements
+    : (Number(SETTINGS.freeShipMin) > 0 ? [`Free standard delivery above ${rs(SETTINGS.freeShipMin)} across India.`] : []);
+  if ($("annBar")) $("annBar").hidden = anns.length === 0;
+  if ($("annText") && anns.length) $("annText").textContent = anns[0];
+
+  const socials = [
+    ["Instagram", SETTINGS.instagramUrl],
+    ["X / Twitter", SETTINGS.xUrl],
+    ["YouTube", SETTINGS.youtubeUrl]
+  ].filter(([, url]) => Boolean(url));
+  if ($("ftSocialAcc")) $("ftSocialAcc").hidden = socials.length === 0;
+  if ($("ftSocialLinks")) {
+    $("ftSocialLinks").innerHTML = socials.map(([label, url]) =>
+      `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`
+    ).join("");
+  }
+  const hasNew = items.some(p => p.drop || items.length > 0);
+  const hasDeals = items.some(p => off(p) > 0);
+  const hasU999 = items.some(p => p.price < 999);
+  const audLinks = ["Men", "Women", "Kids"].filter(av => items.some(p => matchAud(p, av)));
+  if ($("ftShopLinks")) {
+    $("ftShopLinks").innerHTML = [
+      hasNew ? '<a href="#new-arrivals" onclick="scrollToEl(\'new-arrivals\')">New arrivals</a>' : "",
+      hasDeals ? '<a href="#clearance" onclick="scrollToEl(\'clearance\')">Deals</a>' : "",
+      hasU999 ? '<button type="button" onclick="browse({max:999})">Under ₹999</button>' : "",
+      ...audLinks.map(av => `<button type="button" onclick="browse({aud:'${av}'})">${av}</button>`),
+      '<button type="button" onclick="browse({})">All styles</button>'
+    ].filter(Boolean).join("");
+  }
+}
 async function sendNewsletter(e) {
   e.preventDefault();
   const em = $("nlEmail").value.trim();
@@ -1923,9 +2055,12 @@ async function initAuth() {
     if (!res.ok || !(res.headers.get("content-type") || "").includes("application/json")) return;
     const cfg = await res.json();
     if (cfg.razorpayKeyId) RAZORPAY_KEY_ID = cfg.razorpayKeyId;
+    PAYMENT_MODE = cfg.paymentMode || "test";
+    ONLINE_PAY_ENABLED = Boolean(cfg.onlinePaymentConfigured);
+    if (Array.isArray(cfg.shipRates) && cfg.shipRates.length) SHIP = cfg.shipRates;
     if (cfg.settings) {
       SETTINGS = { ...SETTINGS, ...cfg.settings };
-      if ($("ftFreeMin")) $("ftFreeMin").textContent = rs(SETTINGS.freeShipMin || 1999);
+      applySettingsToUi();
     }
     if (Array.isArray(cfg.cats) && cfg.cats.length) CATS = cfg.cats;
     if (cfg.subcats) SUBCATS = cfg.subcats;
@@ -2156,16 +2291,22 @@ async function bootCatalog() {
     const [pRes, rRes] = await Promise.all([fetch("/api/products"), fetch("/api/reviews")]);
     if (pRes.ok && (pRes.headers.get("content-type") || "").includes("application/json")) {
       const data = await pRes.json();
-      if (Array.isArray(data.items) && data.items.length) {
-        items = data.items;
-        store("items_v2", items);
-      }
+      items = Array.isArray(data.items) ? data.items : [];
       if (Array.isArray(data.cats) && data.cats.length) CATS = data.cats;
       if (data.subcats) SUBCATS = data.subcats;
       if (Array.isArray(data.hidden)) HIDDEN_CATS = data.hidden;
-      if (data.settings) SETTINGS = { ...SETTINGS, ...data.settings };
+      if (data.settings) {
+        SETTINGS = { ...SETTINGS, ...data.settings };
+        SHIP = [
+          ["Standard delivery, 4 to 6 days", SETTINGS.standardShipFee ?? 79],
+          ["Express delivery, 1 to 2 days", SETTINGS.expressShipFee ?? 149],
+          ["Same-day local, selected PIN codes", SETTINGS.sameDayShipFee ?? 199],
+          ["Store pickup", SETTINGS.pickupFee ?? 0]
+        ];
+      }
       if (Array.isArray(data.banners)) BANNERS = data.banners;
       buildNav();
+      applySettingsToUi();
     }
     if (rRes.ok && (rRes.headers.get("content-type") || "").includes("application/json")) {
       const rData = await rRes.json();
@@ -2215,10 +2356,11 @@ Object.assign(window, {
   setEditAddr, renderAccountPage, saveDraft,
   showInvoice, customerOrderAction, openReturnPrompt,
   openFilters, closeFilters, clearFilter, setSlide, stepSlide,
-  sendContact, sendNewsletter, trackOrderLookup, sum, toggleAddr, openProduct, goHome,
+  sendContact, sendNewsletter, sendInlineDropAlert, trackOrderLookup, sum, toggleAddr, openProduct, goHome,
   copyProductLink, setRevRating, submitReview, setConsent, showConsentBanner
 });
 
+applySettingsToUi();
 renderCatTiles();
 renderProfMenu();
 parseShopPath();

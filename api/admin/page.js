@@ -157,7 +157,7 @@ if (gBtn) {
 </html>`;
 }
 
-const VALID_TABS = new Set(["analytics", "products", "categories", "orders", "customers", "marketing", "settings"]);
+const VALID_TABS = new Set(["analytics", "products", "categories", "orders", "customers", "marketing", "settings", "checklist"]);
 
 function adminHtml(identity, initialTab = "analytics") {
   const catsJson = JSON.stringify(CATS);
@@ -239,9 +239,11 @@ th{background:var(--soft);font-size:11px;text-transform:uppercase;letter-spacing
   <button type="button" class="tab" data-tab="customers" onclick="switchTab('customers')">Customers</button>
   <button type="button" class="tab" data-tab="marketing" onclick="switchTab('marketing')">Coupons, Banners &amp; Reviews</button>
   <button type="button" class="tab" data-tab="settings" onclick="switchTab('settings')">Settings &amp; Audit</button>
+  <button type="button" class="tab" data-tab="checklist" onclick="switchTab('checklist')">Launch Checklist <span id="chkBadge" class="badge"></span></button>
 </nav>
 
 <main class="wrap">
+  <div id="admWarnBanner" class="box" style="border-left:4px solid var(--red);background:#fff5f5;margin-bottom:14px" hidden></div>
   <!-- SIMPLE 6-SECTION ANALYTICS (/admin/analytics) -->
   <section id="tab-analytics">
     <div class="row" style="justify-content:space-between;margin-bottom:14px">
@@ -351,9 +353,18 @@ th{background:var(--soft);font-size:11px;text-transform:uppercase;letter-spacing
               <div class="field"><label for="pFit">Fit</label><input id="pFit" placeholder="Boxy Oversized"></div>
               <div class="field"><label for="pFabric">Fabric</label><input id="pFabric" placeholder="100% Cotton 240 GSM"></div>
             </div>
-            <div class="field"><label for="pCare">Care</label><input id="pCare" placeholder="Cold gentle wash"></div>
+            <div class="grid2">
+              <div class="field"><label for="pCare">Care</label><input id="pCare" placeholder="Cold gentle wash"></div>
+              <div class="field"><label for="pLow">Low-stock badge threshold</label><input id="pLow" type="number" min="0" value="3"></div>
+            </div>
+            <h3>Size Guide Measurements (optional)</h3>
+            <div id="measRows"></div>
+            <div class="row" style="margin-bottom:8px"><button type="button" class="btn sm" onclick="addMeasRow()">+ Measurement row</button></div>
             <div class="field"><label for="pDesc">Description</label><textarea id="pDesc" rows="2"></textarea></div>
-            <div class="row"><label><input type="checkbox" id="pDrop"> New drop</label><label><input type="checkbox" id="pTrend"> Featured</label><label><input type="checkbox" id="pDemo"> Demo item</label></div>
+            <div class="grid2">
+              <div class="field"><label for="pStatus">Visibility status</label><select id="pStatus"><option value="draft">Draft (hidden from store)</option><option value="published">Published (live on store)</option></select></div>
+              <div class="row" style="align-items:end;padding-bottom:8px"><label><input type="checkbox" id="pDrop"> New drop</label><label><input type="checkbox" id="pTrend"> Featured</label></div>
+            </div>
             <div class="row" style="margin-top:10px"><button type="submit" class="btn">Save Product</button><button type="button" onclick="resetProdForm()">Reset</button><span id="prodMsg" class="muted"></span></div>
           </form>
         </div>
@@ -372,15 +383,12 @@ th{background:var(--soft);font-size:11px;text-transform:uppercase;letter-spacing
       <div>
         <div class="box">
           <div class="row" style="justify-content:space-between">
-            <h2>Stock Catalog (<span id="catCount">0</span>)</h2>
-            <div class="row">
-              <button type="button" class="btn sm red" onclick="removeAllDemo()">Remove demo</button>
-              <button type="button" class="btn sm" onclick="restoreDemo()">Restore demo</button>
-            </div>
+            <h2>Catalog (<span id="catCount">0</span>)</h2>
+            <span class="muted">Only <b>Published</b> products show on the storefront</span>
           </div>
           <div class="row" style="margin:8px 0">
             <input id="catSearch" placeholder="Search name, SKU, sub-category..." style="flex:1" oninput="renderCatalog()">
-            <select id="catFilter" onchange="renderCatalog()"><option value="all">All items</option><option value="live">Live only</option><option value="demo">Demo only</option><option value="oos">Sold out</option></select>
+            <select id="catFilter" onchange="renderCatalog()"><option value="all">All items</option><option value="published">Published</option><option value="draft">Drafts</option><option value="low">Low stock</option><option value="oos">Sold out</option></select>
           </div>
           <div class="table-wrap" style="max-height:760px">
             <table><thead><tr><th>Photo</th><th>Product</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead><tbody id="catBody"></tbody></table>
@@ -472,24 +480,53 @@ th{background:var(--soft);font-size:11px;text-transform:uppercase;letter-spacing
   <section id="tab-settings" hidden>
     <div class="cards">
       <div class="box">
-        <h2>Store Settings</h2>
+        <h2>Business Details, Shipping &amp; Policies</h2>
         <form onsubmit="saveSettingsForm(event)">
-          <div class="field"><label>Store Name</label><input id="stName"></div>
-          <div class="field"><label>Free Standard Delivery Above (₹)</label><input id="stFreeMin" type="number" min="0"></div>
-          <div class="field"><label>Support Email</label><input id="stEmail" type="email"></div>
-          <div class="field"><label>Support Phone</label><input id="stPhone"></div>
-          <div class="field"><label>Announcements (one per line)</label><textarea id="stAnn" rows="3"></textarea></div>
+          <div class="grid2">
+            <div class="field"><label>Business Name *</label><input id="stName" required></div>
+            <div class="field"><label>Tagline</label><input id="stTagline"></div>
+            <div class="field"><label>Support Email *</label><input id="stEmail" type="email" required></div>
+            <div class="field"><label>Support Phone *</label><input id="stPhone" required></div>
+            <div class="field"><label>GSTIN (optional)</label><input id="stGstin" placeholder="29ABCDE1234F1Z5"></div>
+            <div class="field"><label>Return Window (days) *</label><input id="stReturnDays" type="number" min="1" max="60" required></div>
+          </div>
+          <div class="field"><label>Registered Business Address *</label><textarea id="stAddr" rows="2" required placeholder="Street, City, State, PIN"></textarea></div>
+          <h3>Delivery Charges (₹)</h3>
+          <div class="grid2">
+            <div class="field"><label>Free Standard Delivery Above (₹) *</label><input id="stFreeMin" type="number" min="0" required></div>
+            <div class="field"><label>Standard Shipping Fee (₹)</label><input id="stShipStd" type="number" min="0"></div>
+            <div class="field"><label>Express Shipping Fee (₹)</label><input id="stShipExp" type="number" min="0"></div>
+            <div class="field"><label>Same-Day Fee (₹)</label><input id="stShipSame" type="number" min="0"></div>
+          </div>
+          <h3>Social Links (blank links are hidden in footer)</h3>
+          <div class="grid2">
+            <div class="field"><label>Instagram URL</label><input id="stIg" placeholder="https://instagram.com/..."></div>
+            <div class="field"><label>X / Twitter URL</label><input id="stX" placeholder="https://x.com/..."></div>
+            <div class="field"><label>YouTube URL</label><input id="stYt" placeholder="https://youtube.com/..."></div>
+          </div>
+          <div class="field"><label>Announcement Bar Lines (one per line)</label><textarea id="stAnn" rows="2"></textarea></div>
           <label class="row"><input type="checkbox" id="stCod"> Enable Cash on Delivery (COD)</label>
-          <button type="submit" class="btn" style="margin-top:10px">Save Settings</button>
+          <button type="submit" class="btn" style="margin-top:10px">Save Business Settings</button>
           <span id="stMsg" class="muted"></span>
         </form>
       </div>
       <div class="box">
         <h2>Admin Audit Log</h2>
-        <div class="table-wrap" style="max-height:460px">
+        <div class="table-wrap" style="max-height:580px">
           <table><thead><tr><th>Timestamp</th><th>Admin</th><th>Action</th><th>Target</th><th>Summary</th></tr></thead><tbody id="auditBody"></tbody></table>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- LAUNCH CHECKLIST TAB -->
+  <section id="tab-checklist" hidden>
+    <div class="box">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px">
+        <h2 style="margin:0">Store Launch Readiness</h2>
+        <button type="button" class="btn sm" onclick="loadChecklist()">Re-check now</button>
+      </div>
+      <div id="chkList"></div>
     </div>
   </section>
 </main>
@@ -536,6 +573,8 @@ function switchTab(name, push=true) {
     loadCustomers();
   } else if (name === "settings") {
     loadSettingsAndAudit();
+  } else if (name === "checklist") {
+    loadChecklist();
   }
 }
 window.addEventListener("popstate", () => {
@@ -697,16 +736,29 @@ function moveImg(i, d) { const j = i + d; if (j < 0 || j >= imgs.length) return;
 function makePrimary(i) { const [x] = imgs.splice(i, 1); imgs.unshift(x); renderPhotos(); }
 function rmImg(i) { imgs.splice(i, 1); renderPhotos(); }
 async function handleFiles(files) {
+  $("prodMsg").textContent = "Resizing & uploading photos...";
   for (const f of [...files]) {
     if (imgs.length >= 6) break;
     const dataUrl = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
     const img = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.src = dataUrl; });
     const c = document.createElement("canvas");
-    const sc = Math.min(1, 900 / Math.max(img.width, img.height));
+    const sc = Math.min(1, 1200 / Math.max(img.width, img.height));
     c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-    imgs.push(c.toDataURL("image/jpeg", 0.82));
+    const resized = c.toDataURL("image/webp", 0.84);
+    try {
+      const up = await api("/api/admin/products?upload=1", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dataUrl: resized, filename: f.name || "product.webp" })
+      });
+      imgs.push(up.url || resized);
+    } catch (err) {
+      $("prodMsg").textContent = "Upload failed: " + err.message;
+      return;
+    }
   }
+  $("prodMsg").textContent = "Photos uploaded!";
   renderPhotos();
 }
 $("imgFile").onchange = e => { handleFiles(e.target.files); e.target.value = ""; };
@@ -714,6 +766,13 @@ const dz = $("dropZone");
 dz.ondragover = e => e.preventDefault();
 dz.ondrop = e => { e.preventDefault(); handleFiles(e.dataTransfer.files); };
 
+function addMeasRow(r = {}) {
+  const d = document.createElement("div");
+  d.className = "row meas-row";
+  d.style.marginBottom = "6px";
+  d.innerHTML = "<input class='ms-sz' placeholder='Size (S/M/L)' value='" + esc(r.size || "") + "' style='width:88px'><input class='ms-ch' placeholder='Chest (in)' value='" + esc(r.chest || "") + "' style='width:96px'><input class='ms-wa' placeholder='Waist (in)' value='" + esc(r.waist || "") + "' style='width:96px'><input class='ms-ln' placeholder='Length (in)' value='" + esc(r.length || "") + "' style='width:96px'><button type='button' class='btn sm red' onclick='this.parentElement.remove()'>×</button>";
+  $("measRows").appendChild(d);
+}
 function addSizeRow(sz = "", qty = 0) {
   const d = document.createElement("div"); d.className = "size-row";
   d.innerHTML = "<input class='sz-k' placeholder='Size' value='" + esc(sz) + "'><input class='sz-v' type='number' min='0' value='" + qty + "'><button type='button' class='btn sm red' onclick='this.parentElement.remove()'>×</button>";
@@ -725,17 +784,20 @@ function renderColors() { $("colorChips").innerHTML = colors.map((c, i) => "<spa
 
 function resetProdForm() {
   $("prodForm").reset(); $("pId").value = ""; $("formTitle").textContent = "Add New Product"; $("prodMsg").textContent = "";
+  $("pLow").value = 3; $("pStatus").value = "published"; $("measRows").innerHTML = "";
   imgs = []; colors = [{ name: "Black", hex: "#141414" }];
   renderPhotos(); renderColors(); syncProdSubcat(); presetSizes(["S", "M", "L", "XL"]); updateCalc();
 }
 function editProd(id) {
   const p = items.find(x => x.id == id); if (!p) return;
   $("formTitle").textContent = "Edit Product #" + p.id;
-  $("pId").value = p.id; $("pName").value = p.name || ""; $("pSku").value = p.sku || ""; $("pBrand").value = p.brand || "ZINABAR Surplus";
+  $("pId").value = p.id; $("pName").value = p.name || ""; $("pSku").value = p.sku || ""; $("pBrand").value = p.brand || "ZINABAR";
   $("pBadge").value = p.badge || ""; $("pCat").value = p.cat || CATS[0]; syncProdSubcat(p.subcat); $("pAud").value = p.audience || "Unisex";
   $("pMrp").value = p.mrp; $("pPrice").value = p.price; $("pCost").value = p.costPrice || 0; $("pTax").value = p.taxNote || "Inclusive of all taxes";
   $("pFit").value = p.fit || ""; $("pFabric").value = p.fabric || ""; $("pCare").value = p.care || ""; $("pDesc").value = p.desc || "";
-  $("pDrop").checked = Boolean(p.drop); $("pTrend").checked = Boolean(p.trend); $("pDemo").checked = Boolean(p.demo);
+  $("pLow").value = p.lowStockThreshold ?? 3; $("pStatus").value = p.status === "published" ? "published" : "draft";
+  $("pDrop").checked = Boolean(p.drop); $("pTrend").checked = Boolean(p.trend);
+  $("measRows").innerHTML = ""; (p.measurements || []).forEach(addMeasRow);
   imgs = [...(p.imgs || [])]; colors = [...(p.colors || [])];
   renderPhotos(); renderColors();
   $("sizeRows").innerHTML = ""; Object.entries(p.sizes || {}).forEach(([k, v]) => addSizeRow(k, v));
@@ -749,12 +811,19 @@ $("prodForm").onsubmit = async e => {
     const k = r.querySelector(".sz-k").value.trim(), v = parseInt(r.querySelector(".sz-v").value, 10);
     if (k && Number.isInteger(v) && v >= 0) sizes[k] = v;
   });
+  const measurements = [...document.querySelectorAll("#measRows .meas-row")].map(r => ({
+    size: r.querySelector(".ms-sz").value.trim(),
+    chest: r.querySelector(".ms-ch").value.trim(),
+    waist: r.querySelector(".ms-wa").value.trim(),
+    length: r.querySelector(".ms-ln").value.trim()
+  })).filter(r => r.size);
   const payload = {
     id: $("pId").value || undefined, name: $("pName").value.trim(), sku: $("pSku").value.trim(), brand: $("pBrand").value.trim(),
     badge: $("pBadge").value.trim(), cat: $("pCat").value, subcat: $("pSubcat").value, audience: $("pAud").value,
     mrp: +$("pMrp").value, price: +$("pPrice").value, costPrice: +$("pCost").value || 0, taxNote: $("pTax").value.trim(),
     fit: $("pFit").value.trim(), fabric: $("pFabric").value.trim(), care: $("pCare").value.trim(), desc: $("pDesc").value.trim(),
-    drop: $("pDrop").checked, trend: $("pTrend").checked, demo: $("pDemo").checked, imgs, colors, sizes
+    status: $("pStatus").value, lowStockThreshold: +$("pLow").value || 3, measurements,
+    drop: $("pDrop").checked, trend: $("pTrend").checked, imgs, colors, sizes
   };
   $("prodMsg").textContent = "Saving...";
   try {
@@ -789,20 +858,28 @@ async function submitBulkUpload() {
   } catch (err) { $("bulkMsg").textContent = err.message; }
 }
 
-async function delProd(id) { if (!confirm("Delete product #" + id + "?")) return; items = (await api("/api/admin/products?id=" + id, { method: "DELETE" })).items; renderCatalog(); }
-async function removeAllDemo() { if (!confirm("Remove all demo products?")) return; items = (await api("/api/admin/products?demo=1", { method: "DELETE" })).items; renderCatalog(); }
-async function restoreDemo() { items = (await api("/api/admin/products?resetDemo=1", { method: "POST" })).items; renderCatalog(); }
+async function delProd(id) { if (!confirm("Delete product #" + id + "?")) return; items = (await api("/api/admin/products?id=" + id, { method: "DELETE" })).items; renderCatalog(); loadChecklist(); }
+async function dupProd(id) { items = (await api("/api/admin/products?duplicate=" + id, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).items; renderCatalog(); loadChecklist(); }
+async function toggleProdStatus(id, pubFlag) { const nextStatus = pubFlag === 1 || pubFlag === "published" ? "published" : "draft"; items = (await api("/api/admin/products", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, status: nextStatus }) })).items; renderCatalog(); loadChecklist(); }
 
 function renderCatalog() {
   const q = $("catSearch").value.trim().toLowerCase(), f = $("catFilter").value;
-  const list = items.filter(p => (f === "all" || (f === "live" && !p.demo) || (f === "demo" && p.demo) || (f === "oos" && tot(p) === 0)) && (!q || (p.name + " " + p.cat + " " + (p.subcat || "") + " " + (p.sku || "")).toLowerCase().includes(q)));
+  const list = items.filter(p => {
+    const t = tot(p);
+    const lowLim = Number.isFinite(Number(p.lowStockThreshold)) ? Number(p.lowStockThreshold) : 3;
+    const matchF = f === "all" || (f === "published" && p.status === "published") || (f === "draft" && p.status !== "published") || (f === "low" && t > 0 && t <= lowLim) || (f === "oos" && t === 0);
+    return matchF && (!q || (p.name + " " + p.cat + " " + (p.subcat || "") + " " + (p.sku || "")).toLowerCase().includes(q));
+  });
   $("catCount").textContent = list.length;
   $("catBody").innerHTML = list.map(p => {
-    const u = p.imgs?.[0] || p.fallback || "collections/hero.jpg";
-    const src = u.startsWith("http") || u.startsWith("data:") || u.startsWith("/") ? u : "/" + u;
+    const u = p.imgs?.[0] || "";
+    const src = u ? (u.startsWith("http") || u.startsWith("data:") || u.startsWith("/") ? u : "/" + u) : "";
     const t = tot(p);
-    return "<tr><td><img class='thumb' src='" + esc(src) + "' alt=''></td><td><b>" + esc(p.name) + "</b><div class='muted'>" + esc(p.cat) + (p.subcat ? " · " + esc(p.subcat) : "") + " · " + (p.demo ? "<span class='badge demo'>Demo</span>" : "<span class='badge live'>Live</span>") + "</div></td><td><b>" + rs(p.price) + "</b> <s class='muted'>" + rs(p.mrp) + "</s></td><td><span class='badge " + (t <= 5 ? "low" : "") + "'>" + t + "</span></td><td><div class='row'><button type='button' class='btn sm' onclick='editProd(" + p.id + ")'>Edit</button><a class='btn sm' style='text-decoration:none' href='/product/" + p.id + "' target='_blank'>View ↗</a><button type='button' class='btn sm red' onclick='delProd(" + p.id + ")'>Del</button></div></td></tr>";
-  }).join("") || "<tr><td colspan='5' class='muted'>No products match.</td></tr>";
+    const lowLim = Number.isFinite(Number(p.lowStockThreshold)) ? Number(p.lowStockThreshold) : 3;
+    const disc = p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0;
+    const pub = p.status === "published";
+    return "<tr><td>" + (src ? "<img class='thumb' src='" + esc(src) + "' alt=''>" : "<div class='thumb' style='display:grid;place-items:center;font-size:10px;color:#888'>No photo</div>") + "</td><td><b>" + esc(p.name) + "</b><div class='muted'>" + esc(p.cat) + (p.subcat ? " · " + esc(p.subcat) : "") + " · " + (pub ? "<span class='badge live'>Published</span>" : "<span class='badge'>Draft</span>") + "</div></td><td><b>" + rs(p.price) + "</b> <s class='muted'>" + rs(p.mrp) + "</s>" + (disc > 0 ? " <span class='muted'>(-" + disc + "%)</span>" : "") + "</td><td><span class='badge " + (t === 0 || t <= lowLim ? "low" : "") + "'>" + (t === 0 ? "Sold out" : (t <= lowLim ? "Low (" + t + ")" : t)) + "</span></td><td><div class='row'><button type='button' class='btn sm' onclick='toggleProdStatus(" + p.id + "," + (pub ? 0 : 1) + ")'>" + (pub ? "Unpublish" : "Publish") + "</button><button type='button' class='btn sm' onclick='editProd(" + p.id + ")'>Edit</button><button type='button' class='btn sm' onclick='dupProd(" + p.id + ")'>Dup</button><a class='btn sm' style='text-decoration:none' href='/product/" + p.id + "' target='_blank'>View ↗</a><button type='button' class='btn sm red' onclick='delProd(" + p.id + ")'>Del</button></div></td></tr>";
+  }).join("") || "<tr><td colspan='5' class='muted'>No products yet. Add your first real product on the left.</td></tr>";
 }
 
 // ---- CATEGORIES ----
@@ -877,15 +954,72 @@ function renderMarketing() {
 async function loadSettingsAndAudit() {
   const [stRes, auRes] = await Promise.all([api("/api/admin/settings"), api("/api/admin/audit")]);
   settings = stRes.settings || {}; audit = auRes.audit || [];
-  $("stName").value = settings.storeName || "ZINABAR"; $("stFreeMin").value = settings.freeShipMin ?? 1999;
-  $("stEmail").value = settings.supportEmail || ""; $("stPhone").value = settings.supportPhone || "";
-  $("stAnn").value = (settings.announcements || []).join("\\n"); $("stCod").checked = settings.codEnabled !== false;
+  $("stName").value = settings.storeName || "ZINABAR";
+  $("stTagline").value = settings.tagline || "";
+  $("stEmail").value = settings.supportEmail || "";
+  $("stPhone").value = settings.supportPhone || "";
+  $("stAddr").value = settings.businessAddress || "";
+  $("stGstin").value = settings.gstin || "";
+  $("stReturnDays").value = settings.returnWindowDays ?? 7;
+  $("stFreeMin").value = settings.freeShipMin ?? 1999;
+  $("stShipStd").value = settings.standardShipFee ?? 79;
+  $("stShipExp").value = settings.expressShipFee ?? 149;
+  $("stShipSame").value = settings.sameDayShipFee ?? 199;
+  $("stIg").value = settings.instagramUrl || "";
+  $("stX").value = settings.xUrl || "";
+  $("stYt").value = settings.youtubeUrl || "";
+  $("stAnn").value = (settings.announcements || []).join("\\n");
+  $("stCod").checked = settings.codEnabled !== false;
   $("auditBody").innerHTML = audit.map(a => "<tr><td class='muted'>" + new Date(a.ts).toLocaleString("en-IN") + "</td><td>" + esc(a.actor) + "</td><td><span class='badge'>" + esc(a.action) + "</span></td><td>" + esc(a.target) + "</td><td>" + esc(a.summary) + "</td></tr>").join("") || "<tr><td colspan='5' class='muted'>No audit entries yet.</td></tr>";
 }
 async function saveSettingsForm(e) {
   e.preventDefault(); $("stMsg").textContent = "Saving...";
-  const d = await api("/api/admin/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ storeName: $("stName").value, freeShipMin: +$("stFreeMin").value, supportEmail: $("stEmail").value, supportPhone: $("stPhone").value, codEnabled: $("stCod").checked, announcements: $("stAnn").value.split(/\\r?\\n/).map(s => s.trim()).filter(Boolean) }) });
-  settings = d.settings; $("stMsg").textContent = "Saved!"; loadSettingsAndAudit();
+  try {
+    const d = await api("/api/admin/settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        storeName: $("stName").value,
+        tagline: $("stTagline").value,
+        supportEmail: $("stEmail").value,
+        supportPhone: $("stPhone").value,
+        businessAddress: $("stAddr").value,
+        gstin: $("stGstin").value,
+        returnWindowDays: +$("stReturnDays").value,
+        freeShipMin: +$("stFreeMin").value,
+        standardShipFee: +$("stShipStd").value,
+        expressShipFee: +$("stShipExp").value,
+        sameDayShipFee: +$("stShipSame").value,
+        instagramUrl: $("stIg").value,
+        xUrl: $("stX").value,
+        youtubeUrl: $("stYt").value,
+        codEnabled: $("stCod").checked,
+        announcements: $("stAnn").value.split(/\\r?\\n/).map(s => s.trim()).filter(Boolean)
+      })
+    });
+    settings = d.settings; $("stMsg").textContent = "Saved!";
+    await Promise.all([loadSettingsAndAudit(), loadChecklist()]);
+  } catch (err) { $("stMsg").textContent = err.message; }
+}
+async function loadChecklist() {
+  try {
+    const c = await api("/api/admin/checklist");
+    const doneCnt = (c.items || []).filter(i => i.done).length;
+    const totCnt = (c.items || []).length;
+    if ($("chkBadge")) $("chkBadge").textContent = doneCnt + "/" + totCnt;
+    const warns = [];
+    if (c.serviceRoleReady === false) warns.push("<b>Supabase write key missing:</b> Add <code>SUPABASE_SERVICE_ROLE_KEY</code> in Vercel Environment Variables and redeploy so products, images &amp; settings save to Supabase.");
+    if ((c.missingSettings || []).length) warns.push("<b>Business details incomplete:</b> Fill in " + esc(c.missingSettings.join(", ")) + " under <a href='#settings' data-t='settings' onclick='switchTab(this.dataset.t);return false'>Settings</a> before launching.");
+    if ($("admWarnBanner")) {
+      $("admWarnBanner").hidden = warns.length === 0;
+      $("admWarnBanner").innerHTML = warns.join("<br>");
+    }
+    if ($("chkList")) {
+      $("chkList").innerHTML = (c.items || []).map(it =>
+        "<div class='row' style='justify-content:space-between;padding:12px;background:#fff;border:1px solid var(--line);margin-bottom:8px'><div><b>" + (it.done ? "✅" : "⬜") + " " + esc(it.label) + "</b><div class='muted' style='margin-left:24px'>" + esc(it.detail) + "</div></div><span class='badge " + (it.done ? "live" : "low") + "'>" + (it.done ? "Ready" : "Pending") + "</span></div>"
+      ).join("") + "<p class='muted' style='margin-top:10px'>Confirmation/Shipping emails: " + (c.emailReady ? "<b>Active (Resend API)</b>" : "Optional — add <code>RESEND_API_KEY</code> in Vercel to enable automated emails") + ".</p>";
+    }
+  } catch {}
 }
 
 $("logoutBtn").onclick = async () => {
@@ -909,7 +1043,7 @@ async function init() {
       CATS = cr.categories.cats || CATS; SUBCATS = cr.categories.subcats || SUBCATS; HIDDEN_CATS = cr.categories.hidden || [];
       $("pCat").innerHTML = CATS.map(c => "<option>" + esc(c) + "</option>").join(""); syncProdSubcat();
     }
-    renderCatalog(); renderOrders(); renderMarketing(); switchTab(currentTab, false);
+    renderCatalog(); renderOrders(); renderMarketing(); loadChecklist(); switchTab(currentTab, false);
   } catch {}
 }
 init();

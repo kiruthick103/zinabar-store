@@ -1,5 +1,7 @@
+import crypto from "node:crypto";
 import { enforceRateLimit, requireCustomer } from "../lib/auth.js";
-import { SHIP, getItems, getOrders, getSettings, placeOrderInDb, recordEvent, updateOrderInDb } from "../lib/store.js";
+import { sendOrderLifecycleEmail } from "../lib/email.js";
+import { getItems, getOrders, getSettings, placeOrderInDb, recordEvent, shipOptionsFromSettings, updateOrderInDb } from "../lib/store.js";
 
 function geoFromReq(request) {
   const rawCity = request.headers.get("x-vercel-ip-city") || "";
@@ -27,6 +29,28 @@ export async function POST(request) {
   try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON body" }, { status: 400 }); }
 
   const settings = await getSettings();
+  const shipList = shipOptionsFromSettings(settings);
+
+  if (new URL(request.url).searchParams.get("action") === "rzp-order") {
+    const keyId = (process.env.RAZORPAY_KEY_ID || "").trim();
+    const keySec = (process.env.RAZORPAY_KEY_SECRET || "").trim();
+    const amt = Math.max(100, Math.round(Number(body.amountInr || 0) * 100));
+    if (!keyId || !keySec || keyId.includes("XXXX")) {
+      return Response.json({ error: "Online payment gateway is not configured." }, { status: 400 });
+    }
+    const r = await fetch("https://api.razorpay.com/v1/orders", {
+      method: "POST",
+      headers: {
+        Authorization: "Basic " + Buffer.from(`${keyId}:${keySec}`).toString("base64"),
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ amount: amt, currency: "INR", receipt: "znb_" + Date.now() })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) return Response.json({ error: d?.error?.description || "Payment order creation failed" }, { status: 502 });
+    return Response.json({ orderId: d.id, amount: d.amount, currency: d.currency });
+  }
+
   const name = String(body.name || auth.user.name || "").trim();
   const phone = String(body.phone || "").replace(/\D/g, "").slice(-10);
   const email = String(body.email || auth.user.email || "").trim();
@@ -39,7 +63,7 @@ export async function POST(request) {
   if (name.length < 2) return Response.json({ error: "Enter a valid full name." }, { status: 400 });
   if (!/^\d{10}$/.test(phone)) return Response.json({ error: "Enter a valid 10-digit mobile number." }, { status: 400 });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Response.json({ error: "Enter a valid email address." }, { status: 400 });
-  if (!Number.isInteger(shipIdx) || shipIdx < 0 || shipIdx >= SHIP.length) return Response.json({ error: "Select a valid delivery method." }, { status: 400 });
+  if (!Number.isInteger(shipIdx) || shipIdx < 0 || shipIdx >= shipList.length) return Response.json({ error: "Select a valid delivery method." }, { status: 400 });
   if (shipIdx !== 3 && (address.length < 8 || !/\b\d{6}\b/.test(address))) {
     return Response.json({ error: "Enter a full delivery address with a 6-digit PIN code." }, { status: 400 });
   }
@@ -47,6 +71,15 @@ export async function POST(request) {
     return Response.json({ error: "Cash on delivery is currently disabled." }, { status: 400 });
   }
   if (!reqLines.length) return Response.json({ error: "Your bag is empty." }, { status: 400 });
+
+  const paymentId = String(body.razorpayPaymentId || "").trim();
+  const rzpOrderId = String(body.razorpayOrderId || "").trim();
+  const rzpSig = String(body.razorpaySignature || "").trim();
+  const rzpSecret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
+  if (pay.toLowerCase().includes("razorpay") && rzpSecret && rzpOrderId && paymentId) {
+    const expected = crypto.createHmac("sha256", rzpSecret).update(`${rzpOrderId}|${paymentId}`).digest("hex");
+    if (expected !== rzpSig) return Response.json({ error: "Payment signature verification failed." }, { status: 400 });
+  }
 
   const geo = geoFromReq(request);
   const res = await placeOrderInDb({
@@ -61,10 +94,13 @@ export async function POST(request) {
     shipIdx,
     pay: pay || "Cash on delivery or pickup",
     reqLines,
-    couponCode
+    couponCode,
+    paymentId,
+    razorpayOrderId: rzpOrderId
   });
 
   if (res.error) return Response.json({ error: res.error }, { status: res.status || 400 });
+  await sendOrderLifecycleEmail({ kind: "placed", order: res.order, settings }).catch(() => {});
 
   if (body.analyticsConsent === true) {
     await recordEvent({

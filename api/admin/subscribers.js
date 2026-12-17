@@ -9,6 +9,7 @@ import {
   getBanners,
   getCategories,
   getCoupons,
+  getLaunchChecklist,
   getOrders,
   getProfiles,
   getSettings,
@@ -55,6 +56,7 @@ export async function GET(request) {
   if (res === "coupons") return Response.json({ coupons: await getCoupons() }, { headers: { "Cache-Control": "no-store" } });
   if (res === "banners") return Response.json({ banners: await getBanners() }, { headers: { "Cache-Control": "no-store" } });
   if (res === "settings") return Response.json({ settings: await getSettings() }, { headers: { "Cache-Control": "no-store" } });
+  if (res === "checklist") return Response.json(await getLaunchChecklist(), { headers: { "Cache-Control": "no-store" } });
   if (res === "audit") return Response.json({ audit: await getAuditLogs() }, { headers: { "Cache-Control": "no-store" } });
 
   return Response.json({ subscribers: await getSubscribers() }, { headers: { "Cache-Control": "no-store" } });
@@ -129,14 +131,28 @@ export async function PUT(request) {
 
   if (res === "settings") {
     const cur = await getSettings();
+    const cleanUrl = v => {
+      const s = String(v || "").trim().slice(0, 200);
+      return !s ? "" : (/^https?:\/\//i.test(s) ? s : "https://" + s);
+    };
     const next = {
       ...cur,
-      storeName: typeof body.storeName === "string" ? body.storeName.trim().slice(0, 40) || cur.storeName : cur.storeName,
+      storeName: typeof body.storeName === "string" ? body.storeName.trim().slice(0, 60) : cur.storeName,
       tagline: typeof body.tagline === "string" ? body.tagline.trim().slice(0, 120) : cur.tagline,
-      freeShipMin: Number.isFinite(Number(body.freeShipMin)) ? Math.max(0, Math.round(Number(body.freeShipMin))) : cur.freeShipMin,
-      codEnabled: body.codEnabled !== undefined ? Boolean(body.codEnabled) : cur.codEnabled,
-      supportEmail: typeof body.supportEmail === "string" ? body.supportEmail.trim().slice(0, 80) : cur.supportEmail,
+      supportEmail: typeof body.supportEmail === "string" ? body.supportEmail.trim().slice(0, 100) : cur.supportEmail,
       supportPhone: typeof body.supportPhone === "string" ? body.supportPhone.trim().slice(0, 30) : cur.supportPhone,
+      businessAddress: typeof body.businessAddress === "string" ? body.businessAddress.trim().slice(0, 240) : cur.businessAddress,
+      gstin: typeof body.gstin === "string" ? body.gstin.trim().toUpperCase().slice(0, 20) : cur.gstin,
+      instagramUrl: typeof body.instagramUrl === "string" ? cleanUrl(body.instagramUrl) : cur.instagramUrl,
+      xUrl: typeof body.xUrl === "string" ? cleanUrl(body.xUrl) : cur.xUrl,
+      youtubeUrl: typeof body.youtubeUrl === "string" ? cleanUrl(body.youtubeUrl) : cur.youtubeUrl,
+      standardShipFee: Number.isFinite(Number(body.standardShipFee)) ? Math.max(0, Math.round(Number(body.standardShipFee))) : cur.standardShipFee,
+      expressShipFee: Number.isFinite(Number(body.expressShipFee)) ? Math.max(0, Math.round(Number(body.expressShipFee))) : cur.expressShipFee,
+      sameDayShipFee: Number.isFinite(Number(body.sameDayShipFee)) ? Math.max(0, Math.round(Number(body.sameDayShipFee))) : cur.sameDayShipFee,
+      pickupFee: Number.isFinite(Number(body.pickupFee)) ? Math.max(0, Math.round(Number(body.pickupFee))) : cur.pickupFee,
+      freeShipMin: Number.isFinite(Number(body.freeShipMin)) ? Math.max(0, Math.round(Number(body.freeShipMin))) : cur.freeShipMin,
+      returnWindowDays: Number.isFinite(Number(body.returnWindowDays)) ? Math.max(1, Math.min(60, Math.round(Number(body.returnWindowDays)))) : cur.returnWindowDays,
+      codEnabled: body.codEnabled !== undefined ? Boolean(body.codEnabled) : cur.codEnabled,
       announcements: Array.isArray(body.announcements) ? body.announcements.map(s => String(s).trim()).filter(Boolean).slice(0, 6) : cur.announcements
     };
     await saveSettings(next);

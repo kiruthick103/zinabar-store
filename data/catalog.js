@@ -3,6 +3,81 @@
 
 export const CATS = ["Oversized Tees","Shirts","Hoodies","Sweatshirts","Jeans","Cargos","Jackets","Footwear","Accessories","Dresses","Tops","Ethnic","Bags","Kids"];
 
+export const SUBCATS = {
+  "Oversized Tees": [
+    "Plain",
+    "Graphic",
+    "Ringer",
+    "Waffle Knit"
+  ],
+  "Shirts": [
+    "Flannel",
+    "Oxford",
+    "Checked",
+    "Linen"
+  ],
+  "Hoodies": [
+    "Zipper",
+    "Pullover",
+    "Cropped"
+  ],
+  "Sweatshirts": [
+    "Crewneck",
+    "Printed"
+  ],
+  "Jeans": [
+    "Baggy",
+    "Wide Leg",
+    "Straight",
+    "Bootcut"
+  ],
+  "Cargos": [
+    "Cargo Pants",
+    "Cargo Shorts",
+    "Joggers"
+  ],
+  "Jackets": [
+    "Bomber",
+    "Denim",
+    "Puffer",
+    "Varsity"
+  ],
+  "Footwear": [
+    "Sneakers",
+    "Slides",
+    "Boots"
+  ],
+  "Accessories": [
+    "Caps",
+    "Belts",
+    "Jewellery",
+    "Wallets"
+  ],
+  "Dresses": [
+    "Casual",
+    "Party",
+    "Shirt Dress"
+  ],
+  "Tops": [
+    "Crop",
+    "Tank",
+    "Blouse"
+  ],
+  "Ethnic": [
+    "Kurta",
+    "Co-ord Set"
+  ],
+  "Bags": [
+    "Backpack",
+    "Tote",
+    "Sling"
+  ],
+  "Kids": [
+    "Boys",
+    "Girls"
+  ]
+};
+
 export const CAT_IMG = {
   "Oversized Tees": "collections/oversized-tees.jpg",
   "Shirts": "collections/shirts.jpg",
@@ -70,7 +145,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/oversized-tees.jpg",
     "fabric": "100% combed cotton, 240 GSM",
-    "desc": "Drop-shoulder boxy streetwear cut from export surplus production."
+    "desc": "Drop-shoulder boxy streetwear cut from export surplus production.",
+    "subcat": "Plain"
   },
   {
     "id": 2,
@@ -108,7 +184,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/oversized-tees.jpg",
     "fabric": "100% combed cotton, 240 GSM",
-    "desc": "Drop-shoulder boxy streetwear cut from export surplus production."
+    "desc": "Drop-shoulder boxy streetwear cut from export surplus production.",
+    "subcat": "Plain"
   },
   {
     "id": 3,
@@ -142,7 +219,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/oversized-tees.jpg",
     "fabric": "100% combed cotton, 240 GSM",
-    "desc": "Drop-shoulder boxy streetwear cut from export surplus production."
+    "desc": "Drop-shoulder boxy streetwear cut from export surplus production.",
+    "subcat": "Graphic"
   },
   {
     "id": 4,
@@ -180,7 +258,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/oversized-tees.jpg",
     "fabric": "100% combed cotton, 240 GSM",
-    "desc": "Drop-shoulder boxy streetwear cut from export surplus production."
+    "desc": "Drop-shoulder boxy streetwear cut from export surplus production.",
+    "subcat": "Ringer"
   },
   {
     "id": 5,
@@ -218,7 +297,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/oversized-tees.jpg",
     "fabric": "100% combed cotton, 240 GSM",
-    "desc": "Drop-shoulder boxy streetwear cut from export surplus production."
+    "desc": "Drop-shoulder boxy streetwear cut from export surplus production.",
+    "subcat": "Waffle Knit"
   },
   {
     "id": 6,
@@ -256,7 +336,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/oversized-tees.jpg",
     "fabric": "100% combed cotton, 240 GSM",
-    "desc": "Drop-shoulder boxy streetwear cut from export surplus production."
+    "desc": "Drop-shoulder boxy streetwear cut from export surplus production.",
+    "subcat": "Plain"
   },
   {
     "id": 7,
@@ -290,7 +371,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/oversized-tees.jpg",
     "fabric": "100% combed cotton, 240 GSM",
-    "desc": "Drop-shoulder boxy streetwear cut from export surplus production."
+    "desc": "Drop-shoulder boxy streetwear cut from export surplus production.",
+    "subcat": "Graphic"
   },
   {
     "id": 8,
@@ -328,7 +410,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/oversized-tees.jpg",
     "fabric": "100% combed cotton, 240 GSM",
-    "desc": "Drop-shoulder boxy streetwear cut from export surplus production."
+    "desc": "Drop-shoulder boxy streetwear cut from export surplus production.",
+    "subcat": "Ringer"
   },
   {
     "id": 9,
@@ -362,7 +445,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/oversized-tees.jpg",
     "fabric": "100% combed cotton, 240 GSM",
-    "desc": "Drop-shoulder boxy streetwear cut from export surplus production."
+    "desc": "Drop-shoulder boxy streetwear cut from export surplus production.",
+    "subcat": "Waffle Knit"
   },
   {
     "id": 10,
@@ -396,7 +480,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/oversized-tees.jpg",
     "fabric": "100% combed cotton, 240 GSM",
-    "desc": "Drop-shoulder boxy streetwear cut from export surplus production."
+    "desc": "Drop-shoulder boxy streetwear cut from export surplus production.",
+    "subcat": "Graphic"
   },
   {
     "id": 11,
@@ -434,7 +519,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/shirts.jpg",
     "fabric": "100% cotton Oxford / poplin weave",
-    "desc": "End-of-line tailored casual shirt with clean surplus finishing."
+    "desc": "End-of-line tailored casual shirt with clean surplus finishing.",
+    "subcat": "Oxford"
   },
   {
     "id": 12,
@@ -472,7 +558,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/shirts.jpg",
     "fabric": "100% cotton Oxford / poplin weave",
-    "desc": "End-of-line tailored casual shirt with clean surplus finishing."
+    "desc": "End-of-line tailored casual shirt with clean surplus finishing.",
+    "subcat": "Linen"
   },
   {
     "id": 13,
@@ -510,7 +597,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/shirts.jpg",
     "fabric": "100% cotton Oxford / poplin weave",
-    "desc": "End-of-line tailored casual shirt with clean surplus finishing."
+    "desc": "End-of-line tailored casual shirt with clean surplus finishing.",
+    "subcat": "Flannel"
   },
   {
     "id": 14,
@@ -544,7 +632,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/shirts.jpg",
     "fabric": "100% cotton Oxford / poplin weave",
-    "desc": "End-of-line tailored casual shirt with clean surplus finishing."
+    "desc": "End-of-line tailored casual shirt with clean surplus finishing.",
+    "subcat": "Oxford"
   },
   {
     "id": 15,
@@ -578,7 +667,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/shirts.jpg",
     "fabric": "100% cotton Oxford / poplin weave",
-    "desc": "End-of-line tailored casual shirt with clean surplus finishing."
+    "desc": "End-of-line tailored casual shirt with clean surplus finishing.",
+    "subcat": "Checked"
   },
   {
     "id": 16,
@@ -612,7 +702,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/shirts.jpg",
     "fabric": "100% cotton Oxford / poplin weave",
-    "desc": "End-of-line tailored casual shirt with clean surplus finishing."
+    "desc": "End-of-line tailored casual shirt with clean surplus finishing.",
+    "subcat": "Linen"
   },
   {
     "id": 17,
@@ -646,7 +737,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/shirts.jpg",
     "fabric": "100% cotton Oxford / poplin weave",
-    "desc": "End-of-line tailored casual shirt with clean surplus finishing."
+    "desc": "End-of-line tailored casual shirt with clean surplus finishing.",
+    "subcat": "Checked"
   },
   {
     "id": 18,
@@ -684,7 +776,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/shirts.jpg",
     "fabric": "100% cotton Oxford / poplin weave",
-    "desc": "End-of-line tailored casual shirt with clean surplus finishing."
+    "desc": "End-of-line tailored casual shirt with clean surplus finishing.",
+    "subcat": "Linen"
   },
   {
     "id": 19,
@@ -718,7 +811,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/shirts.jpg",
     "fabric": "100% cotton Oxford / poplin weave",
-    "desc": "End-of-line tailored casual shirt with clean surplus finishing."
+    "desc": "End-of-line tailored casual shirt with clean surplus finishing.",
+    "subcat": "Flannel"
   },
   {
     "id": 20,
@@ -752,7 +846,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/shirts.jpg",
     "fabric": "100% cotton Oxford / poplin weave",
-    "desc": "End-of-line tailored casual shirt with clean surplus finishing."
+    "desc": "End-of-line tailored casual shirt with clean surplus finishing.",
+    "subcat": "Checked"
   },
   {
     "id": 21,
@@ -790,7 +885,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/hoodies.jpg",
     "fabric": "Cotton-blend brushed fleece, 360 GSM",
-    "desc": "Heavyweight surplus fleece hoodie with double-lined hood."
+    "desc": "Heavyweight surplus fleece hoodie with double-lined hood.",
+    "subcat": "Pullover"
   },
   {
     "id": 22,
@@ -828,7 +924,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/hoodies.jpg",
     "fabric": "Cotton-blend brushed fleece, 360 GSM",
-    "desc": "Heavyweight surplus fleece hoodie with double-lined hood."
+    "desc": "Heavyweight surplus fleece hoodie with double-lined hood.",
+    "subcat": "Pullover"
   },
   {
     "id": 23,
@@ -862,7 +959,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/hoodies.jpg",
     "fabric": "Cotton-blend brushed fleece, 360 GSM",
-    "desc": "Heavyweight surplus fleece hoodie with double-lined hood."
+    "desc": "Heavyweight surplus fleece hoodie with double-lined hood.",
+    "subcat": "Zipper"
   },
   {
     "id": 24,
@@ -900,7 +998,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/hoodies.jpg",
     "fabric": "Cotton-blend brushed fleece, 360 GSM",
-    "desc": "Heavyweight surplus fleece hoodie with double-lined hood."
+    "desc": "Heavyweight surplus fleece hoodie with double-lined hood.",
+    "subcat": "Pullover"
   },
   {
     "id": 25,
@@ -934,7 +1033,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/hoodies.jpg",
     "fabric": "Cotton-blend brushed fleece, 360 GSM",
-    "desc": "Heavyweight surplus fleece hoodie with double-lined hood."
+    "desc": "Heavyweight surplus fleece hoodie with double-lined hood.",
+    "subcat": "Cropped"
   },
   {
     "id": 26,
@@ -968,7 +1068,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/hoodies.jpg",
     "fabric": "Cotton-blend brushed fleece, 360 GSM",
-    "desc": "Heavyweight surplus fleece hoodie with double-lined hood."
+    "desc": "Heavyweight surplus fleece hoodie with double-lined hood.",
+    "subcat": "Zipper"
   },
   {
     "id": 27,
@@ -1002,7 +1103,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/hoodies.jpg",
     "fabric": "Cotton-blend brushed fleece, 360 GSM",
-    "desc": "Heavyweight surplus fleece hoodie with double-lined hood."
+    "desc": "Heavyweight surplus fleece hoodie with double-lined hood.",
+    "subcat": "Pullover"
   },
   {
     "id": 28,
@@ -1036,7 +1138,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/hoodies.jpg",
     "fabric": "Cotton-blend brushed fleece, 360 GSM",
-    "desc": "Heavyweight surplus fleece hoodie with double-lined hood."
+    "desc": "Heavyweight surplus fleece hoodie with double-lined hood.",
+    "subcat": "Cropped"
   },
   {
     "id": 29,
@@ -1070,7 +1173,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/hoodies.jpg",
     "fabric": "Cotton-blend brushed fleece, 360 GSM",
-    "desc": "Heavyweight surplus fleece hoodie with double-lined hood."
+    "desc": "Heavyweight surplus fleece hoodie with double-lined hood.",
+    "subcat": "Pullover"
   },
   {
     "id": 30,
@@ -1104,7 +1208,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/hoodies.jpg",
     "fabric": "Cotton-blend brushed fleece, 360 GSM",
-    "desc": "Heavyweight surplus fleece hoodie with double-lined hood."
+    "desc": "Heavyweight surplus fleece hoodie with double-lined hood.",
+    "subcat": "Zipper"
   },
   {
     "id": 31,
@@ -1142,7 +1247,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/sweatshirts.jpg",
     "fabric": "100% cotton French terry, 320 GSM",
-    "desc": "Breathable loopback crewneck from last season's export run."
+    "desc": "Breathable loopback crewneck from last season's export run.",
+    "subcat": "Crewneck"
   },
   {
     "id": 32,
@@ -1176,7 +1282,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/sweatshirts.jpg",
     "fabric": "100% cotton French terry, 320 GSM",
-    "desc": "Breathable loopback crewneck from last season's export run."
+    "desc": "Breathable loopback crewneck from last season's export run.",
+    "subcat": "Printed"
   },
   {
     "id": 33,
@@ -1210,7 +1317,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/sweatshirts.jpg",
     "fabric": "100% cotton French terry, 320 GSM",
-    "desc": "Breathable loopback crewneck from last season's export run."
+    "desc": "Breathable loopback crewneck from last season's export run.",
+    "subcat": "Crewneck"
   },
   {
     "id": 34,
@@ -1248,7 +1356,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/sweatshirts.jpg",
     "fabric": "100% cotton French terry, 320 GSM",
-    "desc": "Breathable loopback crewneck from last season's export run."
+    "desc": "Breathable loopback crewneck from last season's export run.",
+    "subcat": "Printed"
   },
   {
     "id": 35,
@@ -1282,7 +1391,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/sweatshirts.jpg",
     "fabric": "100% cotton French terry, 320 GSM",
-    "desc": "Breathable loopback crewneck from last season's export run."
+    "desc": "Breathable loopback crewneck from last season's export run.",
+    "subcat": "Printed"
   },
   {
     "id": 36,
@@ -1316,7 +1426,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/sweatshirts.jpg",
     "fabric": "100% cotton French terry, 320 GSM",
-    "desc": "Breathable loopback crewneck from last season's export run."
+    "desc": "Breathable loopback crewneck from last season's export run.",
+    "subcat": "Crewneck"
   },
   {
     "id": 37,
@@ -1350,7 +1461,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/sweatshirts.jpg",
     "fabric": "100% cotton French terry, 320 GSM",
-    "desc": "Breathable loopback crewneck from last season's export run."
+    "desc": "Breathable loopback crewneck from last season's export run.",
+    "subcat": "Printed"
   },
   {
     "id": 38,
@@ -1384,7 +1496,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/sweatshirts.jpg",
     "fabric": "100% cotton French terry, 320 GSM",
-    "desc": "Breathable loopback crewneck from last season's export run."
+    "desc": "Breathable loopback crewneck from last season's export run.",
+    "subcat": "Crewneck"
   },
   {
     "id": 39,
@@ -1418,7 +1531,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/sweatshirts.jpg",
     "fabric": "100% cotton French terry, 320 GSM",
-    "desc": "Breathable loopback crewneck from last season's export run."
+    "desc": "Breathable loopback crewneck from last season's export run.",
+    "subcat": "Crewneck"
   },
   {
     "id": 40,
@@ -1452,7 +1566,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/sweatshirts.jpg",
     "fabric": "100% cotton French terry, 320 GSM",
-    "desc": "Breathable loopback crewneck from last season's export run."
+    "desc": "Breathable loopback crewneck from last season's export run.",
+    "subcat": "Printed"
   },
   {
     "id": 41,
@@ -1486,7 +1601,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/jeans.jpg",
     "fabric": "100% cotton rigid denim, 13 oz",
-    "desc": "End-of-line washed denim with reinforced bar-tack stitching."
+    "desc": "End-of-line washed denim with reinforced bar-tack stitching.",
+    "subcat": "Wide Leg"
   },
   {
     "id": 42,
@@ -1520,7 +1636,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/jeans.jpg",
     "fabric": "100% cotton rigid denim, 13 oz",
-    "desc": "End-of-line washed denim with reinforced bar-tack stitching."
+    "desc": "End-of-line washed denim with reinforced bar-tack stitching.",
+    "subcat": "Straight"
   },
   {
     "id": 43,
@@ -1554,7 +1671,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/jeans.jpg",
     "fabric": "100% cotton rigid denim, 13 oz",
-    "desc": "End-of-line washed denim with reinforced bar-tack stitching."
+    "desc": "End-of-line washed denim with reinforced bar-tack stitching.",
+    "subcat": "Baggy"
   },
   {
     "id": 44,
@@ -1588,7 +1706,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/jeans.jpg",
     "fabric": "100% cotton rigid denim, 13 oz",
-    "desc": "End-of-line washed denim with reinforced bar-tack stitching."
+    "desc": "End-of-line washed denim with reinforced bar-tack stitching.",
+    "subcat": "Baggy"
   },
   {
     "id": 45,
@@ -1622,7 +1741,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/jeans.jpg",
     "fabric": "100% cotton rigid denim, 13 oz",
-    "desc": "End-of-line washed denim with reinforced bar-tack stitching."
+    "desc": "End-of-line washed denim with reinforced bar-tack stitching.",
+    "subcat": "Straight"
   },
   {
     "id": 46,
@@ -1656,7 +1776,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/jeans.jpg",
     "fabric": "100% cotton rigid denim, 13 oz",
-    "desc": "End-of-line washed denim with reinforced bar-tack stitching."
+    "desc": "End-of-line washed denim with reinforced bar-tack stitching.",
+    "subcat": "Straight"
   },
   {
     "id": 47,
@@ -1690,7 +1811,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/jeans.jpg",
     "fabric": "100% cotton rigid denim, 13 oz",
-    "desc": "End-of-line washed denim with reinforced bar-tack stitching."
+    "desc": "End-of-line washed denim with reinforced bar-tack stitching.",
+    "subcat": "Wide Leg"
   },
   {
     "id": 48,
@@ -1724,7 +1846,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/jeans.jpg",
     "fabric": "100% cotton rigid denim, 13 oz",
-    "desc": "End-of-line washed denim with reinforced bar-tack stitching."
+    "desc": "End-of-line washed denim with reinforced bar-tack stitching.",
+    "subcat": "Bootcut"
   },
   {
     "id": 49,
@@ -1758,7 +1881,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/jeans.jpg",
     "fabric": "100% cotton rigid denim, 13 oz",
-    "desc": "End-of-line washed denim with reinforced bar-tack stitching."
+    "desc": "End-of-line washed denim with reinforced bar-tack stitching.",
+    "subcat": "Baggy"
   },
   {
     "id": 50,
@@ -1792,7 +1916,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/jeans.jpg",
     "fabric": "100% cotton rigid denim, 13 oz",
-    "desc": "End-of-line washed denim with reinforced bar-tack stitching."
+    "desc": "End-of-line washed denim with reinforced bar-tack stitching.",
+    "subcat": "Bootcut"
   },
   {
     "id": 51,
@@ -1830,7 +1955,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/cargos.jpg",
     "fabric": "Cotton ripstop & heavy twill",
-    "desc": "Multi-pocket utility cargos from surplus outerwear factories."
+    "desc": "Multi-pocket utility cargos from surplus outerwear factories.",
+    "subcat": "Cargo Pants"
   },
   {
     "id": 52,
@@ -1868,7 +1994,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/cargos.jpg",
     "fabric": "Cotton ripstop & heavy twill",
-    "desc": "Multi-pocket utility cargos from surplus outerwear factories."
+    "desc": "Multi-pocket utility cargos from surplus outerwear factories.",
+    "subcat": "Cargo Pants"
   },
   {
     "id": 53,
@@ -1902,7 +2029,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/cargos.jpg",
     "fabric": "Cotton ripstop & heavy twill",
-    "desc": "Multi-pocket utility cargos from surplus outerwear factories."
+    "desc": "Multi-pocket utility cargos from surplus outerwear factories.",
+    "subcat": "Joggers"
   },
   {
     "id": 54,
@@ -1936,7 +2064,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/cargos.jpg",
     "fabric": "Cotton ripstop & heavy twill",
-    "desc": "Multi-pocket utility cargos from surplus outerwear factories."
+    "desc": "Multi-pocket utility cargos from surplus outerwear factories.",
+    "subcat": "Cargo Pants"
   },
   {
     "id": 55,
@@ -1970,7 +2099,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/cargos.jpg",
     "fabric": "Cotton ripstop & heavy twill",
-    "desc": "Multi-pocket utility cargos from surplus outerwear factories."
+    "desc": "Multi-pocket utility cargos from surplus outerwear factories.",
+    "subcat": "Cargo Shorts"
   },
   {
     "id": 56,
@@ -2004,7 +2134,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/cargos.jpg",
     "fabric": "Cotton ripstop & heavy twill",
-    "desc": "Multi-pocket utility cargos from surplus outerwear factories."
+    "desc": "Multi-pocket utility cargos from surplus outerwear factories.",
+    "subcat": "Cargo Pants"
   },
   {
     "id": 57,
@@ -2038,7 +2169,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/cargos.jpg",
     "fabric": "Cotton ripstop & heavy twill",
-    "desc": "Multi-pocket utility cargos from surplus outerwear factories."
+    "desc": "Multi-pocket utility cargos from surplus outerwear factories.",
+    "subcat": "Cargo Shorts"
   },
   {
     "id": 58,
@@ -2072,7 +2204,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/cargos.jpg",
     "fabric": "Cotton ripstop & heavy twill",
-    "desc": "Multi-pocket utility cargos from surplus outerwear factories."
+    "desc": "Multi-pocket utility cargos from surplus outerwear factories.",
+    "subcat": "Joggers"
   },
   {
     "id": 59,
@@ -2106,7 +2239,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/cargos.jpg",
     "fabric": "Cotton ripstop & heavy twill",
-    "desc": "Multi-pocket utility cargos from surplus outerwear factories."
+    "desc": "Multi-pocket utility cargos from surplus outerwear factories.",
+    "subcat": "Cargo Pants"
   },
   {
     "id": 60,
@@ -2140,7 +2274,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/cargos.jpg",
     "fabric": "Cotton ripstop & heavy twill",
-    "desc": "Multi-pocket utility cargos from surplus outerwear factories."
+    "desc": "Multi-pocket utility cargos from surplus outerwear factories.",
+    "subcat": "Joggers"
   },
   {
     "id": 61,
@@ -2178,7 +2313,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/jackets.jpg",
     "fabric": "Water-repellent nylon / heavyweight cotton canvas",
-    "desc": "Limited-batch outer layers priced well below original retail."
+    "desc": "Limited-batch outer layers priced well below original retail.",
+    "subcat": "Varsity"
   },
   {
     "id": 62,
@@ -2216,7 +2352,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/jackets.jpg",
     "fabric": "Water-repellent nylon / heavyweight cotton canvas",
-    "desc": "Limited-batch outer layers priced well below original retail."
+    "desc": "Limited-batch outer layers priced well below original retail.",
+    "subcat": "Denim"
   },
   {
     "id": 63,
@@ -2254,7 +2391,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/jackets.jpg",
     "fabric": "Water-repellent nylon / heavyweight cotton canvas",
-    "desc": "Limited-batch outer layers priced well below original retail."
+    "desc": "Limited-batch outer layers priced well below original retail.",
+    "subcat": "Bomber"
   },
   {
     "id": 64,
@@ -2292,7 +2430,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/jackets.jpg",
     "fabric": "Water-repellent nylon / heavyweight cotton canvas",
-    "desc": "Limited-batch outer layers priced well below original retail."
+    "desc": "Limited-batch outer layers priced well below original retail.",
+    "subcat": "Denim"
   },
   {
     "id": 65,
@@ -2326,7 +2465,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/jackets.jpg",
     "fabric": "Water-repellent nylon / heavyweight cotton canvas",
-    "desc": "Limited-batch outer layers priced well below original retail."
+    "desc": "Limited-batch outer layers priced well below original retail.",
+    "subcat": "Bomber"
   },
   {
     "id": 66,
@@ -2360,7 +2500,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/jackets.jpg",
     "fabric": "Water-repellent nylon / heavyweight cotton canvas",
-    "desc": "Limited-batch outer layers priced well below original retail."
+    "desc": "Limited-batch outer layers priced well below original retail.",
+    "subcat": "Denim"
   },
   {
     "id": 67,
@@ -2394,7 +2535,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/jackets.jpg",
     "fabric": "Water-repellent nylon / heavyweight cotton canvas",
-    "desc": "Limited-batch outer layers priced well below original retail."
+    "desc": "Limited-batch outer layers priced well below original retail.",
+    "subcat": "Varsity"
   },
   {
     "id": 68,
@@ -2428,7 +2570,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/jackets.jpg",
     "fabric": "Water-repellent nylon / heavyweight cotton canvas",
-    "desc": "Limited-batch outer layers priced well below original retail."
+    "desc": "Limited-batch outer layers priced well below original retail.",
+    "subcat": "Puffer"
   },
   {
     "id": 69,
@@ -2462,7 +2605,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/jackets.jpg",
     "fabric": "Water-repellent nylon / heavyweight cotton canvas",
-    "desc": "Limited-batch outer layers priced well below original retail."
+    "desc": "Limited-batch outer layers priced well below original retail.",
+    "subcat": "Varsity"
   },
   {
     "id": 70,
@@ -2496,7 +2640,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/jackets.jpg",
     "fabric": "Water-repellent nylon / heavyweight cotton canvas",
-    "desc": "Limited-batch outer layers priced well below original retail."
+    "desc": "Limited-batch outer layers priced well below original retail.",
+    "subcat": "Puffer"
   },
   {
     "id": 71,
@@ -2534,7 +2679,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/footwear.jpg",
     "fabric": "Leather / canvas upper with vulcanised rubber sole",
-    "desc": "Sample & overstock pairs inspected for clean everyday wear."
+    "desc": "Sample & overstock pairs inspected for clean everyday wear.",
+    "subcat": "Sneakers"
   },
   {
     "id": 72,
@@ -2572,7 +2718,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/footwear.jpg",
     "fabric": "Leather / canvas upper with vulcanised rubber sole",
-    "desc": "Sample & overstock pairs inspected for clean everyday wear."
+    "desc": "Sample & overstock pairs inspected for clean everyday wear.",
+    "subcat": "Sneakers"
   },
   {
     "id": 73,
@@ -2606,7 +2753,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/footwear.jpg",
     "fabric": "Leather / canvas upper with vulcanised rubber sole",
-    "desc": "Sample & overstock pairs inspected for clean everyday wear."
+    "desc": "Sample & overstock pairs inspected for clean everyday wear.",
+    "subcat": "Boots"
   },
   {
     "id": 74,
@@ -2640,7 +2788,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/footwear.jpg",
     "fabric": "Leather / canvas upper with vulcanised rubber sole",
-    "desc": "Sample & overstock pairs inspected for clean everyday wear."
+    "desc": "Sample & overstock pairs inspected for clean everyday wear.",
+    "subcat": "Sneakers"
   },
   {
     "id": 75,
@@ -2674,7 +2823,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/footwear.jpg",
     "fabric": "Leather / canvas upper with vulcanised rubber sole",
-    "desc": "Sample & overstock pairs inspected for clean everyday wear."
+    "desc": "Sample & overstock pairs inspected for clean everyday wear.",
+    "subcat": "Slides"
   },
   {
     "id": 76,
@@ -2708,7 +2858,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/footwear.jpg",
     "fabric": "Leather / canvas upper with vulcanised rubber sole",
-    "desc": "Sample & overstock pairs inspected for clean everyday wear."
+    "desc": "Sample & overstock pairs inspected for clean everyday wear.",
+    "subcat": "Sneakers"
   },
   {
     "id": 77,
@@ -2742,7 +2893,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/footwear.jpg",
     "fabric": "Leather / canvas upper with vulcanised rubber sole",
-    "desc": "Sample & overstock pairs inspected for clean everyday wear."
+    "desc": "Sample & overstock pairs inspected for clean everyday wear.",
+    "subcat": "Sneakers"
   },
   {
     "id": 78,
@@ -2776,7 +2928,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/footwear.jpg",
     "fabric": "Leather / canvas upper with vulcanised rubber sole",
-    "desc": "Sample & overstock pairs inspected for clean everyday wear."
+    "desc": "Sample & overstock pairs inspected for clean everyday wear.",
+    "subcat": "Boots"
   },
   {
     "id": 79,
@@ -2810,7 +2963,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/footwear.jpg",
     "fabric": "Leather / canvas upper with vulcanised rubber sole",
-    "desc": "Sample & overstock pairs inspected for clean everyday wear."
+    "desc": "Sample & overstock pairs inspected for clean everyday wear.",
+    "subcat": "Slides"
   },
   {
     "id": 80,
@@ -2844,7 +2998,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/footwear.jpg",
     "fabric": "Leather / canvas upper with vulcanised rubber sole",
-    "desc": "Sample & overstock pairs inspected for clean everyday wear."
+    "desc": "Sample & overstock pairs inspected for clean everyday wear.",
+    "subcat": "Sneakers"
   },
   {
     "id": 81,
@@ -2879,7 +3034,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/accessories.jpg",
     "fabric": "100% cotton twill / brushed metal hardware",
-    "desc": "Small-batch surplus caps, eyewear, and everyday add-ons."
+    "desc": "Small-batch surplus caps, eyewear, and everyday add-ons.",
+    "subcat": "Caps"
   },
   {
     "id": 82,
@@ -2914,7 +3070,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/accessories.jpg",
     "fabric": "100% cotton twill / brushed metal hardware",
-    "desc": "Small-batch surplus caps, eyewear, and everyday add-ons."
+    "desc": "Small-batch surplus caps, eyewear, and everyday add-ons.",
+    "subcat": "Caps"
   },
   {
     "id": 83,
@@ -2945,7 +3102,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/accessories.jpg",
     "fabric": "100% cotton twill / brushed metal hardware",
-    "desc": "Small-batch surplus caps, eyewear, and everyday add-ons."
+    "desc": "Small-batch surplus caps, eyewear, and everyday add-ons.",
+    "subcat": "Jewellery"
   },
   {
     "id": 84,
@@ -2976,7 +3134,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/accessories.jpg",
     "fabric": "100% cotton twill / brushed metal hardware",
-    "desc": "Small-batch surplus caps, eyewear, and everyday add-ons."
+    "desc": "Small-batch surplus caps, eyewear, and everyday add-ons.",
+    "subcat": "Belts"
   },
   {
     "id": 85,
@@ -3011,7 +3170,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/accessories.jpg",
     "fabric": "100% cotton twill / brushed metal hardware",
-    "desc": "Small-batch surplus caps, eyewear, and everyday add-ons."
+    "desc": "Small-batch surplus caps, eyewear, and everyday add-ons.",
+    "subcat": "Caps"
   },
   {
     "id": 86,
@@ -3042,7 +3202,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/accessories.jpg",
     "fabric": "100% cotton twill / brushed metal hardware",
-    "desc": "Small-batch surplus caps, eyewear, and everyday add-ons."
+    "desc": "Small-batch surplus caps, eyewear, and everyday add-ons.",
+    "subcat": "Jewellery"
   },
   {
     "id": 87,
@@ -3073,7 +3234,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/accessories.jpg",
     "fabric": "100% cotton twill / brushed metal hardware",
-    "desc": "Small-batch surplus caps, eyewear, and everyday add-ons."
+    "desc": "Small-batch surplus caps, eyewear, and everyday add-ons.",
+    "subcat": "Jewellery"
   },
   {
     "id": 88,
@@ -3104,7 +3266,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/accessories.jpg",
     "fabric": "100% cotton twill / brushed metal hardware",
-    "desc": "Small-batch surplus caps, eyewear, and everyday add-ons."
+    "desc": "Small-batch surplus caps, eyewear, and everyday add-ons.",
+    "subcat": "Belts"
   },
   {
     "id": 89,
@@ -3139,7 +3302,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/accessories.jpg",
     "fabric": "100% cotton twill / brushed metal hardware",
-    "desc": "Small-batch surplus caps, eyewear, and everyday add-ons."
+    "desc": "Small-batch surplus caps, eyewear, and everyday add-ons.",
+    "subcat": "Caps"
   },
   {
     "id": 90,
@@ -3170,7 +3334,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/accessories.jpg",
     "fabric": "100% cotton twill / brushed metal hardware",
-    "desc": "Small-batch surplus caps, eyewear, and everyday add-ons."
+    "desc": "Small-batch surplus caps, eyewear, and everyday add-ons.",
+    "subcat": "Wallets"
   },
   {
     "id": 91,
@@ -3208,7 +3373,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/dresses.jpg",
     "fabric": "100% crisp cotton poplin / viscose crepe",
-    "desc": "End-of-line contemporary dresses tailored for warm weather."
+    "desc": "End-of-line contemporary dresses tailored for warm weather.",
+    "subcat": "Shirt Dress"
   },
   {
     "id": 92,
@@ -3246,7 +3412,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/dresses.jpg",
     "fabric": "100% crisp cotton poplin / viscose crepe",
-    "desc": "End-of-line contemporary dresses tailored for warm weather."
+    "desc": "End-of-line contemporary dresses tailored for warm weather.",
+    "subcat": "Casual"
   },
   {
     "id": 93,
@@ -3284,7 +3451,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/dresses.jpg",
     "fabric": "100% crisp cotton poplin / viscose crepe",
-    "desc": "End-of-line contemporary dresses tailored for warm weather."
+    "desc": "End-of-line contemporary dresses tailored for warm weather.",
+    "subcat": "Party"
   },
   {
     "id": 94,
@@ -3318,7 +3486,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/dresses.jpg",
     "fabric": "100% crisp cotton poplin / viscose crepe",
-    "desc": "End-of-line contemporary dresses tailored for warm weather."
+    "desc": "End-of-line contemporary dresses tailored for warm weather.",
+    "subcat": "Casual"
   },
   {
     "id": 95,
@@ -3352,7 +3521,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/dresses.jpg",
     "fabric": "100% crisp cotton poplin / viscose crepe",
-    "desc": "End-of-line contemporary dresses tailored for warm weather."
+    "desc": "End-of-line contemporary dresses tailored for warm weather.",
+    "subcat": "Shirt Dress"
   },
   {
     "id": 96,
@@ -3386,7 +3556,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/dresses.jpg",
     "fabric": "100% crisp cotton poplin / viscose crepe",
-    "desc": "End-of-line contemporary dresses tailored for warm weather."
+    "desc": "End-of-line contemporary dresses tailored for warm weather.",
+    "subcat": "Casual"
   },
   {
     "id": 97,
@@ -3420,7 +3591,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/dresses.jpg",
     "fabric": "100% crisp cotton poplin / viscose crepe",
-    "desc": "End-of-line contemporary dresses tailored for warm weather."
+    "desc": "End-of-line contemporary dresses tailored for warm weather.",
+    "subcat": "Casual"
   },
   {
     "id": 98,
@@ -3454,7 +3626,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/dresses.jpg",
     "fabric": "100% crisp cotton poplin / viscose crepe",
-    "desc": "End-of-line contemporary dresses tailored for warm weather."
+    "desc": "End-of-line contemporary dresses tailored for warm weather.",
+    "subcat": "Casual"
   },
   {
     "id": 99,
@@ -3488,7 +3661,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/dresses.jpg",
     "fabric": "100% crisp cotton poplin / viscose crepe",
-    "desc": "End-of-line contemporary dresses tailored for warm weather."
+    "desc": "End-of-line contemporary dresses tailored for warm weather.",
+    "subcat": "Shirt Dress"
   },
   {
     "id": 100,
@@ -3522,7 +3696,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "products/dresses.jpg",
     "fabric": "100% crisp cotton poplin / viscose crepe",
-    "desc": "End-of-line contemporary dresses tailored for warm weather."
+    "desc": "End-of-line contemporary dresses tailored for warm weather.",
+    "subcat": "Party"
   },
   {
     "id": 101,
@@ -3560,7 +3735,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/tops.jpg",
     "fabric": "95% cotton, 5% elastane rib knit",
-    "desc": "Everyday layering tops and cropped silhouettes from surplus runs."
+    "desc": "Everyday layering tops and cropped silhouettes from surplus runs.",
+    "subcat": "Crop"
   },
   {
     "id": 102,
@@ -3598,7 +3774,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/tops.jpg",
     "fabric": "95% cotton, 5% elastane rib knit",
-    "desc": "Everyday layering tops and cropped silhouettes from surplus runs."
+    "desc": "Everyday layering tops and cropped silhouettes from surplus runs.",
+    "subcat": "Crop"
   },
   {
     "id": 103,
@@ -3632,7 +3809,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/tops.jpg",
     "fabric": "95% cotton, 5% elastane rib knit",
-    "desc": "Everyday layering tops and cropped silhouettes from surplus runs."
+    "desc": "Everyday layering tops and cropped silhouettes from surplus runs.",
+    "subcat": "Blouse"
   },
   {
     "id": 104,
@@ -3670,7 +3848,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/tops.jpg",
     "fabric": "95% cotton, 5% elastane rib knit",
-    "desc": "Everyday layering tops and cropped silhouettes from surplus runs."
+    "desc": "Everyday layering tops and cropped silhouettes from surplus runs.",
+    "subcat": "Tank"
   },
   {
     "id": 105,
@@ -3704,7 +3883,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/tops.jpg",
     "fabric": "95% cotton, 5% elastane rib knit",
-    "desc": "Everyday layering tops and cropped silhouettes from surplus runs."
+    "desc": "Everyday layering tops and cropped silhouettes from surplus runs.",
+    "subcat": "Crop"
   },
   {
     "id": 106,
@@ -3742,7 +3922,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/tops.jpg",
     "fabric": "95% cotton, 5% elastane rib knit",
-    "desc": "Everyday layering tops and cropped silhouettes from surplus runs."
+    "desc": "Everyday layering tops and cropped silhouettes from surplus runs.",
+    "subcat": "Tank"
   },
   {
     "id": 107,
@@ -3776,7 +3957,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/tops.jpg",
     "fabric": "95% cotton, 5% elastane rib knit",
-    "desc": "Everyday layering tops and cropped silhouettes from surplus runs."
+    "desc": "Everyday layering tops and cropped silhouettes from surplus runs.",
+    "subcat": "Blouse"
   },
   {
     "id": 108,
@@ -3810,7 +3992,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/tops.jpg",
     "fabric": "95% cotton, 5% elastane rib knit",
-    "desc": "Everyday layering tops and cropped silhouettes from surplus runs."
+    "desc": "Everyday layering tops and cropped silhouettes from surplus runs.",
+    "subcat": "Tank"
   },
   {
     "id": 109,
@@ -3844,7 +4027,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/tops.jpg",
     "fabric": "95% cotton, 5% elastane rib knit",
-    "desc": "Everyday layering tops and cropped silhouettes from surplus runs."
+    "desc": "Everyday layering tops and cropped silhouettes from surplus runs.",
+    "subcat": "Crop"
   },
   {
     "id": 110,
@@ -3878,7 +4062,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/tops.jpg",
     "fabric": "95% cotton, 5% elastane rib knit",
-    "desc": "Everyday layering tops and cropped silhouettes from surplus runs."
+    "desc": "Everyday layering tops and cropped silhouettes from surplus runs.",
+    "subcat": "Blouse"
   },
   {
     "id": 111,
@@ -3916,7 +4101,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/ethnic.jpg",
     "fabric": "100% handloom cotton / chanderi blend",
-    "desc": "Festive and everyday Indian kurtas & sets at surplus value."
+    "desc": "Festive and everyday Indian kurtas & sets at surplus value.",
+    "subcat": "Kurta"
   },
   {
     "id": 112,
@@ -3954,7 +4140,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/ethnic.jpg",
     "fabric": "100% handloom cotton / chanderi blend",
-    "desc": "Festive and everyday Indian kurtas & sets at surplus value."
+    "desc": "Festive and everyday Indian kurtas & sets at surplus value.",
+    "subcat": "Kurta"
   },
   {
     "id": 113,
@@ -3992,7 +4179,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/ethnic.jpg",
     "fabric": "100% handloom cotton / chanderi blend",
-    "desc": "Festive and everyday Indian kurtas & sets at surplus value."
+    "desc": "Festive and everyday Indian kurtas & sets at surplus value.",
+    "subcat": "Co-ord Set"
   },
   {
     "id": 114,
@@ -4026,7 +4214,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/ethnic.jpg",
     "fabric": "100% handloom cotton / chanderi blend",
-    "desc": "Festive and everyday Indian kurtas & sets at surplus value."
+    "desc": "Festive and everyday Indian kurtas & sets at surplus value.",
+    "subcat": "Kurta"
   },
   {
     "id": 115,
@@ -4060,7 +4249,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/ethnic.jpg",
     "fabric": "100% handloom cotton / chanderi blend",
-    "desc": "Festive and everyday Indian kurtas & sets at surplus value."
+    "desc": "Festive and everyday Indian kurtas & sets at surplus value.",
+    "subcat": "Kurta"
   },
   {
     "id": 116,
@@ -4094,7 +4284,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/ethnic.jpg",
     "fabric": "100% handloom cotton / chanderi blend",
-    "desc": "Festive and everyday Indian kurtas & sets at surplus value."
+    "desc": "Festive and everyday Indian kurtas & sets at surplus value.",
+    "subcat": "Kurta"
   },
   {
     "id": 117,
@@ -4132,7 +4323,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/ethnic.jpg",
     "fabric": "100% handloom cotton / chanderi blend",
-    "desc": "Festive and everyday Indian kurtas & sets at surplus value."
+    "desc": "Festive and everyday Indian kurtas & sets at surplus value.",
+    "subcat": "Co-ord Set"
   },
   {
     "id": 118,
@@ -4166,7 +4358,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/ethnic.jpg",
     "fabric": "100% handloom cotton / chanderi blend",
-    "desc": "Festive and everyday Indian kurtas & sets at surplus value."
+    "desc": "Festive and everyday Indian kurtas & sets at surplus value.",
+    "subcat": "Co-ord Set"
   },
   {
     "id": 119,
@@ -4200,7 +4393,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/ethnic.jpg",
     "fabric": "100% handloom cotton / chanderi blend",
-    "desc": "Festive and everyday Indian kurtas & sets at surplus value."
+    "desc": "Festive and everyday Indian kurtas & sets at surplus value.",
+    "subcat": "Kurta"
   },
   {
     "id": 120,
@@ -4234,7 +4428,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/ethnic.jpg",
     "fabric": "100% handloom cotton / chanderi blend",
-    "desc": "Festive and everyday Indian kurtas & sets at surplus value."
+    "desc": "Festive and everyday Indian kurtas & sets at surplus value.",
+    "subcat": "Co-ord Set"
   },
   {
     "id": 121,
@@ -4269,7 +4464,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/bags.jpg",
     "fabric": "16 oz cotton canvas / water-resistant nylon",
-    "desc": "Durable daily totes, backpacks, and crossbodies from export overstock."
+    "desc": "Durable daily totes, backpacks, and crossbodies from export overstock.",
+    "subcat": "Tote"
   },
   {
     "id": 122,
@@ -4304,7 +4500,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/bags.jpg",
     "fabric": "16 oz cotton canvas / water-resistant nylon",
-    "desc": "Durable daily totes, backpacks, and crossbodies from export overstock."
+    "desc": "Durable daily totes, backpacks, and crossbodies from export overstock.",
+    "subcat": "Backpack"
   },
   {
     "id": 123,
@@ -4339,7 +4536,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/bags.jpg",
     "fabric": "16 oz cotton canvas / water-resistant nylon",
-    "desc": "Durable daily totes, backpacks, and crossbodies from export overstock."
+    "desc": "Durable daily totes, backpacks, and crossbodies from export overstock.",
+    "subcat": "Tote"
   },
   {
     "id": 124,
@@ -4370,7 +4568,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/bags.jpg",
     "fabric": "16 oz cotton canvas / water-resistant nylon",
-    "desc": "Durable daily totes, backpacks, and crossbodies from export overstock."
+    "desc": "Durable daily totes, backpacks, and crossbodies from export overstock.",
+    "subcat": "Sling"
   },
   {
     "id": 125,
@@ -4401,7 +4600,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/bags.jpg",
     "fabric": "16 oz cotton canvas / water-resistant nylon",
-    "desc": "Durable daily totes, backpacks, and crossbodies from export overstock."
+    "desc": "Durable daily totes, backpacks, and crossbodies from export overstock.",
+    "subcat": "Sling"
   },
   {
     "id": 126,
@@ -4432,7 +4632,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/bags.jpg",
     "fabric": "16 oz cotton canvas / water-resistant nylon",
-    "desc": "Durable daily totes, backpacks, and crossbodies from export overstock."
+    "desc": "Durable daily totes, backpacks, and crossbodies from export overstock.",
+    "subcat": "Backpack"
   },
   {
     "id": 127,
@@ -4463,7 +4664,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/bags.jpg",
     "fabric": "16 oz cotton canvas / water-resistant nylon",
-    "desc": "Durable daily totes, backpacks, and crossbodies from export overstock."
+    "desc": "Durable daily totes, backpacks, and crossbodies from export overstock.",
+    "subcat": "Sling"
   },
   {
     "id": 128,
@@ -4494,7 +4696,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/bags.jpg",
     "fabric": "16 oz cotton canvas / water-resistant nylon",
-    "desc": "Durable daily totes, backpacks, and crossbodies from export overstock."
+    "desc": "Durable daily totes, backpacks, and crossbodies from export overstock.",
+    "subcat": "Sling"
   },
   {
     "id": 129,
@@ -4525,7 +4728,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/bags.jpg",
     "fabric": "16 oz cotton canvas / water-resistant nylon",
-    "desc": "Durable daily totes, backpacks, and crossbodies from export overstock."
+    "desc": "Durable daily totes, backpacks, and crossbodies from export overstock.",
+    "subcat": "Tote"
   },
   {
     "id": 130,
@@ -4556,7 +4760,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/bags.jpg",
     "fabric": "16 oz cotton canvas / water-resistant nylon",
-    "desc": "Durable daily totes, backpacks, and crossbodies from export overstock."
+    "desc": "Durable daily totes, backpacks, and crossbodies from export overstock.",
+    "subcat": "Backpack"
   },
   {
     "id": 131,
@@ -4594,7 +4799,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/kids.jpg",
     "fabric": "100% soft combed cotton",
-    "desc": "Play-ready kids surplus tees, hoodies, and sets priced gently."
+    "desc": "Play-ready kids surplus tees, hoodies, and sets priced gently.",
+    "subcat": "Boys"
   },
   {
     "id": 132,
@@ -4632,7 +4838,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/kids.jpg",
     "fabric": "100% soft combed cotton",
-    "desc": "Play-ready kids surplus tees, hoodies, and sets priced gently."
+    "desc": "Play-ready kids surplus tees, hoodies, and sets priced gently.",
+    "subcat": "Boys"
   },
   {
     "id": 133,
@@ -4666,7 +4873,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/kids.jpg",
     "fabric": "100% soft combed cotton",
-    "desc": "Play-ready kids surplus tees, hoodies, and sets priced gently."
+    "desc": "Play-ready kids surplus tees, hoodies, and sets priced gently.",
+    "subcat": "Boys"
   },
   {
     "id": 134,
@@ -4700,7 +4908,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/kids.jpg",
     "fabric": "100% soft combed cotton",
-    "desc": "Play-ready kids surplus tees, hoodies, and sets priced gently."
+    "desc": "Play-ready kids surplus tees, hoodies, and sets priced gently.",
+    "subcat": "Girls"
   },
   {
     "id": 135,
@@ -4734,7 +4943,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/kids.jpg",
     "fabric": "100% soft combed cotton",
-    "desc": "Play-ready kids surplus tees, hoodies, and sets priced gently."
+    "desc": "Play-ready kids surplus tees, hoodies, and sets priced gently.",
+    "subcat": "Boys"
   },
   {
     "id": 136,
@@ -4768,7 +4978,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/kids.jpg",
     "fabric": "100% soft combed cotton",
-    "desc": "Play-ready kids surplus tees, hoodies, and sets priced gently."
+    "desc": "Play-ready kids surplus tees, hoodies, and sets priced gently.",
+    "subcat": "Boys"
   },
   {
     "id": 137,
@@ -4802,7 +5013,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/kids.jpg",
     "fabric": "100% soft combed cotton",
-    "desc": "Play-ready kids surplus tees, hoodies, and sets priced gently."
+    "desc": "Play-ready kids surplus tees, hoodies, and sets priced gently.",
+    "subcat": "Girls"
   },
   {
     "id": 138,
@@ -4836,7 +5048,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/kids.jpg",
     "fabric": "100% soft combed cotton",
-    "desc": "Play-ready kids surplus tees, hoodies, and sets priced gently."
+    "desc": "Play-ready kids surplus tees, hoodies, and sets priced gently.",
+    "subcat": "Boys"
   },
   {
     "id": 139,
@@ -4870,7 +5083,8 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/kids.jpg",
     "fabric": "100% soft combed cotton",
-    "desc": "Play-ready kids surplus tees, hoodies, and sets priced gently."
+    "desc": "Play-ready kids surplus tees, hoodies, and sets priced gently.",
+    "subcat": "Boys"
   },
   {
     "id": 140,
@@ -4904,6 +5118,7 @@ export const DEFAULT_ITEMS = [
     ],
     "fallback": "collections/kids.jpg",
     "fabric": "100% soft combed cotton",
-    "desc": "Play-ready kids surplus tees, hoodies, and sets priced gently."
+    "desc": "Play-ready kids surplus tees, hoodies, and sets priced gently.",
+    "subcat": "Girls"
   }
 ];

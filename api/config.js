@@ -1,4 +1,23 @@
-import { isFirebaseConfigured, isAdminEmailConfigured, isPasswordConfigured } from "../lib/auth.js";
+import { enforceRateLimit, isFirebaseConfigured, isAdminEmailConfigured, isPasswordConfigured } from "../lib/auth.js";
+import { getBanners, getCategories, getCoupons, getSettings, getSubscribers, saveSubscribers } from "../lib/store.js";
+
+export function computeCouponDiscount(coupon, subtotal) {
+  if (!coupon || !coupon.active) return { valid: false, discount: 0, message: "Invalid or inactive coupon code." };
+  if (coupon.expiresAt && new Date(coupon.expiresAt).getTime() < Date.now()) {
+    return { valid: false, discount: 0, message: "This coupon code has expired." };
+  }
+  const minOrder = Number(coupon.minOrder || 0);
+  if (subtotal < minOrder) {
+    return { valid: false, discount: 0, message: `Minimum order of Rs ${minOrder} required for ${coupon.code}.` };
+  }
+  let discount = coupon.type === "percent"
+    ? Math.round((subtotal * Number(coupon.value || 0)) / 100)
+    : Math.round(Number(coupon.value || 0));
+  const maxD = Number(coupon.maxDiscount || 0);
+  if (coupon.type === "percent" && maxD > 0) discount = Math.min(discount, maxD);
+  discount = Math.max(0, Math.min(discount, subtotal));
+  return { valid: true, discount, coupon, message: `Applied ${coupon.code}: -Rs ${discount}` };
+}
 
 export async function GET() {
   const firebase = isFirebaseConfigured()
@@ -10,13 +29,55 @@ export async function GET() {
       }
     : null;
 
+  const [settings, banners, categories] = await Promise.all([getSettings(), getBanners(), getCategories()]);
   return Response.json(
     {
       firebase,
       razorpayKeyId: process.env.RAZORPAY_KEY_ID || "rzp_test_XXXXXXXXXXXX",
       adminGoogleEnabled: Boolean(firebase && isAdminEmailConfigured()),
-      adminPasswordEnabled: isPasswordConfigured()
+      adminPasswordEnabled: isPasswordConfigured(),
+      settings,
+      banners: banners.filter(b => b.active !== false),
+      cats: categories.cats,
+      subcats: categories.subcats
     },
+    { headers: { "Cache-Control": "no-store" } }
+  );
+}
+
+export async function POST(request) {
+  const rl = enforceRateLimit(request, "public-post", 30, 60);
+  if (rl) return rl;
+
+  const sp = new URL(request.url).searchParams;
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "Invalid request" }, { status: 400 });
+  }
+
+  if (sp.get("action") === "coupon" || body?.couponCode !== undefined) {
+    const code = String(body.couponCode || "").trim().toUpperCase();
+    const subtotal = Math.max(0, Number(body.subtotal || 0));
+    if (!code) return Response.json({ valid: false, discount: 0, message: "Enter a coupon code." }, { status: 400 });
+    const coupons = await getCoupons();
+    const coupon = coupons.find(c => String(c.code || "").toUpperCase() === code);
+    const result = computeCouponDiscount(coupon, subtotal);
+    return Response.json(result, { status: result.valid ? 200 : 400, headers: { "Cache-Control": "no-store" } });
+  }
+
+  const email = String(body?.email || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return Response.json({ error: "Enter a valid email address." }, { status: 400 });
+  }
+  const subs = await getSubscribers();
+  if (!subs.includes(email)) {
+    subs.push(email);
+    await saveSubscribers(subs);
+  }
+  return Response.json(
+    { ok: true, message: "Subscribed for upcoming ZINABAR surplus drops." },
     { headers: { "Cache-Control": "no-store" } }
   );
 }

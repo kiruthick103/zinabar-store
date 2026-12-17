@@ -1,5 +1,5 @@
-import { isFirebaseConfigured, requireAdmin, verifyFirebaseToken } from "../lib/auth.js";
-import { getItems, getOrders, getReviews, saveReviews } from "../lib/store.js";
+import { enforceRateLimit, getAdminIdentity, isFirebaseConfigured, requireAdmin, verifyFirebaseToken } from "../lib/auth.js";
+import { appendAudit, getItems, getOrders, getReviews, saveReviews } from "../lib/store.js";
 
 function summarize(list) {
   if (!list.length) return { count: 0, average: 0 };
@@ -32,6 +32,9 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
+  const rl = enforceRateLimit(request, "reviews-post", 20, 60);
+  if (rl) return rl;
+
   let body;
   try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON" }, { status: 400 }); }
 
@@ -101,5 +104,7 @@ export async function DELETE(request) {
   const reviews = await getReviews();
   const next = reviews.filter(r => String(r.id) !== String(id));
   await saveReviews(next);
+  const admin = getAdminIdentity(request);
+  await appendAudit(admin?.email, "delete_review", id, `Removed customer review #${id}`);
   return Response.json({ reviews: next }, { headers: { "Cache-Control": "no-store" } });
 }

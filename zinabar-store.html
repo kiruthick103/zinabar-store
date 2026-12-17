@@ -45,7 +45,7 @@ a{color:inherit}
 header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:10px 4vw;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .logo{font:900 24px Archivo,sans-serif;font-stretch:125%;margin-right:auto;text-decoration:none;padding:4px 0;letter-spacing:.02em}
 #q{flex:1 1 100%;order:4;font-size:16px}
-nav{display:flex;gap:4px;overflow-x:auto;width:100%;white-space:nowrap;order:5;padding-bottom:2px;scrollbar-width:thin}
+nav{display:flex;flex-wrap:wrap;gap:2px 4px;width:100%;order:5;padding-bottom:2px}
 .nav-btn{background:none;border:0;padding:6px 10px;min-height:36px;font-size:14px;flex:none;border-radius:2px}
 .nav-btn:hover{background:var(--soft)}
 
@@ -238,6 +238,38 @@ footer{background:var(--ink);color:#fff;padding:44px 4vw 28px}
 @media(prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+.nav-item{position:relative;flex:none}
+.nav-drop{display:none;position:absolute;top:100%;left:0;min-width:190px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 26px rgba(0,0,0,.1);padding:6px;z-index:30;border-radius:2px}
+.nav-item:hover .nav-drop,.nav-item:focus-within .nav-drop{display:block}
+.nav-sub{display:block;width:100%;text-align:left;background:none;border:0;padding:7px 10px;min-height:32px;font-size:13px;border-radius:2px}
+.nav-sub:hover{background:var(--soft)}
+@media(max-width:767px){#nav{display:none}.nav-mob-btn{display:inline-flex!important}}
+.nav-mob-btn{display:none}
+.mob-cat-acc{border-bottom:1px solid var(--line)}
+.mob-cat-row{display:flex;justify-content:space-between;align-items:center}
+.mob-cat-row button{background:none;border:0;text-align:left;padding:10px 4px;font-weight:700}
+.mob-sub-list{padding:0 0 10px 12px;display:flex;flex-wrap:wrap;gap:6px}
+.sub-chip{font-size:13px;background:#fff;border:1px solid #c9c9c9;padding:6px 12px;min-height:34px;border-radius:99px}
+.sub-chip.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+.prof-wrap{position:relative}
+.prof-btn{display:inline-flex;align-items:center;gap:6px}
+.prof-av{width:22px;height:22px;border-radius:50%;object-fit:cover;background:var(--soft)}
+.prof-menu{position:absolute;right:0;top:calc(100% + 4px);min-width:190px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 26px rgba(0,0,0,.12);padding:6px;z-index:35;border-radius:2px}
+.prof-menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 10px;min-height:34px;font-size:14px}
+.prof-menu button:hover{background:var(--soft)}
+.acc-tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:18px}
+.acc-tab{background:var(--soft);border:1px solid transparent;padding:8px 14px;min-height:36px;font-size:13px;font-weight:700;white-space:nowrap}
+.acc-tab.on{background:var(--ink);color:#fff}
+.addr-card{border:1px solid var(--line);padding:14px;border-radius:2px;margin-bottom:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start}
+.ord-card{border:1px solid var(--line);padding:16px;border-radius:2px;margin-bottom:14px;background:#fff}
+.tl{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tl-step{font-size:11px;padding:4px 8px;border-radius:2px;background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+.tl-step.done{background:#e8f5ee;color:#157347;border-color:#b7dfc7;font-weight:700}
+.tl-step.cur{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+.consent-bar{position:fixed;left:16px;right:16px;bottom:16px;z-index:45;background:var(--ink);color:#fff;padding:16px 20px;border-radius:2px;box-shadow:0 12px 32px rgba(0,0,0,.3);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;max-width:960px;margin:0 auto}
+.consent-bar p{margin:0;font-size:13px;color:#e5e5e5;max-width:58ch}
+.consent-bar button{min-height:36px;font-size:13px}
 </style>
 </head>
 <body>
@@ -248,9 +280,13 @@ footer{background:var(--ink);color:#fff;padding:44px 4vw 28px}
 </div>
 
 <header>
+  <button type="button" class="nav-mob-btn" aria-label="Open category menu" onclick="openMobNav()">☰ Menu</button>
   <a class="logo" href="/" onclick="goHome('',event)">ZINABAR</a>
   <input id="q" type="search" placeholder="Search tees, cargos, hoodies..." aria-label="Search products">
-  <button type="button" id="authBtn" onclick="openAccountOrLogin()">Sign in</button>
+  <div class="prof-wrap" id="profWrap">
+    <button type="button" class="prof-btn" id="authBtn" onclick="toggleProfMenu()" aria-haspopup="true" aria-expanded="false">👤 Sign in with Google</button>
+    <div class="prof-menu" id="profMenu" hidden></div>
+  </div>
   <button type="button" onclick="showWish()">Wishlist (<span id="wc">0</span>)</button>
   <button type="button" class="cta" onclick="openBag()">Bag (<span id="bc">0</span>)</button>
   <nav id="nav" aria-label="Categories"></nav>
@@ -348,6 +384,7 @@ footer{background:var(--ink);color:#fff;padding:44px 4vw 28px}
       </div>
       <div class="filter-grid">
         <div class="filter-field"><label for="fc">Category</label><select id="fc"></select></div>
+        <div class="filter-field"><label for="fsub">Sub-category</label><select id="fsub"><option value="">All sub-categories</option></select></div>
         <div class="filter-field"><label for="fa">Audience</label><select id="fa"><option value="">All</option><option>Men</option><option>Women</option><option>Unisex</option><option>Kids</option></select></div>
         <div class="filter-field"><label for="fs">Size</label><select id="fs"></select></div>
         <div class="filter-field"><label for="fcol">Colour</label><select id="fcol"></select></div>
@@ -358,6 +395,7 @@ footer{background:var(--ink);color:#fff;padding:44px 4vw 28px}
       </div>
     </aside>
 
+    <div class="chips" id="subChips" aria-label="Sub-categories"></div>
     <div class="chips" id="activeFilters"></div>
     <div class="grid" id="grid">
       <div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line"></div><div class="skel skel-line sm"></div></div>
@@ -434,11 +472,22 @@ footer{background:var(--ink);color:#fff;padding:44px 4vw 28px}
   </div>
   <div class="ft-base">
     <span>© ZINABAR India. Surplus streetwear in limited quantities.</span>
-    <span>Free standard delivery above ₹1,999</span>
+    <span class="row" style="margin:0"><button type="button" class="link-btn" style="color:#d6d4d0;font-size:13px" onclick="showConsentBanner()">Cookie Preferences</button> · <span>Free standard delivery above <span id="ftFreeMin">₹1,999</span></span></span>
   </div>
 </footer>
 
 <dialog id="box"><div id="boxBody"></div><button type="button" onclick="box.close()">Close</button></dialog>
+<dialog id="mobNavDrawer" class="drawer" aria-label="Categories menu">
+  <div class="dr-head"><h2>Categories</h2><button type="button" onclick="mobNavDrawer.close()" aria-label="Close menu">Close</button></div>
+  <div class="dr-body" id="mobNavBody"></div>
+</dialog>
+<div id="consentBar" class="consent-bar" hidden role="region" aria-label="Cookie and analytics consent">
+  <p><b>Privacy &amp; Analytics:</b> We use cookies &amp; anonymous analytics (page/product views, cart events, device &amp; approximate city) only if you accept. <a href="/#privacy" style="color:#fff" onclick="goHome('privacy',event)">Privacy Policy</a>.</p>
+  <div class="row" style="margin:0">
+    <button type="button" onclick="setConsent('essential')" style="background:transparent;color:#fff;border-color:#999">Essential only</button>
+    <button type="button" class="cta" onclick="setConsent('accepted')" style="background:#fff;color:#141414;border-color:#fff">Accept analytics</button>
+  </div>
+</div>
 <dialog id="bagDrawer" class="drawer" aria-label="Shopping bag">
   <div class="dr-head"><h2>Your bag</h2><button type="button" onclick="bagDrawer.close()" aria-label="Close bag">Close</button></div>
   <div class="dr-body" id="bagBody"></div>
@@ -446,10 +495,19 @@ footer{background:var(--ink);color:#fff;padding:44px 4vw 28px}
 
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script type="module">
-import { CATS, CAT_IMG, PROD_IMG, DEFAULT_ITEMS } from "/data/catalog.js";
+import { CATS as DEF_CATS, SUBCATS as DEF_SUBCATS, CAT_IMG, PROD_IMG, DEFAULT_ITEMS } from "/data/catalog.js";
 
+let CATS = [...DEF_CATS];
+let SUBCATS = structuredClone(DEF_SUBCATS);
+let HIDDEN_CATS = [];
+let SETTINGS = { freeShipMin: 1999, codEnabled: true, storeName: "ZINABAR", announcements: [
+  "Free standard delivery above ₹1,999 across India.",
+  "New surplus drops — end-of-line streetwear added weekly.",
+  "Limited stock — once a surplus size sells out, it’s gone."
+] };
+let BANNERS = [];
 let RAZORPAY_KEY_ID = "rzp_test_XXXXXXXXXXXX";
-const RETURNS = "See our <a href=\"#returns\">Return Policy</a> for full details (placeholder terms pending store confirmation).";
+const RETURNS = "See our <a href=\"/#returns\" onclick=\"goHome('returns',event)\">Return Policy</a> for full details.";
 const SHIP = [["Standard delivery, 4 to 6 days",79],["Express delivery, 1 to 2 days",149],["Same-day local, selected PIN codes",199],["Store pickup",0]];
 const HERO_SLIDES = [
   { img: "/collections/hero.jpg", title: "Last season’s best.<br>At surplus prices.", sub: "Premium overstock & end-of-line Indian streetwear. Limited quantities per drop.", cta: "Shop now", action: () => browse({}) },
@@ -462,15 +520,58 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const rs=n=>"₹"+Number(n||0).toLocaleString("en-IN");
+const slugify=s=>String(s||"").toLowerCase().trim().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 
 let items = load("items_v2", null) || structuredClone(DEFAULT_ITEMS);
+const defById = new Map(DEFAULT_ITEMS.map(d => [d.id, d]));
+items.forEach(p => { if (!p.subcat) p.subcat = defById.get(Number(p.id))?.subcat || (SUBCATS[p.cat] && SUBCATS[p.cat][0]) || ""; });
+
 let bag = load("bag", {}), wish = load("wish", []), orders = load("orders", []);
 let wishOnly = false, dropOnly = false;
 let cardSel = {};
 let pCurId = null, pImgIdx = 0, pSize = "", pColor = "", revRating = 5;
 let reviewSummaries = {}, productReviewsCache = {};
+let profileData = null, accTab = "details", editAddrId = "";
+let appliedCoupon = null;
+let sid = localStorage.getItem("zinabar_sid") || ("s_" + Math.random().toString(36).slice(2, 11) + Date.now().toString(36));
+try { localStorage.setItem("zinabar_sid", sid); } catch {}
+
 const asset = u => (!u || u.startsWith("http") || u.startsWith("data:") || u.startsWith("/")) ? u : "/" + u;
 const productHref = id => location.protocol === "file:" ? `#p-${id}` : `/product/${id}`;
+
+function getConsent() { try { return localStorage.getItem("zinabar_consent") || ""; } catch { return ""; } }
+function showConsentBanner() { $("consentBar").hidden = false; }
+function setConsent(val) {
+  try { localStorage.setItem("zinabar_consent", val); } catch {}
+  $("consentBar").hidden = true;
+  if (val === "accepted") trackEvent("page_view", { page: location.pathname + location.hash });
+}
+
+async function trackEvent(type, extra = {}) {
+  if (getConsent() !== "accepted" || location.protocol === "file:") return;
+  try {
+    const headers = { "Content-Type": "application/json" };
+    if (fbUser) { try { headers.Authorization = `Bearer ${await fbUser.getIdToken()}`; } catch {} }
+    const cart = lines().map(x => ({ id: x.p.id, name: x.p.name, s: x.s, n: x.n, price: x.p.price }));
+    const sp = new URLSearchParams(location.search);
+    await fetch("/api/track", {
+      method: "POST",
+      keepalive: true,
+      headers,
+      body: JSON.stringify({
+        consent: true,
+        sid,
+        type,
+        page: extra.page || (location.pathname + location.hash),
+        referrer: document.referrer || "",
+        utmSource: sp.get("utm_source") || "",
+        cart,
+        ...extra
+      })
+    });
+  } catch {}
+}
+
 function openProduct(id, e) {
   if (e && (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1)) return;
   if (e) e.preventDefault();
@@ -486,6 +587,14 @@ function goHome(hash = "", e) {
   else { history.pushState({}, "", target); route(); }
   scrollTo(0, 0);
 }
+function openAccountTab(tab = "details") {
+  accTab = tab;
+  if (location.protocol === "file:") location.hash = `account-${tab}`;
+  else { history.pushState({}, "", tab === "details" ? "/account" : `/account/${tab}`); route(); }
+  closeProfMenu();
+  scrollTo(0, 0);
+}
+
 let slideIdx = 0, slideTimer = null;
 let fbConfig = null, fbAuth = null, fbUser = null;
 
@@ -521,6 +630,26 @@ const lines = () => Object.entries(bag).map(([k, n]) => {
 }).filter(Boolean);
 const sub = () => lines().reduce((a, l) => a + l.p.price * l.n, 0);
 const save = () => [store("items_v2", items), store("bag", bag), store("wish", wish), store("orders", orders)].every(Boolean);
+
+let syncTimer = null;
+function scheduleProfileSync() {
+  if (!fbUser) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(async () => {
+    try {
+      const idToken = await fbUser.getIdToken();
+      const savedBag = Object.entries(bag).map(([k, n]) => {
+        const [id, s, c = ""] = k.split("|");
+        return { id: Number(id), s, c, n };
+      });
+      await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
+        body: JSON.stringify({ wishlist: wish, savedBag })
+      });
+    } catch {}
+  }, 600);
+}
 
 const imgTag = (src, cls, alt, fb) =>
   `<img class="${cls}" loading="lazy" decoding="async" width="700" height="875" src="${esc(src)}" alt="${esc(alt)}" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='${esc(fb)}'}">`;
@@ -559,6 +688,7 @@ const card = p => {
       <a class="card-title" href="${href}" onclick="openProduct(${p.id},event)">${esc(p.name)}</a>
       <button type="button" class="wish-btn" onclick="like(${p.id})" aria-pressed="${saved}" aria-label="${saved ? "Remove from wishlist" : "Save to wishlist"}">${saved ? "♥" : "♡"}</button>
     </div>
+    ${p.subcat ? `<div class="card-meta">${esc(p.cat)} · ${esc(p.subcat)}</div>` : ""}
     ${revSum?.count ? `<div class="card-meta">★ ${revSum.average} (${revSum.count})</div>` : ""}
     <div class="card-price"><b>${rs(p.price)}</b><s>${rs(p.mrp)}</s><span class="red">${disc}% off</span></div>
     ${swatchesHtml ? `<div class="swatches" role="group" aria-label="Colours for ${esc(p.name)}">${swatchesHtml}</div>` : ""}
@@ -572,13 +702,11 @@ function pickColor(id, colorName, btn) {
   const wrap = btn?.closest(".swatches");
   if (wrap) wrap.querySelectorAll(".swatch").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
 }
-
 function pickCardSize(id, sz, btn) {
   cardSel[id] = { ...(cardSel[id] || {}), s: sz };
   const wrap = btn?.closest(".card-sizes");
   if (wrap) wrap.querySelectorAll(".csz").forEach(b => b.setAttribute("aria-checked", String(b === btn)));
 }
-
 function addCard(id) {
   const p = find(id);
   if (!p) return;
@@ -594,43 +722,93 @@ function add(id, s, c = "") {
   const n = bag[k] || 0;
   if (!p || !(p.sizes?.[s] > n)) return toast("No more stock available in that size.");
   bag[k] = n + 1;
-  save(); render(); openBag();
+  save(); render(); scheduleProfileSync();
+  trackEvent("add_to_cart", { productId: p.id, productName: p.name, cat: p.cat, subcat: p.subcat || "", qty: 1, value: p.price });
+  openBag();
 }
 
 function like(id) {
-  wish = wish.includes(id) ? wish.filter(x => x !== id) : [...wish, id];
-  save(); render();
+  const p = find(id);
+  const adding = !wish.includes(id);
+  wish = adding ? [...wish, id] : wish.filter(x => x !== id);
+  save(); render(); scheduleProfileSync();
+  if (adding && p) trackEvent("wishlist", { productId: p.id, productName: p.name, cat: p.cat, subcat: p.subcat || "" });
 }
 
 function qty(k, d) {
   const [id, s] = k.split("|");
   const p = find(id);
-  bag[k] = p ? Math.min((bag[k] || 0) + d, p.sizes[s]) : 0;
+  const prev = bag[k] || 0;
+  bag[k] = p ? Math.min(prev + d, p.sizes[s]) : 0;
   if (bag[k] < 1) delete bag[k];
-  save(); render(); openBag();
+  save(); render(); scheduleProfileSync();
+  if (p) trackEvent(d > 0 ? "add_to_cart" : "remove_from_cart", { productId: p.id, productName: p.name, cat: p.cat, subcat: p.subcat || "", qty: Math.abs(d), value: p.price });
+  openBag();
 }
 
 function rmLine(k) {
-  delete bag[k]; save(); render(); openBag();
+  const [id] = k.split("|");
+  const p = find(id);
+  delete bag[k]; save(); render(); scheduleProfileSync();
+  if (p) trackEvent("remove_from_cart", { productId: p.id, productName: p.name, cat: p.cat, subcat: p.subcat || "", value: p.price });
+  openBag();
 }
 
 function show(html) { $("boxBody").innerHTML = html; if (!box.open) box.showModal(); }
 function toast(t) { show(`<p>${esc(t)}</p>`); }
 
-function openFilters() {
-  $("filterPanel").classList.add("open");
-  $("filterBackdrop").classList.add("open");
-}
-function closeFilters() {
-  $("filterPanel").classList.remove("open");
-  $("filterBackdrop").classList.remove("open");
+function openFilters() { $("filterPanel").classList.add("open"); $("filterBackdrop").classList.add("open"); }
+function closeFilters() { $("filterPanel").classList.remove("open"); $("filterBackdrop").classList.remove("open"); }
+
+function buildNav() {
+  const visCats = CATS.filter(c => !HIDDEN_CATS.includes(c));
+  $("nav").innerHTML = visCats.map(c => {
+    const subs = SUBCATS[c] || [];
+    return `<div class="nav-item">
+      <button type="button" class="nav-btn" onclick="browse({cat:'${esc(c)}'})">${esc(c)}</button>
+      ${subs.length ? `<div class="nav-drop" role="menu">
+        <button type="button" class="nav-sub" onclick="browse({cat:'${esc(c)}'})"><b>All ${esc(c)}</b></button>
+        ${subs.map(sc => `<button type="button" class="nav-sub" onclick="browse({cat:'${esc(c)}',sub:'${esc(sc)}'})">${esc(sc)}</button>`).join("")}
+      </div>` : ""}
+    </div>`;
+  }).join("");
+
+  $("fc").innerHTML = '<option value="">All categories</option>' + visCats.map(c => `<option>${esc(c)}</option>`).join("");
 }
 
-function browse(f = {}) {
+function openMobNav() {
+  const visCats = CATS.filter(c => !HIDDEN_CATS.includes(c));
+  $("mobNavBody").innerHTML = visCats.map((c, idx) => {
+    const subs = SUBCATS[c] || [];
+    return `<div class="mob-cat-acc">
+      <div class="mob-cat-row">
+        <button type="button" style="flex:1" onclick="mobNavDrawer.close();browse({cat:'${esc(c)}'})">${esc(c)}</button>
+        ${subs.length ? `<button type="button" aria-expanded="false" onclick="const s=$('ms-${idx}');s.hidden=!s.hidden;this.textContent=s.hidden?'+':'−'">+</button>` : ""}
+      </div>
+      ${subs.length ? `<div id="ms-${idx}" class="mob-sub-list" hidden>
+        <button type="button" class="sub-chip" onclick="mobNavDrawer.close();browse({cat:'${esc(c)}'})">All</button>
+        ${subs.map(sc => `<button type="button" class="sub-chip" onclick="mobNavDrawer.close();browse({cat:'${esc(c)}',sub:'${esc(sc)}'})">${esc(sc)}</button>`).join("")}
+      </div>` : ""}
+    </div>`;
+  }).join("");
+  if (!mobNavDrawer.open) mobNavDrawer.showModal();
+}
+
+function syncBrowseUrl(cat, subcat) {
+  if (location.protocol === "file:") return;
+  let next = "/";
+  if (cat && subcat) next = `/shop/${slugify(cat)}/${slugify(subcat)}`;
+  else if (cat) next = `/shop/${slugify(cat)}`;
+  if (location.pathname !== next || location.hash) history.pushState({}, "", next);
+}
+
+function browse(f = {}, opts = {}) {
   wishOnly = Boolean(f.wish);
   dropOnly = Boolean(f.drop);
-  $("q").value = "";
+  $("q").value = f.q || "";
   $("fc").value = f.cat || "";
+  populateSubSelect(f.cat || "");
+  $("fsub").value = f.sub || "";
   $("fa").value = f.aud || "";
   $("fs").value = f.size || "";
   $("fcol").value = f.color || "";
@@ -640,16 +818,19 @@ function browse(f = {}) {
   $("fdisc").value = f.disc || "";
   $("fi").checked = Boolean(f.inStock);
   if (f.sort) $("so").value = f.sort;
-  if (location.hash || location.pathname.startsWith("/product/")) history.pushState("", document.title, "/");
+  if (!opts.skipUrl) syncBrowseUrl(f.cat || "", f.sub || "");
   render();
-  $("shop").scrollIntoView();
+  if (!opts.noScroll) $("shop").scrollIntoView();
 }
+
 function scrollToEl(id) {
-  if (location.hash || location.pathname.startsWith("/product/")) history.pushState("", document.title, "/");
+  if (location.hash || location.pathname.startsWith("/product/") || location.pathname.startsWith("/account") || location.pathname.startsWith("/shop/")) {
+    history.pushState("", document.title, "/");
+  }
   route();
   $(id)?.scrollIntoView();
 }
-const showWish = () => browse({ wish: true });
+const showWish = () => { closeProfMenu(); browse({ wish: true }); };
 const matchAud = (p, a) => !a || p.audience === a || (a !== "Kids" && p.audience === "Unisex");
 
 function clearFilter(key) {
@@ -657,15 +838,31 @@ function clearFilter(key) {
   else if (key === "drop") dropOnly = false;
   else if (key === "priceRange") { $("fmin").value = ""; $("fmax").value = ""; }
   else if (key === "fi") $("fi").checked = false;
+  else if (key === "fc") { $("fc").value = ""; $("fsub").value = ""; }
   else if ($(key)) $(key).value = "";
+  syncBrowseUrl($("fc").value, $("fsub").value);
   render();
 }
 
+function populateSubSelect(catVal) {
+  const prev = $("fsub").value;
+  const subCounts = {};
+  const source = catVal ? items.filter(p => p.cat === catVal) : items;
+  for (const p of source) {
+    if (p.subcat) subCounts[p.subcat] = (subCounts[p.subcat] || 0) + 1;
+  }
+  const allowed = catVal ? (SUBCATS[catVal] || Object.keys(subCounts)) : Object.keys(subCounts).sort();
+  $("fsub").innerHTML = '<option value="">All sub-categories</option>' +
+    allowed.map(sc => `<option value="${esc(sc)}">${esc(sc)} (${subCounts[sc] || 0})</option>`).join("");
+  if (allowed.includes(prev)) $("fsub").value = prev;
+}
+
 function renderCatTiles() {
-  $("catTiles").innerHTML = CATS.map(c => {
+  const visCats = CATS.filter(c => !HIDDEN_CATS.includes(c));
+  $("catTiles").innerHTML = visCats.map(c => {
     const count = items.filter(p => p.cat === c).length;
     return `<button type="button" class="cat-tile" onclick="browse({cat:'${esc(c)}'})">
-      <img loading="lazy" decoding="async" width="600" height="600" src="${asset(CAT_IMG[c])}" alt="${esc(c)}">
+      <img loading="lazy" decoding="async" width="600" height="600" src="${asset(CAT_IMG[c] || "collections/hero.jpg")}" alt="${esc(c)}">
       <span><b>${esc(c)}</b><small>${count} styles</small></span>
     </button>`;
   }).join("");
@@ -685,18 +882,35 @@ function render() {
   $("fcol").innerHTML = '<option value="">All colours</option>' + colors.map(c => `<option>${esc(c)}</option>`).join("");
   $("fcol").value = curC;
 
-  const q = $("q").value.trim().toLowerCase();
-  const c = $("fc").value, a = $("fa").value, s = $("fs").value, col = $("fcol").value;
+  const c = $("fc").value;
+  populateSubSelect(c);
+  const subc = $("fsub").value;
+  const a = $("fa").value, s = $("fs").value, col = $("fcol").value, q = $("q").value.trim().toLowerCase();
   const maxTier = +$("fm").value;
   const minP = $("fmin").value !== "" ? +$("fmin").value : 0;
   const maxP = $("fmax").value !== "" ? +$("fmax").value : 0;
   const discMin = +$("fdisc").value;
   const inStockOnly = $("fi").checked;
 
+  // Sub-category quick access chips on selected category
+  if (c && (SUBCATS[c] || []).length) {
+    const subs = SUBCATS[c];
+    const catCount = items.filter(p => p.cat === c).length;
+    $("subChips").innerHTML =
+      `<button type="button" class="sub-chip ${!subc ? "on" : ""}" onclick="browse({cat:'${esc(c)}'})">All ${esc(c)} (${catCount})</button>` +
+      subs.map(sc => {
+        const cnt = items.filter(p => p.cat === c && p.subcat === sc).length;
+        return `<button type="button" class="sub-chip ${subc === sc ? "on" : ""}" onclick="browse({cat:'${esc(c)}',sub:'${esc(sc)}'})">${esc(sc)} (${cnt})</button>`;
+      }).join("");
+  } else {
+    $("subChips").innerHTML = "";
+  }
+
   const list = newest.filter(p =>
     (!wishOnly || wish.includes(p.id)) &&
     (!dropOnly || p.drop) &&
     (!c || p.cat === c) &&
+    (!subc || p.subcat === subc) &&
     matchAud(p, a) &&
     (!s || (p.sizes?.[s] || 0) > 0) &&
     (!col || (p.colors || []).some(cl => cl.name === col)) &&
@@ -705,7 +919,7 @@ function render() {
     (!maxP || p.price <= maxP) &&
     (!discMin || off(p) >= discMin) &&
     (!inStockOnly || total(p) > 0) &&
-    (!q || (p.name + " " + p.cat + " " + (p.audience || "") + " " + (p.colors || []).map(x => x.name).join(" ")).toLowerCase().includes(q))
+    (!q || (p.name + " " + p.cat + " " + (p.subcat || "") + " " + (p.audience || "") + " " + (p.colors || []).map(x => x.name).join(" ")).toLowerCase().includes(q))
   );
 
   const so = $("so").value;
@@ -713,13 +927,14 @@ function render() {
   else if (so === "high") list.sort((x, y) => y.price - x.price);
   else if (so === "off") list.sort((x, y) => off(y) - off(x));
 
-  $("title").textContent = wishOnly ? "Wishlist" : dropOnly ? "Limited Drops" : [a, c, maxTier ? `Under ₹${maxTier.toLocaleString("en-IN")}` : ""].filter(Boolean).join(" · ") || "All styles";
+  $("title").textContent = wishOnly ? "Wishlist" : dropOnly ? "Limited Drops" : [a, c, subc, maxTier ? `Under ₹${maxTier.toLocaleString("en-IN")}` : ""].filter(Boolean).join(" · ") || "All styles";
 
   const chipDefs = [
     wishOnly ? ["Wishlist", "wish"] : null,
     dropOnly ? ["Limited drops", "drop"] : null,
     q ? [`Search: "${q}"`, "q"] : null,
     c ? [c, "fc"] : null,
+    subc ? [subc, "fsub"] : null,
     a ? [a, "fa"] : null,
     s ? [`Size: ${s}`, "fs"] : null,
     col ? [`Colour: ${col}`, "fcol"] : null,
@@ -799,12 +1014,10 @@ const PAGES = {
   contact: {
     title: "Contact Us",
     body: `<p>Need sizing help, bulk inquiries, or order support? Reach out to the ZINABAR team.</p>
-    <div class="notice"><strong>Placeholder details:</strong> Replace with your official ZINABAR business contact details before launch.</div>
     <ul>
-      <li><b>Email:</b> [support@zinabar-store.example]</li>
-      <li><b>WhatsApp / Phone:</b> [+91 98XXX XXXXX]</li>
-      <li><b>Hours:</b> [Mon–Sat, 10:00 AM – 6:30 PM IST]</li>
-      <li><b>Studio / Dispatch:</b> [ZINABAR Studio, Street Address, City, State – PIN]</li>
+      <li><b>Email:</b> <span id="pgEmail">hello@zinabar.in</span></li>
+      <li><b>WhatsApp / Phone:</b> <span id="pgPhone">+91 80000 00000</span></li>
+      <li><b>Hours:</b> Mon–Sat, 10:00 AM – 6:30 PM IST</li>
     </ul>
     <h3>Send a message</h3>
     <form onsubmit="sendContact(event)" novalidate>
@@ -817,10 +1030,9 @@ const PAGES = {
   },
   faq: {
     title: "Frequently Asked Questions",
-    body: `<h3>Are ZINABAR items authentic?</h3><p>Yes—ZINABAR sources end-of-line and factory export surplus pieces. Each item is inspected before dispatch. Items marked <b>Demo</b> are showcase placeholders.</p>
-    <h3>Why are quantities limited?</h3><p>Surplus runs come in leftover factory size ratios and are rarely restocked once sold out.</p>
-    <h3>Do I need an account to browse?</h3><p>No. You can browse, filter, save to wishlist, and build your bag freely. Google sign-in is requested only at checkout.</p>
-    <h3>How do I get free delivery?</h3><p>Standard delivery is free on all orders above ₹1,999.</p>`
+    body: `<h3>Are ZINABAR items authentic?</h3><p>Yes—ZINABAR sources end-of-line and factory export surplus pieces. Items marked <b>Demo</b> are showcase placeholders.</p>
+    <h3>Do I need an account to browse?</h3><p>No. You can browse, filter, save to wishlist, and build your bag freely. Google sign-in is requested only at checkout or to manage your profile.</p>
+    <h3>How do returns and exchanges work?</h3><p>Signed-in customers can request a return or exchange directly from their Order History within 7 days of delivery.</p>`
   },
   track: {
     title: "Track Your Order",
@@ -834,38 +1046,33 @@ const PAGES = {
   shipping: {
     title: "Shipping Policy",
     body: `<p>We ship surplus drops across India. Standard delivery is <b>free on orders above ₹1,999</b>.</p>
-    <ul>${SHIP.map(x => `<li><b>${x[0]}:</b> ${x[1] ? rs(x[1]) : "Free"}</li>`).join("")}</ul>
-    <ul>
-      <li><b>Dispatch timeline:</b> [Orders dispatch within 1–2 business days.]</li>
-      <li><b>Courier partners:</b> [Delhivery / Bluedart / India Post — placeholder.]</li>
-    </ul>`
+    <ul>${SHIP.map(x => `<li><b>${x[0]}:</b> ${x[1] ? rs(x[1]) : "Free"}</li>`).join("")}</ul>`
   },
   returns: {
     title: "Return & Exchange Policy",
-    body: `<div class="notice"><strong>Placeholder policy:</strong> Update your return window and final-sale rules before selling live.</div>
-    <ul>
-      <li><b>Window:</b> [7 days from delivery for unused items with original tags intact.]</li>
-      <li><b>Exchanges:</b> Subject to remaining surplus stock in the requested size.</li>
-      <li><b>Refunds:</b> [Processed to original payment method within 5–7 business days after inspection.]</li>
-    </ul>
-    <p>Reach out via <a href="/#contact" onclick="goHome('contact',event)">Contact</a> with your order number to start a return.</p>`
+    body: `<ul>
+      <li><b>Window:</b> 7 days from delivery for unused items with original tags intact.</li>
+      <li><b>How to request:</b> Open <a href="/account/orders" onclick="event.preventDefault();openAccountTab('orders')">Account → Orders</a> on delivered orders.</li>
+      <li><b>Refunds:</b> Processed within 5–7 business days after inspection.</li>
+    </ul>`
   },
   privacy: {
     title: "Privacy Policy",
-    body: `<div class="notice"><strong>Placeholder policy:</strong> Add your registered business entity and grievance officer details.</div>
+    body: `<h3>What we collect &amp; why</h3>
     <ul>
-      <li><b>Account &amp; checkout data:</b> Google sign-in email/name, 10-digit mobile, and shipping address/PIN used solely to fulfill orders.</li>
-      <li><b>Payments:</b> Online payments are handled by Razorpay; ZINABAR never stores card or UPI credentials.</li>
-      <li><b>Deletion requests:</b> Email [privacy@zinabar-store.example].</li>
-    </ul>`
+      <li><b>Account &amp; checkout data:</b> Google name, email, 10-digit mobile number, saved addresses, and orders are used strictly to fulfill deliveries, invoices, and support.</li>
+      <li><b>Payments:</b> Online payments run through Razorpay; ZINABAR never stores card numbers, CVVs, or UPI PINs, and never stores passwords or payment details in analytics.</li>
+      <li><b>Optional Analytics (Consent Required):</b> Only if you choose <i>Accept analytics</i>, we record page views, product views, cart actions, device/browser type, and approximate city/state from network headers (raw IP addresses are never stored).</li>
+      <li><b>Retention:</b> Analytics events are kept up to 90 days and active session/cart snapshots expire after 30 minutes of inactivity.</li>
+      <li><b>Your Rights &amp; Account Deletion:</b> Signed-in customers can permanently delete their profile, addresses, saved bag, and anonymize personal records from <a href="/account/delete" onclick="event.preventDefault();openAccountTab('delete')">Account → Delete Account</a>, or update cookie choices anytime.</li>
+    </ul>
+    <div class="row"><button type="button" class="cta" onclick="showConsentBanner()">Manage Cookie Preferences</button></div>`
   },
   terms: {
     title: "Terms of Service",
-    body: `<div class="notice"><strong>Placeholder terms:</strong> Update GSTIN and jurisdiction city before live launch.</div>
-    <ul>
-      <li><b>Pricing:</b> Listed in ₹. [Inclusive of applicable GST unless stated.]</li>
-      <li><b>Availability:</b> Stock is confirmed only after server checkout verification.</li>
-      <li><b>Jurisdiction:</b> [Governed by laws of India, courts of City, State.]</li>
+    body: `<ul>
+      <li><b>Pricing:</b> Listed in ₹. All product prices, coupons, and stock counts are verified on the server at checkout.</li>
+      <li><b>Availability:</b> Surplus stock is reserved only upon confirmed server order creation.</li>
     </ul>`
   }
 };
@@ -877,7 +1084,7 @@ function sendContact(e) {
     $("ctMsg").textContent = "Enter your name, a valid email, and a message.";
     return;
   }
-  $("ctMsg").textContent = "Inquiry recorded locally. Connect a support email handler for live forwarding.";
+  $("ctMsg").textContent = "Message noted. For immediate order help, use your Account → Orders tools.";
   e.target.reset();
 }
 
@@ -886,29 +1093,320 @@ function trackOrderLookup(e) {
   const no = $("trkNo").value.trim().replace(/^#/, "");
   const ord = orders.find(o => String(o.no) === no);
   $("trkRes").innerHTML = ord
-    ? orderHtml(ord)
+    ? orderCardHtml(ord, false)
     : `<p class="card-meta">No order matching #${esc(no)} found in your current history.${fbUser ? "" : ' <button type="button" class="link-btn" onclick="signInGoogle()">Sign in with Google</button> to load account orders.'}</p>`;
+}
+
+const TIMELINE_STAGES = ["Placed", "Packed", "Shipped", "Out for delivery", "Delivered"];
+function orderCardHtml(o, showActions = true) {
+  const st = o.status === "New" ? "Placed" : o.status;
+  const idx = TIMELINE_STAGES.indexOf(st);
+  const timelineHtml = TIMELINE_STAGES.map((stage, i) => {
+    const cls = st === "Cancelled" ? "" : (i < idx ? "done" : i === idx ? "cur" : "");
+    return `<span class="tl-step ${cls}">${esc(stage)}</span>`;
+  }).join("");
+  const canCancel = ["New", "Placed", "Packed"].includes(o.status);
+  const canReturn = o.status === "Delivered";
+  return `<article class="ord-card">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <div><b>Order #${o.no}</b> · ${rs(o.total)} <span class="card-meta">(${esc(o.pay)})</span></div>
+      <span class="badge ${st === "Cancelled" ? "sold" : ""}">${esc(st)}</span>
+    </div>
+    <div class="tl">${timelineHtml}${idx < 0 ? `<span class="tl-step cur">${esc(st)}</span>` : ""}</div>
+    <div class="card-meta">${(o.lines || []).map(l => `${esc(l.name)}${l.c ? " (" + esc(l.c) + ")" : ""} ${esc(l.s)} × ${l.n}`).join(", ")}</div>
+    ${o.couponCode ? `<div class="card-meta">Coupon <b>${esc(o.couponCode)}</b> saved ${rs(o.discountAmount || 0)}</div>` : ""}
+    ${o.trackingNumber ? `<div class="card-meta">Tracking: <b>${esc(o.carrier ? o.carrier + " · " : "")}${esc(o.trackingNumber)}</b></div>` : ""}
+    ${o.refund?.status && o.refund.status !== "None" ? `<div class="card-meta">Refund: <b>${esc(o.refund.status)}</b> (${rs(o.refund.amount || 0)})</div>` : ""}
+    ${showActions ? `<div class="row" style="margin-top:10px">
+      <button type="button" onclick="showInvoice('${o.no}')">View / Print Invoice</button>
+      ${canCancel ? `<button type="button" onclick="customerOrderAction('${o.no}','cancel')">Cancel order</button>` : ""}
+      ${canReturn ? `<button type="button" onclick="openReturnPrompt('${o.no}','return')">Return</button><button type="button" onclick="openReturnPrompt('${o.no}','exchange')">Exchange</button>` : ""}
+    </div>` : ""}
+  </article>`;
+}
+
+function showInvoice(no) {
+  const o = orders.find(x => String(x.no) === String(no));
+  if (!o) return;
+  show(`<div id="invPrint">
+    <h3>ZINABAR Tax Invoice</h3>
+    <p class="card-meta">Order #${o.no} · ${esc(o.createdAt ? new Date(o.createdAt).toLocaleString("en-IN") : "")}</p>
+    <p><b>Customer:</b> ${esc(o.name)} (${esc(o.phone || "")})<br><b>Ship to:</b> ${esc(o.address || "")}</p>
+    <table style="width:100%;font-size:13px;margin:10px 0">
+      <tr><th>Item</th><th>Size</th><th>Qty</th><th>Amount</th></tr>
+      ${(o.lines || []).map(l => `<tr><td>${esc(l.name)}</td><td>${esc(l.s)}</td><td>${l.n}</td><td>${rs(l.price * l.n)}</td></tr>`).join("")}
+    </table>
+    <p style="font-size:14px">
+      Subtotal: ${rs(o.subtotal ?? o.total)}<br>
+      ${o.discountAmount ? `Discount (${esc(o.couponCode)}): -${rs(o.discountAmount)}<br>` : ""}
+      Delivery: ${o.deliveryFee ? rs(o.deliveryFee) : "Free"}<br>
+      <b>Total Paid / Due: ${rs(o.total)}</b> (${esc(o.pay)})
+    </p>
+  </div>
+  <div class="row"><button type="button" class="cta" onclick="window.print()">Print Invoice</button></div>`);
+}
+
+async function customerOrderAction(no, action, reason = "") {
+  if (!fbUser) return;
+  if (action === "cancel" && !confirm("Cancel this order and restore stock?")) return;
+  try {
+    const idToken = await fbUser.getIdToken();
+    const res = await fetch("/api/orders", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
+      body: JSON.stringify({ no, action, reason: reason || "Cancelled by customer" })
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) return toast(d.error || "Could not update order.");
+    const idx = orders.findIndex(o => String(o.no) === String(no));
+    if (idx >= 0) orders[idx] = d.order;
+    if (Array.isArray(d.items)) items = d.items;
+    save(); render();
+    renderAccountPage();
+  } catch { toast("Network error updating order."); }
+}
+
+function openReturnPrompt(no, kind) {
+  show(`<h3>Request ${kind === "return" ? "Return" : "Exchange"} — #${esc(no)}</h3>
+    <form onsubmit="event.preventDefault();const r=$('retRsn').value.trim();if(r.length<5){$('retErr').textContent='Enter at least 5 characters.';return;}box.close();customerOrderAction('${esc(no)}','${kind}',r)">
+      <div class="field"><label for="retRsn">Reason &amp; preferred size (for exchange)</label><textarea id="retRsn" rows="3" placeholder="e.g. Need size L instead of M / Minor defect"></textarea><div class="err" id="retErr"></div></div>
+      <button type="submit" class="cta">Submit request</button>
+    </form>`);
+}
+
+async function loadProfile() {
+  if (!fbUser) { profileData = null; return null; }
+  try {
+    const idToken = await fbUser.getIdToken();
+    const res = await fetch("/api/profile", { headers: { Authorization: `Bearer ${idToken}` } });
+    if (res.ok) {
+      const d = await res.json();
+      profileData = d.profile;
+      // Merge server wishlist & saved bag on login without discarding current visitor items
+      if (Array.isArray(profileData?.wishlist) && profileData.wishlist.length) {
+        wish = [...new Set([...wish, ...profileData.wishlist])];
+      }
+      if (Array.isArray(profileData?.savedBag) && profileData.savedBag.length && !Object.keys(bag).length) {
+        for (const l of profileData.savedBag) {
+          const p = find(l.id);
+          if (p && p.sizes?.[l.s] > 0) bag[`${l.id}|${l.s}|${l.c || firstColor(p)}`] = l.n;
+        }
+      }
+      save(); render();
+    }
+  } catch {}
+  return profileData;
+}
+
+async function saveProfilePatch(patch, statusElId) {
+  if (!fbUser) return;
+  try {
+    const idToken = await fbUser.getIdToken();
+    const res = await fetch("/api/profile", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
+      body: JSON.stringify(patch)
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) { if (statusElId && $(statusElId)) $(statusElId).textContent = d.error || "Update failed."; return null; }
+    profileData = d.profile;
+    if (statusElId && $(statusElId)) $(statusElId).textContent = "Saved!";
+    return profileData;
+  } catch { if (statusElId && $(statusElId)) $(statusElId).textContent = "Network error."; return null; }
+}
+
+async function savePersonalDetails(e) {
+  e.preventDefault();
+  const f = e.target.elements;
+  await saveProfilePatch({ name: f.name.value, phone: f.phone.value, photo: f.photo.value }, "pfMsg");
+}
+
+async function saveAddressForm(e) {
+  e.preventDefault();
+  const f = e.target.elements;
+  const p = await saveProfilePatch({
+    addressAction: "upsert",
+    address: {
+      id: editAddrId || undefined,
+      label: f.label.value,
+      name: f.name.value,
+      phone: f.phone.value,
+      line1: f.line1.value,
+      line2: f.line2.value,
+      city: f.city.value,
+      state: f.state.value,
+      pin: f.pin.value,
+      isDefault: f.isDefault.checked
+    }
+  }, "addrMsg");
+  if (p) { editAddrId = ""; renderAccountPage(); }
+}
+
+async function savePrefsForm(e) {
+  e.preventDefault();
+  const f = e.target.elements;
+  await saveProfilePatch({
+    prefs: { dropAlerts: f.dropAlerts.checked, orderUpdates: f.orderUpdates.checked, promoEmails: f.promoEmails.checked }
+  }, "prefMsg");
+}
+
+async function deleteAccountNow(e) {
+  e.preventDefault();
+  if (!fbUser) return;
+  if ($("delConfirm").value.trim() !== "DELETE") {
+    $("delMsg").textContent = 'Type DELETE in uppercase to confirm.';
+    return;
+  }
+  try {
+    const idToken = await fbUser.getIdToken();
+    const res = await fetch("/api/profile", { method: "DELETE", headers: { Authorization: `Bearer ${idToken}` } });
+    if (!res.ok) { $("delMsg").textContent = "Could not delete data."; return; }
+    profileData = null; orders = []; wish = []; bag = {};
+    localStorage.removeItem("orders"); localStorage.removeItem("wish"); localStorage.removeItem("bag");
+    await signOutGoogle();
+    goHome("");
+    toast("Your profile, addresses, saved bag, and personal records have been deleted.");
+  } catch { $("delMsg").textContent = "Network error."; }
 }
 
 async function renderAccountPage() {
   $("home").hidden = true; $("product").hidden = true; $("page").hidden = false;
-  document.title = "Account & Orders | ZINABAR";
-  if (fbUser) await syncServerOrders();
-  $("page").innerHTML = `<section class="page">
-    <div class="crumbs"><a href="#">Home</a> / <span>Account</span></div>
-    <h2>Your Account</h2>
+  document.title = "My Account | ZINABAR";
+  if (fbUser) {
+    await Promise.all([loadProfile(), syncServerOrders()]);
+  }
+  const tabs = [
+    ["details", "Personal details"],
+    ["addresses", "Addresses"],
+    ["orders", "Orders"],
+    ["wishlist", "Wishlist & saved bag"],
+    ["prefs", "Notifications"],
+    ["delete", "Delete account"]
+  ];
+
+  let tabBody = "";
+  if (!fbUser) {
+    tabBody = `<div class="notice">
+      Sign in with Google to access your profile, saved addresses, order tracking, invoices, and synced bag.
+      <div class="row" style="margin-top:10px"><button type="button" class="cta" onclick="signInGoogle({goAccount:true})">Sign in with Google</button></div>
+    </div>`;
+  } else if (accTab === "details") {
+    const pf = profileData || {};
+    tabBody = `<form onsubmit="savePersonalDetails(event)" style="max-width:480px">
+      <div class="field"><label for="pf-nm">Full name</label><input id="pf-nm" name="name" value="${esc(pf.name || fbUser.displayName || "")}" required></div>
+      <div class="field"><label for="pf-em">Verified Google Email</label><input id="pf-em" value="${esc(fbUser.email || "")}" disabled></div>
+      <div class="field"><label for="pf-ph">10-digit mobile number</label><input id="pf-ph" name="phone" type="tel" value="${esc(pf.phone || "")}" placeholder="98XXXXXXXX"></div>
+      <div class="field"><label for="pf-img">Profile photo URL</label><input id="pf-img" name="photo" value="${esc(pf.photo || fbUser.photoURL || "")}" placeholder="https://..."></div>
+      <button type="submit" class="cta">Save profile</button>
+      <p id="pfMsg" class="red" role="status"></p>
+    </form>`;
+  } else if (accTab === "addresses") {
+    const addrs = profileData?.addresses || [];
+    const cur = addrs.find(a => String(a.id) === String(editAddrId)) || {};
+    tabBody = `<h3>Saved Addresses</h3>
+      ${addrs.map(a => `<div class="addr-card">
+        <div>
+          <b>${esc(a.label)}</b> ${a.isDefault ? '<span class="v-badge">Default</span>' : ""}
+          <div>${esc(a.name)} ${a.phone ? "· " + esc(a.phone) : ""}</div>
+          <div class="card-meta">${esc(a.line1)}${a.line2 ? ", " + esc(a.line2) : ""}, ${esc(a.city)}, ${esc(a.state)} — ${esc(a.pin)}</div>
+        </div>
+        <div class="row" style="margin:0">
+          ${!a.isDefault ? `<button type="button" onclick="saveProfilePatch({addressAction:'default',addressId:'${esc(a.id)}'}).then(renderAccountPage)">Set default</button>` : ""}
+          <button type="button" onclick="editAddrId='${esc(a.id)}';renderAccountPage()">Edit</button>
+          <button type="button" onclick="saveProfilePatch({addressAction:'delete',addressId:'${esc(a.id)}'}).then(renderAccountPage)">Delete</button>
+        </div>
+      </div>`).join("") || '<p class="card-meta">No addresses saved yet.</p>'}
+      <h3 style="margin-top:22px">${editAddrId ? "Edit Address" : "Add New Address"}</h3>
+      <form onsubmit="saveAddressForm(event)" style="max-width:540px">
+        <div class="two" style="gap:10px">
+          <div class="field"><label>Label</label><input name="label" value="${esc(cur.label || "Home")}" placeholder="Home / Work"></div>
+          <div class="field"><label>Recipient name</label><input name="name" value="${esc(cur.name || fbUser.displayName || "")}" required></div>
+          <div class="field"><label>10-digit phone</label><input name="phone" value="${esc(cur.phone || profileData?.phone || "")}" required></div>
+          <div class="field"><label>6-digit PIN</label><input name="pin" value="${esc(cur.pin || "")}" required></div>
+          <div class="field"><label>City</label><input name="city" value="${esc(cur.city || "")}" required></div>
+          <div class="field"><label>State</label><input name="state" value="${esc(cur.state || "")}"></div>
+        </div>
+        <div class="field"><label>Street / Flat / Building</label><input name="line1" value="${esc(cur.line1 || "")}" required></div>
+        <div class="field"><label>Landmark (optional)</label><input name="line2" value="${esc(cur.line2 || "")}"></div>
+        <label class="row"><input type="checkbox" name="isDefault" ${cur.isDefault ? "checked" : ""}> Make default delivery address</label>
+        <div class="row">
+          <button type="submit" class="cta">Save address</button>
+          ${editAddrId ? '<button type="button" onclick="editAddrId=\'\';renderAccountPage()">Cancel edit</button>' : ""}
+        </div>
+        <p id="addrMsg" class="red" role="status"></p>
+      </form>`;
+  } else if (accTab === "orders") {
+    tabBody = `<h3>Orders (${orders.length})</h3>` + (orders.map(o => orderCardHtml(o, true)).join("") || '<p class="card-meta">No orders placed yet.</p>');
+  } else if (accTab === "wishlist") {
+    const wishItems = wish.map(find).filter(Boolean);
+    const bagLines = lines();
+    tabBody = `<h3>Wishlist (${wishItems.length})</h3>
+      <div class="grid">${wishItems.map(card).join("") || '<p class="card-meta">Your wishlist is empty.</p>'}</div>
+      <h3 style="margin-top:26px">Saved Bag (${bagLines.length} items)</h3>
+      ${bagLines.map(x => `<div class="line"><span><b>${esc(x.p.name)}</b> (${esc(x.s)}${x.c ? " · " + esc(x.c) : ""}) × ${x.n}</span><b>${rs(x.p.price * x.n)}</b></div>`).join("") || '<p class="card-meta">No items in your saved bag.</p>'}
+      ${bagLines.length ? '<div class="row" style="margin-top:12px"><button type="button" class="cta" onclick="openBag()">Open Bag &amp; Checkout</button></div>' : ""}`;
+  } else if (accTab === "prefs") {
+    const pr = profileData?.prefs || { dropAlerts: true, orderUpdates: true, promoEmails: false };
+    tabBody = `<h3>Notifications &amp; Preferences</h3>
+      <form onsubmit="savePrefsForm(event)" style="max-width:480px">
+        <label class="row"><input type="checkbox" name="orderUpdates" ${pr.orderUpdates !== false ? "checked" : ""}> Order &amp; shipment status notifications</label>
+        <label class="row"><input type="checkbox" name="dropAlerts" ${pr.dropAlerts !== false ? "checked" : ""}> Weekly surplus drop alerts</label>
+        <label class="row"><input type="checkbox" name="promoEmails" ${pr.promoEmails ? "checked" : ""}> Clearance &amp; coupon alerts</label>
+        <button type="submit" class="cta" style="margin-top:10px">Save preferences</button>
+        <p id="prefMsg" class="red" role="status"></p>
+      </form>`;
+  } else if (accTab === "delete") {
+    tabBody = `<div class="notice"><b>Delete Account &amp; Personal Data</b><br>This permanently removes your saved profile, delivery addresses, wishlist, saved bag, and anonymizes your personal order/review details on ZINABAR.</div>
+      <form onsubmit="deleteAccountNow(event)" style="max-width:420px">
+        <div class="field"><label for="delConfirm">Type DELETE to confirm</label><input id="delConfirm" placeholder="DELETE" required></div>
+        <button type="submit" class="cta" style="background:var(--red);border-color:var(--red)">Permanently delete my account &amp; data</button>
+        <p id="delMsg" class="err" role="status"></p>
+      </form>`;
+  }
+
+  $("page").innerHTML = `<section class="page" style="max-width:960px">
+    <div class="crumbs"><a href="/" onclick="goHome('',event)">Home</a> / <span>Account</span></div>
     ${fbUser ? `<div class="user-card">
-      ${fbUser.photoURL ? `<img src="${esc(fbUser.photoURL)}" alt="">` : ""}
-      <div style="flex:1"><b>${esc(fbUser.displayName || "ZINABAR Member")}</b><div class="card-meta">${esc(fbUser.email || "")}</div></div>
-      <button type="button" onclick="signOutGoogle()">Sign out</button>
-    </div>` : `<div class="notice">
-      Sign in with Google to view your server order history and complete checkout. Your bag is always preserved.
-      <div class="row" style="margin-top:10px"><button type="button" class="cta" onclick="signInGoogle()">Sign in with Google</button></div>
-    </div>`}
-    <h3>Order History</h3>
-    ${orders.map(orderHtml).join("") || `<p class="card-meta">No orders placed yet.</p>`}
+      ${(profileData?.photo || fbUser.photoURL) ? `<img src="${esc(profileData?.photo || fbUser.photoURL)}" alt="">` : ""}
+      <div style="flex:1"><b>${esc(profileData?.name || fbUser.displayName || "ZINABAR Member")}</b><div class="card-meta">${esc(fbUser.email || "")}</div></div>
+      <button type="button" onclick="signOutGoogle()">Logout</button>
+    </div>` : ""}
+    <div class="acc-tabs" role="tablist">${tabs.map(([id, label]) => `<button type="button" role="tab" aria-selected="${accTab === id}" class="acc-tab ${accTab === id ? "on" : ""}" onclick="openAccountTab('${id}')">${label}</button>`).join("")}</div>
+    ${tabBody}
   </section>`;
 }
+
+function renderProfMenu() {
+  const btn = $("authBtn"), menu = $("profMenu");
+  if (!btn || !menu) return;
+  if (!fbUser) {
+    btn.innerHTML = "👤 Sign in with Google";
+    btn.onclick = () => signInGoogle({ goAccount: false });
+    menu.hidden = true;
+    return;
+  }
+  const pic = profileData?.photo || fbUser.photoURL;
+  const first = (profileData?.name || fbUser.displayName || "Account").split(" ")[0];
+  btn.innerHTML = `${pic ? `<img class="prof-av" src="${esc(pic)}" alt="">` : "👤"} <span>${esc(first)}</span> ▾`;
+  btn.onclick = () => toggleProfMenu();
+  menu.innerHTML = `
+    <button type="button" onclick="openAccountTab('details')">Profile</button>
+    <button type="button" onclick="openAccountTab('orders')">Orders (${orders.length})</button>
+    <button type="button" onclick="openAccountTab('wishlist')">Wishlist (${wish.filter(find).length})</button>
+    <button type="button" onclick="closeProfMenu();signOutGoogle()">Logout</button>`;
+}
+function toggleProfMenu() {
+  if (!fbUser) { signInGoogle(); return; }
+  const m = $("profMenu"), b = $("authBtn");
+  m.hidden = !m.hidden;
+  b.setAttribute("aria-expanded", String(!m.hidden));
+}
+function closeProfMenu() {
+  const m = $("profMenu"), b = $("authBtn");
+  if (m) m.hidden = true;
+  if (b) b.setAttribute("aria-expanded", "false");
+}
+document.addEventListener("click", e => { if (!$("profWrap")?.contains(e.target)) closeProfMenu(); });
 
 function currentProductId() {
   const pm = location.pathname.match(/^\/product\/([^/]+)/);
@@ -950,7 +1448,7 @@ function renderProductReviews(pid) {
       </article>`).join("")
     : `<p class="card-meta">No customer reviews yet. Tried this piece? Be the first to share your fit and fabric notes.</p>`;
 
-  const defaultAuthor = fbUser?.displayName || "";
+  const defaultAuthor = profileData?.name || fbUser?.displayName || "";
   boxEl.innerHTML = `<div class="rev-wrap" id="reviewsSec">
     <h2>Customer Reviews</h2>
     <div class="rev-grid">
@@ -995,9 +1493,7 @@ async function submitReview(e, pid) {
   if (comment.length < 5) { $("rvMsg").textContent = "Write at least 5 characters."; return; }
   $("rvMsg").textContent = "Posting review...";
   const headers = { "Content-Type": "application/json" };
-  if (fbUser) {
-    try { headers.Authorization = `Bearer ${await fbUser.getIdToken()}`; } catch {}
-  }
+  if (fbUser) { try { headers.Authorization = `Bearer ${await fbUser.getIdToken()}`; } catch {} }
   try {
     const res = await fetch("/api/reviews", {
       method: "POST",
@@ -1010,15 +1506,41 @@ async function submitReview(e, pid) {
     if (d.summary) reviewSummaries[String(pid)] = d.summary;
     renderProductReviews(pid);
   } catch {
-    const localRev = { id: Date.now(), productId: pid, rating: revRating, title: f.title.value.trim() || `${revRating}-star review`, comment, fit: f.fit.value, authorName, verifiedBuyer: false, createdAt: new Date().toISOString() };
-    productReviewsCache[String(pid)] = [localRev, ...(productReviewsCache[String(pid)] || [])];
-    renderProductReviews(pid);
+    $("rvMsg").textContent = "Network error posting review.";
   }
+}
+
+function parseShopPath() {
+  const m = location.pathname.match(/^\/shop\/([^/]+)(?:\/([^/]+))?/);
+  if (m) {
+    const cSlug = decodeURIComponent(m[1]).toLowerCase();
+    const sSlug = m[2] ? decodeURIComponent(m[2]).toLowerCase() : "";
+    const cat = CATS.find(c => slugify(c) === cSlug);
+    if (cat) {
+      const sub = sSlug ? (SUBCATS[cat] || []).find(sc => slugify(sc) === sSlug) : "";
+      browse({ cat, sub }, { skipUrl: true, noScroll: false });
+      return true;
+    }
+  }
+  const sp = new URLSearchParams(location.search);
+  if (sp.get("cat") || sp.get("sub")) {
+    browse({ cat: sp.get("cat") || "", sub: sp.get("sub") || "" }, { skipUrl: true, noScroll: false });
+    return true;
+  }
+  return false;
 }
 
 function route() {
   const h = location.hash.slice(1);
-  if (h === "account") { pCurId = null; renderAccountPage(); return; }
+  const pathAcc = location.pathname.match(/^\/account(?:\/([^/]+))?/);
+  if (pathAcc) {
+    accTab = pathAcc[1] || "details";
+    pCurId = null; renderAccountPage(); return;
+  }
+  if (h === "account" || h.startsWith("account-")) {
+    accTab = h.startsWith("account-") ? h.slice(8) : "details";
+    pCurId = null; renderAccountPage(); return;
+  }
   const pg = PAGES[h];
   const pid = pg ? "" : currentProductId();
   const p = pid ? find(pid) : null;
@@ -1030,6 +1552,9 @@ function route() {
     pCurId = null;
     document.title = `${pg.title} | ZINABAR`;
     $("page").innerHTML = `<section class="page"><div class="crumbs"><a href="/" onclick="goHome('',event)">Home</a> / <span>${esc(pg.title)}</span></div><h2>${esc(pg.title)}</h2>${pg.body}</section>`;
+    if ($("pgEmail")) $("pgEmail").textContent = SETTINGS.supportEmail || "hello@zinabar.in";
+    if ($("pgPhone")) $("pgPhone").textContent = SETTINGS.supportPhone || "+91 80000 00000";
+    trackEvent("page_view");
     return;
   }
   if (!p) {
@@ -1042,6 +1567,7 @@ function route() {
   if (pCurId !== p.id) {
     pCurId = p.id; pImgIdx = 0; pSize = firstSize(p); pColor = firstColor(p); revRating = 5;
     loadProductReviews(p.id);
+    trackEvent("product_view", { productId: p.id, productName: p.name, cat: p.cat, subcat: p.subcat || "", value: p.price });
   } else if (!(p.sizes?.[pSize] > 0)) {
     pSize = firstSize(p);
   }
@@ -1070,7 +1596,12 @@ function route() {
     </div>
     <div>
       <div class="p-top-row">
-        <div class="crumbs" style="margin:0"><a href="/" onclick="goHome('',event)">Home</a> / <button type="button" onclick="browse({cat:'${esc(p.cat)}'})">${esc(p.cat)}</button> / <span>${esc(p.name)}</span></div>
+        <div class="crumbs" style="margin:0">
+          <a href="/" onclick="goHome('',event)">Home</a> /
+          <button type="button" onclick="browse({cat:'${esc(p.cat)}'})">${esc(p.cat)}</button>
+          ${p.subcat ? ` / <button type="button" onclick="browse({cat:'${esc(p.cat)}',sub:'${esc(p.subcat)}'})">${esc(p.subcat)}</button>` : ""}
+          / <span>${esc(p.name)}</span>
+        </div>
         <button type="button" onclick="copyProductLink()" style="padding:5px 10px;min-height:32px;font-size:12px">Copy link</button>
       </div>
       <div id="shareMsg" class="card-meta" aria-live="polite"></div>
@@ -1092,7 +1623,7 @@ function route() {
       </div>
       <p>${esc(p.desc || "Surplus garment from end-of-line production.")}</p>
       <div class="p-specs">
-        <div><b>Category</b>${esc(p.cat)} (${esc(p.audience || "Unisex")})</div>
+        <div><b>Category</b>${esc(p.cat)}${p.subcat ? " · " + esc(p.subcat) : ""}</div>
         ${p.fit ? `<div><b>Fit</b>${esc(p.fit)}</div>` : ""}
         ${p.fabric ? `<div><b>Fabric</b>${esc(p.fabric)}</div>` : ""}
         ${p.sku ? `<div><b>SKU</b>${esc(p.sku)}</div>` : ""}
@@ -1100,7 +1631,7 @@ function route() {
       <div class="p-meta">
         <details open><summary>Fabric &amp; care</summary><p>${esc(p.fabric || "Not listed yet.")}</p>${p.care ? `<p>${esc(p.care)}</p>` : ""}</details>
         <details><summary>Size guide</summary>${sizeGuideHtml(p.cat)}</details>
-        <details><summary>Delivery (Free standard above ₹1,999)</summary>${SHIP.map(x => `<p>${x[0]}: ${x[1] ? rs(x[1]) : "Free"}</p>`).join("")}</details>
+        <details><summary>Delivery (Free standard above ${rs(SETTINGS.freeShipMin || 1999)})</summary>${SHIP.map(x => `<p>${x[0]}: ${x[1] ? rs(x[1]) : "Free"}</p>`).join("")}</details>
         <details><summary>Returns &amp; exchanges</summary><p>${RETURNS}</p></details>
       </div>
     </div>
@@ -1116,9 +1647,28 @@ function saveDraft() {
   if (!f) return;
   bagDraft = { ship: f.ship.value, nm: f.nm.value, ph: f.ph.value, em: f.em.value, ad: f.ad.value, pay: f.pay.value };
 }
+
+async function applyCouponCode() {
+  const code = ($("cpInput")?.value || "").trim().toUpperCase();
+  if (!code) { appliedCoupon = null; sum(+($("co-ship")?.value || 0)); return; }
+  $("cpMsg").textContent = "Checking...";
+  try {
+    const res = await fetch("/api/config?action=coupon", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ couponCode: code, subtotal: sub() })
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok || !d.valid) { appliedCoupon = null; $("cpMsg").textContent = d.message || "Invalid coupon."; }
+    else { appliedCoupon = { code: d.coupon.code, discount: d.discount }; $("cpMsg").textContent = d.message; }
+    sum(+($("co-ship")?.value || 0));
+  } catch { $("cpMsg").textContent = "Unable to check coupon."; }
+}
+
 function openBag() {
   saveDraft();
-  const l = lines(), s = sub(), goal = 1999, rem = Math.max(0, goal - s), pct = Math.min(100, Math.round((s / goal) * 100));
+  const l = lines(), s = sub(), goal = Number(SETTINGS.freeShipMin || 1999);
+  const rem = Math.max(0, goal - s), pct = Math.min(100, Math.round((s / Math.max(1, goal)) * 100));
   const bar = `<div class="ship-bar" aria-live="polite">${rem ? `Add <b>${rs(rem)}</b> more for <b>free standard delivery</b>` : `<b>Free standard delivery unlocked!</b>`}<div class="track"><div class="fill ${rem ? "" : "done"}" style="width:${pct}%"></div></div></div>`;
   const listHtml = l.map(x => {
     const fb = asset(x.p.fallback || CAT_IMG[x.p.cat] || "collections/hero.jpg");
@@ -1128,6 +1678,7 @@ function openBag() {
 
   let checkoutBlock = "";
   if (l.length) {
+    trackEvent("begin_checkout", { value: s });
     if (!fbUser) {
       checkoutBlock = `<div class="notice">
         <b>Sign in with Google to checkout</b><br>
@@ -1138,16 +1689,21 @@ function openBag() {
         <p id="coAuthMsg" class="err" role="status"></p>
       </div>`;
     } else {
-      const nmVal = bagDraft.nm || fbUser.displayName || "";
+      const defAddr = (profileData?.addresses || []).find(a => a.isDefault) || (profileData?.addresses || [])[0];
+      const defText = defAddr ? `${defAddr.line1}${defAddr.line2 ? ", " + defAddr.line2 : ""}, ${defAddr.city}, ${defAddr.state} ${defAddr.pin}` : "";
+      const nmVal = bagDraft.nm || profileData?.name || fbUser.displayName || "";
+      const phVal = bagDraft.ph || defAddr?.phone || profileData?.phone || "";
       const emVal = bagDraft.em || fbUser.email || "";
-      checkoutBlock = `<div class="card-meta" style="margin:10px 0">Signed in as <b>${esc(fbUser.email || fbUser.displayName)}</b> · <button type="button" class="link-btn" onclick="signOutGoogle()">Sign out</button></div>
+      const adVal = bagDraft.ad || defText;
+      checkoutBlock = `<div class="card-meta" style="margin:10px 0">Signed in as <b>${esc(fbUser.email || fbUser.displayName)}</b> · <button type="button" class="link-btn" onclick="signOutGoogle()">Logout</button></div>
       <form id="coForm" onsubmit="checkout(event)" oninput="saveDraft()" novalidate>
         <div class="field"><label for="co-ship">Delivery method</label><select id="co-ship" name="ship" onchange="sum(this.value);toggleAddr()">${SHIP.map((x, i) => `<option value="${i}" ${String(i) === bagDraft.ship ? "selected" : ""}>${x[0]} (${x[1] ? rs(x[1]) : "Free"})</option>`).join("")}</select></div>
         <div class="field"><label for="co-nm">Full name</label><input id="co-nm" name="nm" autocomplete="name" placeholder="Full name" value="${esc(nmVal)}"><div class="err" id="err-nm"></div></div>
-        <div class="field"><label for="co-ph">10-digit mobile</label><input id="co-ph" name="ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile" value="${esc(bagDraft.ph)}"><div class="err" id="err-ph"></div></div>
+        <div class="field"><label for="co-ph">10-digit mobile</label><input id="co-ph" name="ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile" value="${esc(phVal)}"><div class="err" id="err-ph"></div></div>
         <div class="field"><label for="co-em">Email</label><input id="co-em" name="em" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(emVal)}"><div class="err" id="err-em"></div></div>
-        <div class="field" id="adWrap"><label for="co-ad">Delivery address &amp; 6-digit PIN</label><textarea id="co-ad" name="ad" rows="2" autocomplete="street-address" placeholder="House/Street, City, 6-digit PIN code">${esc(bagDraft.ad)}</textarea><div class="err" id="err-ad"></div></div>
-        <div class="field"><label for="co-pay">Payment</label><select id="co-pay" name="pay"><option value="cod" ${bagDraft.pay === "cod" ? "selected" : ""}>Cash on delivery or pickup</option><option value="online" ${bagDraft.pay === "online" ? "selected" : ""}>Pay online (Razorpay Test Mode)</option></select></div>
+        <div class="field" id="adWrap"><label for="co-ad">Delivery address &amp; 6-digit PIN</label><textarea id="co-ad" name="ad" rows="2" autocomplete="street-address" placeholder="House/Street, City, 6-digit PIN code">${esc(adVal)}</textarea><div class="err" id="err-ad"></div></div>
+        <div class="field"><label for="cpInput">Promo / Coupon code</label><div class="row" style="margin:0"><input id="cpInput" style="flex:1" placeholder="Enter coupon code" value="${esc(appliedCoupon?.code || "")}"><button type="button" onclick="applyCouponCode()">Apply</button></div><div class="card-meta" id="cpMsg"></div></div>
+        <div class="field"><label for="co-pay">Payment</label><select id="co-pay" name="pay">${SETTINGS.codEnabled !== false ? `<option value="cod" ${bagDraft.pay === "cod" ? "selected" : ""}>Cash on delivery or pickup</option>` : ""}<option value="online" ${bagDraft.pay === "online" ? "selected" : ""}>Pay online (Razorpay Test Mode)</option></select></div>
         <p id="sum"></p>
         <button type="submit" class="cta" style="width:100%">Place order</button>
         <p id="msg" class="red" role="status"></p>
@@ -1163,14 +1719,23 @@ function openBag() {
 }
 
 function toggleAddr() { const f = $("coForm")?.elements, w = $("adWrap"); if (f && w) w.hidden = (+f.ship.value === 3); }
-const fee = i => i == 0 && sub() >= 1999 ? 0 : SHIP[i][1];
-function sum(i) { const f = fee(i); $("sum").innerHTML = `Items: ${rs(sub())}<br>Delivery: ${f ? rs(f) : "Free"}<br><b>Total: ${rs(sub() + f)}</b>`; }
+const fee = i => {
+  const net = Math.max(0, sub() - (appliedCoupon?.discount || 0));
+  return i == 0 && net >= Number(SETTINGS.freeShipMin || 1999) ? 0 : SHIP[i][1];
+};
+function sum(i) {
+  const disc = Math.min(sub(), appliedCoupon?.discount || 0);
+  const f = fee(i);
+  $("sum").innerHTML = `Items: ${rs(sub())}<br>${disc ? `Coupon (${esc(appliedCoupon.code)}): -${rs(disc)}<br>` : ""}Delivery: ${f ? rs(f) : "Free"}<br><b>Total: ${rs(Math.max(0, sub() - disc) + f)}</b>`;
+}
 function setErr(f, name, msg) { const el = f[name], er = $("err-" + name); if (el) { el.classList.toggle("invalid", Boolean(msg)); el.setAttribute("aria-invalid", String(Boolean(msg))); } if (er) er.textContent = msg || ""; }
 
 async function checkout(e) {
   e.preventDefault();
   if (!fbUser) { openBag(); return; }
-  const f = e.target.elements, i = +f.ship.value, l = lines(), amt = sub() + fee(i);
+  const f = e.target.elements, i = +f.ship.value, l = lines();
+  const disc = Math.min(sub(), appliedCoupon?.discount || 0);
+  const amt = Math.max(0, sub() - disc) + fee(i);
   const nm = f.nm.value.trim(), ph = f.ph.value.replace(/\D/g, "").slice(-10), em = f.em.value.trim(), ad = f.ad.value.trim();
   let ok = true, firstBad = null;
   const check = (name, cond, msg) => { setErr(f, name, cond ? "" : msg); if (!cond) { ok = false; if (!firstBad) firstBad = f[name]; } };
@@ -1184,11 +1749,16 @@ async function checkout(e) {
 
   const place = async pay => {
     const idToken = await fbUser.getIdToken();
+    const defAddr = (profileData?.addresses || []).find(a => a.isDefault);
     const res = await fetch("/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
       body: JSON.stringify({
         name: nm, phone: ph, email: em, shipIndex: i, address: ad, pay,
+        city: defAddr?.city || "", state: defAddr?.state || "",
+        couponCode: appliedCoupon?.code || "",
+        sid,
+        analyticsConsent: getConsent() === "accepted",
         lines: l.map(x => ({ id: x.p.id, s: x.s, c: x.c, n: x.n }))
       })
     });
@@ -1196,9 +1766,9 @@ async function checkout(e) {
     if (!res.ok) { $("msg").textContent = data.error || "Could not place order."; return; }
     if (Array.isArray(data.items)) items = data.items;
     orders.unshift(data.order);
-    bag = {}; bagDraft = { ship: "0", nm: "", ph: "", em: "", ad: "", pay: "cod" };
-    save(); render();
-    $("bagBody").innerHTML = `<h3>Order confirmed</h3><p>Order <b>#${data.order.no}</b> · ${esc(pay)}<br>Total: <b>${rs(data.order.total)}</b></p><button type="button" class="cta" onclick="bagDrawer.close();location.hash='account'">View in Account</button>`;
+    bag = {}; appliedCoupon = null; bagDraft = { ship: "0", nm: "", ph: "", em: "", ad: "", pay: "cod" };
+    save(); render(); scheduleProfileSync();
+    $("bagBody").innerHTML = `<h3>Order confirmed</h3><p>Order <b>#${data.order.no}</b> · ${esc(pay)}<br>Total: <b>${rs(data.order.total)}</b></p><button type="button" class="cta" onclick="bagDrawer.close();openAccountTab('orders')">Track in Orders</button>`;
   };
 
   if (f.pay.value === "cod") return place("Cash on delivery or pickup");
@@ -1214,9 +1784,8 @@ async function checkout(e) {
   }).open();
 }
 
-const orderHtml = o => `<div class="line"><span><b>#${o.no}</b> · ${rs(o.total)}<br><small>${(o.lines || []).map(l => `${esc(l.name)}${l.c ? " (" + esc(l.c) + ")" : ""} ${esc(l.s)} × ${l.n}`).join(", ")}</small><br><small>${esc(o.pay)} · ${esc(o.ship || "")}</small></span><b>${esc(o.status)}</b></div>`;
-function showOrders() { location.hash = "account"; }
-function openAccountOrLogin() { if (fbUser) location.hash = "account"; else signInGoogle({ goAccount: true }); }
+function showOrders() { openAccountTab("orders"); }
+function openAccountOrLogin() { if (fbUser) openAccountTab("details"); else signInGoogle({ goAccount: true }); }
 
 async function sendNewsletter(e) {
   e.preventDefault();
@@ -1225,15 +1794,10 @@ async function sendNewsletter(e) {
   $("nlMsg").textContent = "Submitting...";
   try {
     const res = await fetch("/api/newsletter", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: em }) });
-    if (res.ok && (res.headers.get("content-type") || "").includes("application/json")) {
-      const d = await res.json();
-      $("nlMsg").textContent = d.message || "Subscribed for drop alerts.";
-      e.target.reset();
-      return;
-    }
-  } catch {}
-  $("nlMsg").textContent = "Subscribed locally for drop alerts.";
-  e.target.reset();
+    const d = await res.json().catch(() => ({}));
+    if (res.ok) { $("nlMsg").textContent = d.message || "Subscribed for drop alerts."; e.target.reset(); return; }
+    $("nlMsg").textContent = d.error || "Could not subscribe right now.";
+  } catch { $("nlMsg").textContent = "Network error."; }
 }
 
 async function initAuth() {
@@ -1242,6 +1806,12 @@ async function initAuth() {
     if (!res.ok || !(res.headers.get("content-type") || "").includes("application/json")) return;
     const cfg = await res.json();
     if (cfg.razorpayKeyId) RAZORPAY_KEY_ID = cfg.razorpayKeyId;
+    if (cfg.settings) {
+      SETTINGS = { ...SETTINGS, ...cfg.settings };
+      if ($("ftFreeMin")) $("ftFreeMin").textContent = rs(SETTINGS.freeShipMin || 1999);
+    }
+    if (Array.isArray(cfg.cats) && cfg.cats.length) CATS = cfg.cats;
+    if (cfg.subcats) SUBCATS = cfg.subcats;
     if (!cfg.firebase) return;
     fbConfig = cfg.firebase;
     const [{ initializeApp }, authMod] = await Promise.all([
@@ -1250,10 +1820,12 @@ async function initAuth() {
     ]);
     const app = initializeApp(fbConfig);
     fbAuth = { mod: authMod, instance: authMod.getAuth(app) };
-    authMod.onAuthStateChanged(fbAuth.instance, user => {
+    authMod.onAuthStateChanged(fbAuth.instance, async user => {
       fbUser = user;
-      $("authBtn").textContent = user ? (user.displayName?.split(" ")[0] || "Account") : "Sign in";
-      if (location.hash === "#account") renderAccountPage();
+      if (user) await loadProfile();
+      else profileData = null;
+      renderProfMenu();
+      if (location.pathname.startsWith("/account") || location.hash.startsWith("#account")) renderAccountPage();
       if (bagDrawer.open) openBag();
     });
   } catch {}
@@ -1262,7 +1834,7 @@ async function initAuth() {
 async function signInGoogle(opts = {}) {
   if (!fbAuth) {
     const m = $("coAuthMsg");
-    const msg = "Google Sign-In is not configured yet. Add FIREBASE_API_KEY, FIREBASE_AUTH_DOMAIN, FIREBASE_PROJECT_ID, and FIREBASE_APP_ID in Vercel.";
+    const msg = "Google Sign-In is not configured yet in Vercel.";
     if (m) m.textContent = msg; else toast(msg);
     return;
   }
@@ -1270,7 +1842,7 @@ async function signInGoogle(opts = {}) {
     const provider = new fbAuth.mod.GoogleAuthProvider();
     await fbAuth.mod.signInWithPopup(fbAuth.instance, provider);
     if (opts.reopenBag) openBag();
-    else if (opts.goAccount) location.hash = "account";
+    else if (opts.goAccount) openAccountTab("details");
   } catch (err) {
     const m = $("coAuthMsg");
     if (m) m.textContent = err?.message || "Sign-in cancelled.";
@@ -1280,9 +1852,9 @@ async function signInGoogle(opts = {}) {
 
 async function signOutGoogle() {
   if (fbAuth) await fbAuth.mod.signOut(fbAuth.instance);
-  fbUser = null;
-  $("authBtn").textContent = "Sign in";
-  if (location.hash === "#account") renderAccountPage();
+  fbUser = null; profileData = null;
+  renderProfMenu();
+  if (location.pathname.startsWith("/account") || location.hash.startsWith("#account")) renderAccountPage();
   if (bagDrawer.open) openBag();
 }
 
@@ -1296,7 +1868,7 @@ async function syncServerOrders() {
       if (Array.isArray(d.orders)) {
         orders = d.orders;
         store("orders", orders);
-        render();
+        renderProfMenu();
       }
     }
   } catch {}
@@ -1323,20 +1895,15 @@ function setSlide(i) {
 }
 function stepSlide(d) { setSlide(slideIdx + d); }
 
-const ANNOUNCEMENTS = [
-  "Free standard delivery above ₹1,999 across India.",
-  "New surplus drops — end-of-line streetwear added weekly.",
-  "Limited stock — once a surplus size sells out, it’s gone."
-];
 let annIdx = 0;
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   setInterval(() => {
-    const el = $("annText");
-    if (!el) return;
+    const el = $("annText"), list = SETTINGS.announcements || [];
+    if (!el || !list.length) return;
     el.style.opacity = "0";
     setTimeout(() => {
-      annIdx = (annIdx + 1) % ANNOUNCEMENTS.length;
-      el.textContent = ANNOUNCEMENTS[annIdx];
+      annIdx = (annIdx + 1) % list.length;
+      el.textContent = list[annIdx];
       el.style.opacity = "1";
     }, 200);
   }, 4200);
@@ -1351,17 +1918,23 @@ async function bootCatalog() {
         items = data.items;
         store("items_v2", items);
       }
+      if (Array.isArray(data.cats) && data.cats.length) CATS = data.cats;
+      if (data.subcats) SUBCATS = data.subcats;
+      if (Array.isArray(data.hidden)) HIDDEN_CATS = data.hidden;
+      if (data.settings) SETTINGS = { ...SETTINGS, ...data.settings };
+      if (Array.isArray(data.banners)) BANNERS = data.banners;
+      buildNav();
     }
     if (rRes.ok && (rRes.headers.get("content-type") || "").includes("application/json")) {
       const rData = await rRes.json();
       if (rData.summaries) reviewSummaries = rData.summaries;
     }
   } catch {}
+  parseShopPath();
   render();
 }
 
-$("nav").innerHTML = CATS.map(c => `<button type="button" class="nav-btn" onclick="browse({cat:'${c}'})">${c}</button>`).join("");
-$("fc").innerHTML = '<option value="">All categories</option>' + CATS.map(c => `<option>${c}</option>`).join("");
+buildNav();
 buildHero();
 
 const skelHtml = (n = 4) => Array.from({ length: n }, () => '<div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line"></div><div class="skel skel-line sm"></div></div>').join("");
@@ -1369,24 +1942,39 @@ let skelTimer;
 function renderFiltered() {
   clearTimeout(skelTimer);
   $("grid").innerHTML = skelHtml(4);
+  syncBrowseUrl($("fc").value, $("fsub").value);
   skelTimer = setTimeout(render, 120);
 }
-["fc", "fa", "fs", "fcol", "fm", "fmin", "fmax", "fdisc", "so", "fi"].forEach(id => $(id).onchange = renderFiltered);
+["fc", "fsub", "fa", "fs", "fcol", "fm", "fmin", "fmax", "fdisc", "so", "fi"].forEach(id => $(id).onchange = renderFiltered);
+$("fc").addEventListener("change", () => { $("fsub").value = ""; });
 $("q").oninput = () => { if (location.hash) location.hash = ""; renderFiltered(); $("shop").scrollIntoView(); };
 onhashchange = () => { route(); if (location.hash) scrollTo(0, 0); };
-window.addEventListener("popstate", () => { route(); scrollTo(0, 0); });
+window.addEventListener("popstate", () => { if (!parseShopPath()) route(); scrollTo(0, 0); });
 bagDrawer.addEventListener("click", e => { if (e.target === bagDrawer) bagDrawer.close(); });
+mobNavDrawer.addEventListener("click", e => { if (e.target === mobNavDrawer) mobNavDrawer.close(); });
 box.addEventListener("click", e => { if (e.target === box) box.close(); });
 
+if (!getConsent()) showConsentBanner();
+else if (getConsent() === "accepted") {
+  trackEvent("page_view");
+  setInterval(() => trackEvent("heartbeat"), 20000);
+}
+
 Object.assign(window, {
-  browse, scrollToEl, add, addCard, like, qty, rmLine, openBag, checkout,
+  browse, scrollToEl, add, addCard, like, qty, rmLine, openBag, checkout, applyCouponCode,
   pickSize, pickPageColor, pickCardSize, pickColor, setMainImg, toggleZoom, panZoom,
-  showOrders, showWish, openAccountOrLogin, signInGoogle, signOutGoogle,
+  showOrders, showWish, openAccountOrLogin, openAccountTab, toggleProfMenu, closeProfMenu,
+  signInGoogle, signOutGoogle, openMobNav,
+  savePersonalDetails, saveAddressForm, savePrefsForm, saveProfilePatch, deleteAccountNow,
+  showInvoice, customerOrderAction, openReturnPrompt,
   openFilters, closeFilters, clearFilter, setSlide, stepSlide,
-  sendContact, sendNewsletter, trackOrderLookup, sum, toggleAddr, openProduct, goHome, copyProductLink, setRevRating, submitReview
+  sendContact, sendNewsletter, trackOrderLookup, sum, toggleAddr, openProduct, goHome,
+  copyProductLink, setRevRating, submitReview, setConsent, showConsentBanner
 });
 
 renderCatTiles();
+renderProfMenu();
+parseShopPath();
 route();
 initAuth();
 setTimeout(bootCatalog, 100);

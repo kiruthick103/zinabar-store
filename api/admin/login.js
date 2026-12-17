@@ -1,16 +1,49 @@
 import {
+  clearCookieHeader,
+  createSessionToken,
+  enforceRateLimit,
+  getAdminIdentity,
+  isAdminEmail,
+  isAdminEmailConfigured,
   isAuthConfigured,
   isFirebaseConfigured,
-  isAdminEmailConfigured,
-  isAdminEmail,
   isPasswordConfigured,
+  sessionCookieHeader,
   verifyFirebaseToken,
-  verifyPassword,
-  createSessionToken,
-  sessionCookieHeader
+  verifyPassword
 } from "../../lib/auth.js";
+import { appendAudit, storageKind } from "../../lib/store.js";
+
+export async function GET(request) {
+  const identity = getAdminIdentity(request);
+  return Response.json(
+    {
+      configured: isAuthConfigured(),
+      authenticated: Boolean(identity),
+      adminEmail: identity?.email || "",
+      role: identity?.role || "guest",
+      googleAdminEnabled: isFirebaseConfigured() && isAdminEmailConfigured(),
+      passwordEnabled: isPasswordConfigured(),
+      storage: storageKind()
+    },
+    { headers: { "Cache-Control": "no-store" } }
+  );
+}
 
 export async function POST(request) {
+  const sp = new URL(request.url).searchParams;
+  if (sp.get("logout") === "1") {
+    const identity = getAdminIdentity(request);
+    if (identity) await appendAudit(identity.email, "admin_logout", "", "Signed out of Admin Portal");
+    return Response.json(
+      { ok: true },
+      { status: 200, headers: { "Set-Cookie": clearCookieHeader(request), "Cache-Control": "no-store" } }
+    );
+  }
+
+  const rl = enforceRateLimit(request, "admin-login", 15, 60);
+  if (rl) return rl;
+
   if (!isAuthConfigured()) {
     return Response.json(
       { error: "Admin authentication is not configured on the server." },
@@ -51,8 +84,9 @@ export async function POST(request) {
   }
 
   const token = createSessionToken(adminId);
+  await appendAudit(adminId, "admin_login", "", "Authenticated to Admin Portal");
   return Response.json(
-    { ok: true, admin: adminId },
+    { ok: true, admin: adminId, role: "admin", redirect: "/admin/analytics" },
     {
       status: 200,
       headers: {

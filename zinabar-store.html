@@ -1338,9 +1338,19 @@ async function renderAccountPage() {
   let tabBody = "";
   if (!fbUser) {
     tabBody = `<div class="notice">
-      Sign in with Google to access your profile, saved addresses, order tracking, invoices, and synced bag.
+      Sign in to access your profile, saved addresses, order tracking, invoices, and synced bag.
       <div class="row" style="margin-top:10px"><button type="button" class="cta" onclick="signInGoogle({goAccount:true})">Sign in with Google</button></div>
-    </div>`;
+    </div>
+    <form onsubmit="signInEmail(event)" style="max-width:440px;margin-top:16px">
+      <h3>Or sign in with email</h3>
+      <div class="field"><label for="emIn">Email</label><input id="emIn" name="email" type="email" required placeholder="you@example.com"></div>
+      <div class="field"><label for="pwIn">Password</label><input id="pwIn" name="password" type="password" minlength="6" required placeholder="At least 6 characters"></div>
+      <div class="row">
+        <button type="submit" class="cta" data-mode="login">Sign in</button>
+        <button type="button" onclick="signUpEmail(this.closest('form'))">Create account</button>
+      </div>
+      <p id="emAuthMsg" class="red" role="status"></p>
+    </form>`;
   } else if (accTab === "details") {
     const pf = profileData || {};
     tabBody = `<form onsubmit="savePersonalDetails(event)" style="max-width:480px">
@@ -1432,9 +1442,12 @@ function renderProfMenu() {
   if (!btn || !menu) return;
   if (!fbUser) {
     btn.innerHTML = "👤";
-    btn.title = "Sign in with Google";
-    btn.onclick = () => signInGoogle({ goAccount: false });
-    menu.hidden = true;
+    btn.title = "Profile & Sign in";
+    btn.onclick = () => toggleProfMenu();
+    menu.innerHTML = `
+      <button type="button" onclick="openAccountTab('details')"><b>Profile &amp; Sign in</b></button>
+      <button type="button" onclick="closeProfMenu();signInGoogle({goAccount:true})">Sign in with Google</button>
+      <button type="button" onclick="closeProfMenu();showWish()">Wishlist (${wish.filter(find).length})</button>`;
     return;
   }
   const pic = profileData?.photo || fbUser.photoURL;
@@ -1450,8 +1463,8 @@ function renderProfMenu() {
     <button type="button" onclick="closeProfMenu();signOutGoogle()">Logout</button>`;
 }
 function toggleProfMenu() {
-  if (!fbUser) { signInGoogle(); return; }
   const m = $("profMenu"), b = $("authBtn");
+  if (!m || !b) return;
   m.hidden = !m.hidden;
   b.setAttribute("aria-expanded", String(!m.hidden));
 }
@@ -1971,6 +1984,27 @@ async function syncAdminSession(user, forceAttempt = false) {
   return false;
 }
 
+async function signInEmail(e) {
+  e.preventDefault();
+  const f = e.target, m = $("emAuthMsg");
+  if (!sbClient) { if (m) m.textContent = "Supabase Auth is not configured."; return; }
+  const email = f.email.value.trim(), password = f.password.value;
+  if (m) m.textContent = "Signing in...";
+  const { error } = await sbClient.auth.signInWithPassword({ email, password });
+  if (error) { if (m) m.textContent = error.message; return; }
+  if (m) m.textContent = "";
+}
+async function signUpEmail(f) {
+  if (!f) return;
+  const m = $("emAuthMsg");
+  if (!sbClient) { if (m) m.textContent = "Supabase Auth is not configured."; return; }
+  const email = f.email.value.trim(), password = f.password.value;
+  if (!email || password.length < 6) { if (m) m.textContent = "Enter a valid email and 6+ char password."; return; }
+  if (m) m.textContent = "Creating account...";
+  const { data, error } = await sbClient.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + "/account" } });
+  if (error) { if (m) m.textContent = error.message; return; }
+  if (!data.session && m) m.textContent = "Check your email to confirm your account, then sign in.";
+}
 async function signInGoogle(opts = {}) {
   if (!sbClient) {
     const m = $("coAuthMsg");
@@ -2115,7 +2149,7 @@ Object.assign(window, {
   $, browse, scrollToEl, add, addCard, addFromProductPage, like, qty, rmLine, openBag, checkout, applyCouponCode,
   pickSize, pickPageColor, pickCardSize, pickColor, setMainImg, toggleZoom, panZoom,
   showOrders, showWish, openAccountOrLogin, openAccountTab, toggleProfMenu, closeProfMenu,
-  signInGoogle, signOutGoogle, openQuickView, pickQvColor, pickQvSize, addFromQv, toggleMobSearch, scrollCats,
+  signInGoogle, signOutGoogle, signInEmail, signUpEmail, openQuickView, pickQvColor, pickQvSize, addFromQv, toggleMobSearch, scrollCats,
   savePersonalDetails, saveAddressForm, savePrefsForm, saveProfilePatch, deleteAccountNow,
   setEditAddr, renderAccountPage, saveDraft,
   showInvoice, customerOrderAction, openReturnPrompt,

@@ -1,6 +1,21 @@
-import { enforceRateLimit, isAdminEmailConfigured, isPasswordConfigured } from "../lib/auth.js";
+import { enforceRateLimit, isAdminEmailConfigured, isFirebaseConfigured, isPasswordConfigured } from "../lib/auth.js";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "../lib/supabase.js";
 import { addSubscriber, getBanners, getCategories, getCoupons, getSettings } from "../lib/store.js";
+
+let sbGoogleCache = { val: false, ts: 0 };
+async function checkSupabaseGoogleEnabled() {
+  if (!isSupabaseConfigured()) return false;
+  if (Date.now() - sbGoogleCache.ts < 30000) return sbGoogleCache.val;
+  try {
+    const r = await fetch(`${supabaseUrl()}/auth/v1/settings`, { headers: { apikey: supabaseAnonKey() } });
+    if (r.ok) {
+      const d = await r.json();
+      sbGoogleCache = { val: Boolean(d?.external?.google), ts: Date.now() };
+      return sbGoogleCache.val;
+    }
+  } catch {}
+  return sbGoogleCache.val;
+}
 
 export function computeCouponDiscount(coupon, subtotal) {
   if (!coupon || !coupon.active) return { valid: false, discount: 0, message: "Invalid or inactive coupon code." };
@@ -24,12 +39,27 @@ export async function GET() {
   const supabase = isSupabaseConfigured()
     ? { url: supabaseUrl(), anonKey: supabaseAnonKey() }
     : null;
-  const [settings, banners, categories] = await Promise.all([getSettings(), getBanners(), getCategories()]);
+  const firebase = isFirebaseConfigured()
+    ? {
+        apiKey: (process.env.FIREBASE_API_KEY || "").trim(),
+        authDomain: (process.env.FIREBASE_AUTH_DOMAIN || `${process.env.FIREBASE_PROJECT_ID}.firebaseapp.com`).trim(),
+        projectId: (process.env.FIREBASE_PROJECT_ID || "").trim(),
+        appId: (process.env.FIREBASE_APP_ID || "").trim()
+      }
+    : null;
+  const [settings, banners, categories, supabaseGoogleEnabled] = await Promise.all([
+    getSettings(),
+    getBanners(),
+    getCategories(),
+    checkSupabaseGoogleEnabled()
+  ]);
   return Response.json(
     {
       supabase,
+      firebase,
+      supabaseGoogleEnabled,
       razorpayKeyId: process.env.RAZORPAY_KEY_ID || "rzp_test_XXXXXXXXXXXX",
-      adminGoogleEnabled: Boolean(supabase && isAdminEmailConfigured()),
+      adminGoogleEnabled: Boolean((supabaseGoogleEnabled || firebase) && isAdminEmailConfigured()),
       adminPasswordEnabled: isPasswordConfigured(),
       settings,
       banners: banners.filter(b => b.active !== false),

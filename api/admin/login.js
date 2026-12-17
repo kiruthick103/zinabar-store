@@ -6,6 +6,7 @@ import {
   isAdminEmail,
   isAdminEmailConfigured,
   isAuthConfigured,
+  isFirebaseConfigured,
   isPasswordConfigured,
   isSupabaseAuthConfigured,
   sessionCookieHeader,
@@ -22,7 +23,7 @@ export async function GET(request) {
       authenticated: Boolean(identity),
       adminEmail: identity?.email || "",
       role: identity?.role || "guest",
-      googleAdminEnabled: isSupabaseAuthConfigured() && isAdminEmailConfigured(),
+      googleAdminEnabled: (isSupabaseAuthConfigured() || isFirebaseConfigured()) && isAdminEmailConfigured(),
       passwordEnabled: isPasswordConfigured(),
       storage: storageKind()
     },
@@ -53,7 +54,7 @@ export async function POST(request) {
   let adminId = "";
   const token = body?.accessToken || body?.idToken;
   if (token) {
-    if (!isSupabaseAuthConfigured() || !isAdminEmailConfigured()) {
+    if ((!isSupabaseAuthConfigured() && !isFirebaseConfigured()) || !isAdminEmailConfigured()) {
       return Response.json({ error: "Google admin login is not configured." }, { status: 503 });
     }
     try {

@@ -1,0 +1,184 @@
+/* ZINABAR — Dark Baroque, Dutch Golden Age Oil-Painting Theme
+ * Centralized tokens, typography, and split-tone chiaroscuro primitives.
+ */
+
+@font-face {
+  font-family: 'The Cathedral';
+  src: url('/fonts/the-cathedral.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-002F, U+003A-007E, U+2013-201D, U+2026;
+}
+@font-face {
+  font-family: 'Traditio';
+  src: url('/fonts/traditio.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-002F, U+003A-007E, U+2013-201D, U+2026;
+}
+@font-face {
+  font-family: 'Bladge';
+  src: url('/fonts/bladge.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-002F, U+003A-007E, U+2013-201D, U+2026;
+}
+@font-face {
+  font-family: 'Plain Black Normal';
+  src: url('/fonts/plain-black.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-002F, U+003A-007E, U+2013-201D, U+2026;
+}
+@font-face {
+  font-family: 'Iceland Winterstorm';
+  src: url('/fonts/iceland-winterstorm.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-002F, U+003A-007E, U+2013-201D, U+2026;
+}
+@font-face {
+  font-family: 'Gothic Whimsy';
+  src: url('/fonts/black-chancery.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-002F, U+003A-007E, U+2013-201D, U+2026;
+}
+
+:root {
+  /* Core Palette Tokens */
+  --bg: #12100E;
+  --surface: #1B1714;
+  --surface-2: #241E19;
+  --text: #F3EDC8;
+  --text-muted: #B9B08A;
+  --accent: #8E1B1B;
+  --accent-hover: #A82424;
+  --gold: #B8975A;
+  --success: #6F7F3E;
+  --error: #C0392B;
+
+  /* Split-Tone Charcoal & Oxblood / Candlelight Surfaces */
+  --oxblood-surface: #220D0D;
+  --split-backdrop: linear-gradient(90deg, rgba(18, 16, 14, 0.96) 0%, rgba(27, 23, 20, 0.94) 49.5%, rgba(42, 13, 13, 0.95) 50.5%, rgba(27, 13, 12, 0.96) 100%);
+  --candlelight: radial-gradient(ellipse 75% 55% at 50% 0%, rgba(184, 151, 90, 0.11) 0%, rgba(142, 27, 27, 0.06) 45%, transparent 75%);
+  --header-bg: rgba(18, 16, 14, 0.92);
+  --overlay-bg: rgba(10, 8, 7, 0.80);
+
+  /* Contrast-Safe Borders, Badges & Validation Tones */
+  --line: color-mix(in srgb, var(--gold) 26%, transparent);
+  --line-strong: color-mix(in srgb, var(--gold) 52%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 55%, var(--gold));
+  --accent-glow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent);
+  --success-text: color-mix(in srgb, var(--success) 52%, var(--text));
+  --error-text: color-mix(in srgb, var(--error) 56%, var(--text));
+  --shadow: 0 12px 32px rgba(4, 3, 2, 0.55);
+  --shadow-lift: 0 18px 40px rgba(4, 3, 2, 0.72), 0 0 0 1px var(--line-strong);
+
+  /* Alias Tokens for Shared Primitives */
+  --card: var(--surface);
+  --strip: var(--surface-2);
+  --ink: var(--text);
+  --red: var(--accent);
+  --muted: var(--text-muted);
+  --soft: var(--surface-2);
+  --green: var(--success-text);
+  --rad: 12px;
+
+  /* Typography Variables */
+  --font-logo: 'The Cathedral', 'Traditio', Georgia, serif;
+  --font-heading: 'Traditio', 'The Cathedral', Georgia, serif;
+  --font-product: 'Bladge', 'Cormorant Garamond', Georgia, serif;
+  --font-label: 'Plain Black Normal', 'Inter', system-ui, sans-serif;
+  --font-banner: 'Iceland Winterstorm', 'Traditio', Georgia, serif;
+  --font-deco: 'Gothic Whimsy', 'The Cathedral', Georgia, serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Subtle Oil-Canvas Grain Overlay (< 5% opacity) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0.038;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Visible Gold Focus Rings */
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Shared Baroque Primitives */
+.zn-star-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--gold);
+  margin: 6px 0;
+}
+.zn-star-divider::before,
+.zn-star-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line-strong), transparent);
+}
+.zn-star-orn {
+  font-size: 13px;
+  letter-spacing: 0.25em;
+  color: var(--gold);
+  font-family: var(--font-body);
+}
+
+.zn-split-mark {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-logo);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  text-transform: none;
+}
+.zn-split-mark .zn-left { color: var(--text); }
+.zn-split-mark .zn-right {
+  color: color-mix(in srgb, var(--accent-hover) 82%, var(--text));
+  text-shadow: 0 1px 12px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.zn-substore {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.zn-substore i { font-style: normal; color: var(--gold); }
+
+@keyframes znFadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.zn-fade { animation: znFadeUp 0.5s ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

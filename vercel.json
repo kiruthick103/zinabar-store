@@ -95,6 +95,22 @@
     {
       "source": "/api/admin/inbox",
       "destination": "/api/admin/subscribers?res=inbox"
+    },
+    {
+      "source": "/theme.css",
+      "destination": "/public/theme.css"
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "destination": "/public/manifest.webmanifest"
+    },
+    {
+      "source": "/fonts/:path*",
+      "destination": "/public/fonts/:path*"
+    },
+    {
+      "source": "/art/:path*",
+      "destination": "/public/art/:path*"
     }
   ]
 }

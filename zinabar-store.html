@@ -58,8 +58,9 @@ header{position:sticky;top:0;z-index:20;background:rgba(250,249,246,.95);backdro
 .hd-search{flex:1 1 100%;order:5;display:none}
 .hd-search.open{display:block;padding-top:4px}
 #q{width:100%;border-radius:999px;padding:10px 16px;font-size:15px;background:#fff}
-.hd-actions{display:flex;align-items:center;gap:4px}
-.icon-btn{background:transparent;border:1px solid transparent;border-radius:999px;padding:0 10px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;position:relative}
+.hd-actions{display:flex;align-items:center;gap:2px}
+.icon-btn{background:transparent;border:1px solid transparent;border-radius:999px;padding:0 7px;min-width:40px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:14px;position:relative}
+.adm-top-link{text-decoration:none;font-size:12px;font-weight:600;border:1px solid var(--line);padding:0 10px}
 .icon-btn:hover{background:var(--strip)}
 .icon-count{font-size:12px;font-weight:600;background:var(--ink);color:#fff;border-radius:999px;min-width:20px;height:20px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center}
 .icon-count.red-dot{background:var(--red)}
@@ -321,6 +322,7 @@ footer{background:var(--ink);color:#fff;padding:36px 4vw 24px}
       <input id="q" type="search" placeholder="Search tees, cargos, hoodies..." aria-label="Search products">
     </div>
     <div class="hd-actions">
+      <a href="/admin" class="icon-btn adm-top-link" aria-label="Admin portal">Admin</a>
       <button type="button" class="icon-btn" id="mobSearchBtn" aria-label="Toggle search" aria-expanded="false" onclick="toggleMobSearch()">🔍</button>
       <div class="prof-wrap" id="profWrap">
         <button type="button" class="icon-btn" id="authBtn" onclick="toggleProfMenu()" aria-haspopup="true" aria-expanded="false" aria-label="Account profile">👤</button>

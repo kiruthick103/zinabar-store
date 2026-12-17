@@ -1,4 +1,4 @@
-import { isFirebaseConfigured, verifyFirebaseToken } from "../lib/auth.js";
+import { isFirebaseConfigured, requireAdmin, verifyFirebaseToken } from "../lib/auth.js";
 import { getItems, getOrders, getReviews, saveReviews } from "../lib/store.js";
 
 function summarize(list) {
@@ -8,7 +8,14 @@ function summarize(list) {
 }
 
 export async function GET(request) {
-  const pid = new URL(request.url).searchParams.get("productId");
+  const sp = new URL(request.url).searchParams;
+  if (sp.get("admin") === "1") {
+    const denied = requireAdmin(request);
+    if (denied) return denied;
+    const reviews = await getReviews();
+    return Response.json({ reviews }, { headers: { "Cache-Control": "no-store" } });
+  }
+  const pid = sp.get("productId");
   const all = await getReviews();
   if (pid) {
     const reviews = all.filter(r => String(r.productId) === String(pid));
@@ -84,4 +91,15 @@ export async function POST(request) {
     { review, reviews: productReviews, summary: summarize(productReviews) },
     { status: 201, headers: { "Cache-Control": "no-store" } }
   );
+}
+
+export async function DELETE(request) {
+  const denied = requireAdmin(request);
+  if (denied) return denied;
+  const id = new URL(request.url).searchParams.get("id");
+  if (!id) return Response.json({ error: "Missing review id" }, { status: 400 });
+  const reviews = await getReviews();
+  const next = reviews.filter(r => String(r.id) !== String(id));
+  await saveReviews(next);
+  return Response.json({ reviews: next }, { headers: { "Cache-Control": "no-store" } });
 }

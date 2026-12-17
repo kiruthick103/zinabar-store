@@ -1,4 +1,4 @@
-import { isAuthConfigured, isAdminAuthenticated, isAdminEmailConfigured, isFirebaseConfigured, isPasswordConfigured } from "../../lib/auth.js";
+import { clearCookieHeader, isAuthConfigured, isAdminAuthenticated, isAdminEmailConfigured, isFirebaseConfigured, isPasswordConfigured } from "../../lib/auth.js";
 import { storageKind } from "../../lib/store.js";
 
 export async function GET(request) {
@@ -11,5 +11,18 @@ export async function GET(request) {
       storage: storageKind()
     },
     { headers: { "Cache-Control": "no-store" } }
+  );
+}
+
+export async function POST(request) {
+  return Response.json(
+    { ok: true },
+    {
+      status: 200,
+      headers: {
+        "Set-Cookie": clearCookieHeader(request),
+        "Cache-Control": "no-store"
+      }
+    }
   );
 }

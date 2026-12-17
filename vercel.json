@@ -11,6 +11,14 @@
     {
       "source": "/admin",
       "destination": "/api/admin/page"
+    },
+    {
+      "source": "/api/admin/reviews",
+      "destination": "/api/reviews?admin=1"
+    },
+    {
+      "source": "/api/admin/logout",
+      "destination": "/api/admin/session"
     }
   ]
 }

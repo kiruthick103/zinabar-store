@@ -40,7 +40,7 @@ a{color:inherit;font-size:13px}
 </head>
 <body>
 <main class="box">
-  <h1>ZINABAR Admin</h1>
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><svg viewBox="0 0 36 36" width="28" height="28" style="display:block;flex:none" aria-hidden="true"><rect x="2" y="2" width="32" height="32" rx="3" fill="#141414" stroke="#FFFFFF" stroke-width="1"/><polygon points="2,20 34,9 34,34 2,34" fill="#C41C26"/><rect x="4" y="4" width="16" height="12" fill="#FFFFFF" transform="rotate(-5 12 10)"/><polygon points="20,3 33,6 31,17 18,14" fill="#141414" stroke="#FFFFFF" stroke-width="0.8"/><path d="M10 10h16l-10 16h11" fill="none" stroke="#141414" stroke-width="5.8" stroke-linecap="square" stroke-linejoin="miter"/><path d="M10 10h16l-10 16h11" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter"/></svg><h1 style="margin:0">ZINABAR Admin</h1></div>
   <p style="margin:0 0 12px;color:#595959">Admin-role sign-in required. Redirects to <b>/admin/analytics</b>.</p>
   ${!configured ? `<p class="err">Server authentication is not configured. Set <code>SUPABASE_URL</code>, <code>SUPABASE_ANON_KEY</code>, and <code>ADMIN_EMAIL</code> in Vercel.</p>` : `
     ${googleEnabled ? `<button type="button" id="gBtn" class="google">Sign in with Admin Google Account</button>` : ""}
@@ -224,7 +224,7 @@ th{background:var(--soft);font-size:11px;text-transform:uppercase;letter-spacing
 </head>
 <body>
 <header>
-  <a class="logo" href="/admin/analytics">ZINABAR ADMIN</a>
+  <a class="logo" href="/admin/analytics" style="display:inline-flex;align-items:center;gap:8px"><svg viewBox="0 0 36 36" width="28" height="28" style="display:block;flex:none" aria-hidden="true"><rect x="2" y="2" width="32" height="32" rx="3" fill="#141414" stroke="#FFFFFF" stroke-width="1"/><polygon points="2,20 34,9 34,34 2,34" fill="#C41C26"/><rect x="4" y="4" width="16" height="12" fill="#FFFFFF" transform="rotate(-5 12 10)"/><polygon points="20,3 33,6 31,17 18,14" fill="#141414" stroke="#FFFFFF" stroke-width="0.8"/><path d="M10 10h16l-10 16h11" fill="none" stroke="#141414" stroke-width="5.8" stroke-linecap="square" stroke-linejoin="miter"/><path d="M10 10h16l-10 16h11" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter"/></svg><span>ZINABAR ADMIN</span></a>
   <span class="badge live">ROLE: ${identity?.role || "admin"} · ${identity?.email || "admin"}</span>
   <span class="muted">DB: <b>${storage}</b></span>
   <a href="/" target="_blank" style="text-decoration:none;border:1px solid #ccc;padding:6px 10px;border-radius:2px">View Store ↗</a>

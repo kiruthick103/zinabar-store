@@ -596,7 +596,7 @@ function openAccountTab(tab = "details") {
 }
 
 let slideIdx = 0, slideTimer = null;
-let fbConfig = null, fbAuth = null, fbUser = null;
+let fbConfig = null, fbAuth = null, fbUser = null, isAdminUser = false;
 
 const total = p => Object.values(p.sizes || {}).reduce((a, b) => a + b, 0);
 const off = p => Math.max(0, Math.round((1 - p.price / p.mrp) * 100));
@@ -1369,7 +1369,7 @@ async function renderAccountPage() {
     ${fbUser ? `<div class="user-card">
       ${(profileData?.photo || fbUser.photoURL) ? `<img src="${esc(profileData?.photo || fbUser.photoURL)}" alt="">` : ""}
       <div style="flex:1"><b>${esc(profileData?.name || fbUser.displayName || "ZINABAR Member")}</b><div class="card-meta">${esc(fbUser.email || "")}</div></div>
-      <button type="button" onclick="signOutGoogle()">Logout</button>
+      <div class="row" style="margin:0">${isAdminUser ? '<a class="cta" href="/admin/analytics" style="text-decoration:none;display:inline-flex;align-items:center">Admin Analytics ↗</a>' : ""}<button type="button" onclick="signOutGoogle()">Logout</button></div>
     </div>` : ""}
     <div class="acc-tabs" role="tablist">${tabs.map(([id, label]) => `<button type="button" role="tab" aria-selected="${accTab === id}" class="acc-tab ${accTab === id ? "on" : ""}" onclick="openAccountTab('${id}')">${label}</button>`).join("")}</div>
     ${tabBody}
@@ -1390,6 +1390,7 @@ function renderProfMenu() {
   btn.innerHTML = `${pic ? `<img class="prof-av" src="${esc(pic)}" alt="">` : "👤"} <span>${esc(first)}</span> ▾`;
   btn.onclick = () => toggleProfMenu();
   menu.innerHTML = `
+    ${isAdminUser ? '<button type="button" onclick="location.href=\'/admin/analytics\'"><b>Admin Analytics ↗</b></button>' : ""}
     <button type="button" onclick="openAccountTab('details')">Profile</button>
     <button type="button" onclick="openAccountTab('orders')">Orders (${orders.length})</button>
     <button type="button" onclick="openAccountTab('wishlist')">Wishlist (${wish.filter(find).length})</button>
@@ -1822,13 +1823,51 @@ async function initAuth() {
     fbAuth = { mod: authMod, instance: authMod.getAuth(app) };
     authMod.onAuthStateChanged(fbAuth.instance, async user => {
       fbUser = user;
-      if (user) await loadProfile();
-      else profileData = null;
+      if (user) {
+        await Promise.all([loadProfile(), syncAdminSession(user, false)]);
+      } else {
+        profileData = null;
+        isAdminUser = false;
+      }
       renderProfMenu();
       if (location.pathname.startsWith("/account") || location.hash.startsWith("#account")) renderAccountPage();
       if (bagDrawer.open) openBag();
     });
   } catch {}
+}
+
+async function syncAdminSession(user, forceAttempt = false) {
+  if (!user) { isAdminUser = false; return false; }
+  try {
+    const sRes = await fetch("/api/admin/session");
+    if (sRes.ok) {
+      const sData = await sRes.json().catch(() => ({}));
+      if (sData.authenticated) {
+        if (!user.email || !sData.adminEmail || sData.adminEmail.toLowerCase() === user.email.toLowerCase()) {
+          isAdminUser = true;
+          return true;
+        }
+      }
+    }
+    const checkedKey = "zinabar_admin_checked";
+    if (!forceAttempt && sessionStorage.getItem(checkedKey) === user.uid) {
+      isAdminUser = false;
+      return false;
+    }
+    const idToken = await user.getIdToken();
+    const lRes = await fetch("/api/admin/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ idToken })
+    });
+    sessionStorage.setItem(checkedKey, user.uid);
+    if (lRes.ok) {
+      isAdminUser = true;
+      return true;
+    }
+  } catch {}
+  isAdminUser = false;
+  return false;
 }
 
 async function signInGoogle(opts = {}) {
@@ -1840,7 +1879,13 @@ async function signInGoogle(opts = {}) {
   }
   try {
     const provider = new fbAuth.mod.GoogleAuthProvider();
-    await fbAuth.mod.signInWithPopup(fbAuth.instance, provider);
+    const cred = await fbAuth.mod.signInWithPopup(fbAuth.instance, provider);
+    const adminOk = await syncAdminSession(cred.user, true);
+    renderProfMenu();
+    if (adminOk && !opts.reopenBag) {
+      location.href = "/admin/analytics";
+      return;
+    }
     if (opts.reopenBag) openBag();
     else if (opts.goAccount) openAccountTab("details");
   } catch (err) {
@@ -1851,8 +1896,12 @@ async function signInGoogle(opts = {}) {
 }
 
 async function signOutGoogle() {
+  try { sessionStorage.removeItem("zinabar_admin_checked"); } catch {}
+  if (isAdminUser) {
+    try { await fetch("/api/admin/logout", { method: "POST" }); } catch {}
+  }
   if (fbAuth) await fbAuth.mod.signOut(fbAuth.instance);
-  fbUser = null; profileData = null;
+  fbUser = null; profileData = null; isAdminUser = false;
   renderProfMenu();
   if (location.pathname.startsWith("/account") || location.hash.startsWith("#account")) renderAccountPage();
   if (bagDrawer.open) openBag();

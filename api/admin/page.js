@@ -2,8 +2,8 @@ import {
   getAdminIdentity,
   isAuthConfigured,
   isAdminEmailConfigured,
-  isFirebaseConfigured,
-  isPasswordConfigured
+  isPasswordConfigured,
+  isSupabaseAuthConfigured
 } from "../../lib/auth.js";
 import { CATS, SUBCATS, storageKind } from "../../lib/store.js";
 
@@ -41,7 +41,7 @@ a{color:inherit;font-size:13px}
 <main class="box">
   <h1>ZINABAR Admin</h1>
   <p style="margin:0 0 12px;color:#595959">Admin-role sign-in required. Redirects to <b>/admin/analytics</b>.</p>
-  ${!configured ? `<p class="err">Server authentication is not configured. Set <code>FIREBASE_PROJECT_ID</code>, <code>FIREBASE_API_KEY</code>, and <code>ADMIN_EMAIL</code> in Vercel.</p>` : `
+  ${!configured ? `<p class="err">Server authentication is not configured. Set <code>SUPABASE_URL</code>, <code>SUPABASE_ANON_KEY</code>, and <code>ADMIN_EMAIL</code> in Vercel.</p>` : `
     ${googleEnabled ? `<button type="button" id="gBtn" class="google">Sign in with Admin Google Account</button>` : ""}
     ${googleEnabled && passwordEnabled ? `<div class="sep">or</div>` : ""}
     ${passwordEnabled ? `<form id="lf">
@@ -66,25 +66,45 @@ if(lf){
     location.href=data.redirect||"/admin/analytics";
   };
 }
-if(gBtn){
-  gBtn.onclick=async()=>{
-    msg.textContent="Connecting to Google...";
-    try{
-      const cfg=await (await fetch("/api/config")).json();
-      if(!cfg.firebase){msg.textContent="Firebase client config missing.";return}
-      const [{initializeApp},{getAuth,GoogleAuthProvider,signInWithPopup}]=await Promise.all([
-        import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
-        import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js")
-      ]);
-      const auth=getAuth(initializeApp(cfg.firebase));
-      const cred=await signInWithPopup(auth,new GoogleAuthProvider());
-      const idToken=await cred.user.getIdToken();
-      const res=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken})});
-      const data=await res.json().catch(()=>({}));
-      if(!res.ok){msg.textContent=data.error||"Access denied.";return}
-      location.href=data.redirect||"/admin/analytics";
-    }catch(err){msg.textContent=err?.message||"Google sign-in failed."}
-  };
+async function exchangeSupabaseSession(sb) {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session?.access_token) return false;
+  msg.textContent = "Verifying admin role...";
+  const res = await fetch("/api/admin/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ accessToken: session.access_token })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { msg.textContent = data.error || "Access denied for this Google account."; return false; }
+  location.href = data.redirect || "/admin/analytics";
+  return true;
+}
+if (gBtn) {
+  (async () => {
+    try {
+      const cfg = await (await fetch("/api/config")).json();
+      if (!cfg.supabase) return;
+      const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+      const sb = createClient(cfg.supabase.url, cfg.supabase.anonKey);
+      if (location.hash.includes("access_token") || location.search.includes("code=")) {
+        await new Promise(r => setTimeout(r, 300));
+        await exchangeSupabaseSession(sb);
+      }
+      gBtn.onclick = async () => {
+        msg.textContent = "Redirecting to Google...";
+        const ok = await exchangeSupabaseSession(sb);
+        if (ok) return;
+        const { error } = await sb.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo: location.origin + "/admin/analytics" }
+        });
+        if (error) msg.textContent = error.message;
+      };
+    } catch (err) {
+      msg.textContent = err?.message || "Could not initialize Supabase Auth.";
+    }
+  })();
 }
 </script>` : ""}
 </body>
@@ -104,7 +124,6 @@ function adminHtml(identity, initialTab = "analytics") {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ZINABAR Admin | ${safeTab}</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css">
 <style>
 :root{--ink:#141414;--soft:#F6F5F3;--red:#C41C26;--muted:#595959;--line:#e5e5e5;--green:#157347}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -114,14 +133,15 @@ header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 4vw;
 .tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 4vw;background:var(--soft);border-bottom:1px solid var(--line)}
 .tab{background:#fff;border:1px solid #ccc;padding:7px 13px;border-radius:2px;font-weight:700;cursor:pointer;font-size:13px}
 .tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
-.kpi{background:var(--soft);padding:12px 14px;border-left:4px solid var(--ink)}
+.wrap{padding:18px 4vw;max-width:1280px;margin:0 auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--soft);padding:14px 16px;border-left:4px solid var(--ink)}
 .kpi.live{border-left-color:var(--red)}
-.kpi b{display:block;font-size:21px}.kpi small{color:var(--muted);font-size:11px;text-transform:uppercase}
-.wrap{padding:18px 4vw;max-width:1360px;margin:0 auto}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px}
-.box{background:var(--soft);padding:16px;border-radius:2px;border:1px solid var(--line);margin-bottom:14px}
-h2{margin:0 0 10px;text-transform:uppercase;font-size:16px;letter-spacing:.02em}
+.kpi b{display:block;font-size:24px;line-height:1.15}.kpi small{color:var(--muted);font-size:11px;text-transform:uppercase}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:16px}
+.box{background:var(--soft);padding:16px;border-radius:2px;border:1px solid var(--line);margin-bottom:16px}
+.card-panel{background:#fff;border:1px solid var(--line);padding:16px;border-radius:2px}
+h2{margin:0 0 10px;text-transform:uppercase;font-size:15px;letter-spacing:.02em}
 h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;color:var(--muted)}
 input,select,textarea,button{font:inherit;padding:7px 10px;border:1px solid #c6c6c6;border-radius:2px;background:#fff}
 button{cursor:pointer}
@@ -134,7 +154,7 @@ button{cursor:pointer}
 .field label{display:block;font-size:11px;font-weight:700;margin-bottom:3px;text-transform:uppercase;color:#333}
 .field input,.field select,.field textarea{width:100%}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.table-wrap{overflow-x:auto;border:1px solid var(--line);background:#fff;margin-bottom:14px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);background:#fff;margin-bottom:10px}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 th{background:var(--soft);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
@@ -147,9 +167,10 @@ th{background:var(--soft);font-size:11px;text-transform:uppercase;letter-spacing
 .ph-item img{width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--soft);display:block;margin-bottom:4px}
 .ph-acts{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
 .size-row{display:grid;grid-template-columns:1fr 80px 34px;gap:6px;margin-bottom:6px;align-items:center}
-.chart-box{background:#fff;border:1px solid var(--line);padding:14px;border-radius:2px}
-.chart-box canvas{max-height:240px}
-#mapBox{height:320px;border:1px solid var(--line);border-radius:2px;background:#eceae5}
+.chart-wrap{position:relative;height:250px}
+.funnel-row{display:grid;grid-template-columns:130px 1fr 56px;gap:10px;align-items:center;margin-bottom:8px;font-size:13px}
+.funnel-bar{height:12px;background:#eceae5;border-radius:99px;overflow:hidden}
+.funnel-fill{height:100%;background:var(--ink)}
 .pill-live{display:inline-flex;align-items:center;gap:6px;background:#e8f5ee;color:var(--green);padding:3px 9px;border-radius:99px;font-weight:700;font-size:12px}
 .dot-live{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
@@ -159,35 +180,32 @@ th{background:var(--soft);font-size:11px;text-transform:uppercase;letter-spacing
 <header>
   <a class="logo" href="/admin/analytics">ZINABAR ADMIN</a>
   <span class="badge live">ROLE: ${identity?.role || "admin"} · ${identity?.email || "admin"}</span>
-  <span class="muted">Store: <b>${storage}</b></span>
+  <span class="muted">DB: <b>${storage}</b></span>
   <a href="/" target="_blank" style="text-decoration:none;border:1px solid #ccc;padding:6px 10px;border-radius:2px">View Store ↗</a>
   <button type="button" id="logoutBtn">Logout</button>
 </header>
 
 <nav class="tabs" role="tablist">
-  <button type="button" class="tab" data-tab="analytics" onclick="switchTab('analytics')">Live Analytics</button>
+  <button type="button" class="tab" data-tab="analytics" onclick="switchTab('analytics')">Analytics</button>
   <button type="button" class="tab" data-tab="products" onclick="switchTab('products')">Products</button>
   <button type="button" class="tab" data-tab="categories" onclick="switchTab('categories')">Categories</button>
   <button type="button" class="tab" data-tab="orders" onclick="switchTab('orders')">Orders</button>
   <button type="button" class="tab" data-tab="customers" onclick="switchTab('customers')">Customers</button>
   <button type="button" class="tab" data-tab="marketing" onclick="switchTab('marketing')">Coupons, Banners &amp; Reviews</button>
-  <button type="button" class="tab" data-tab="settings" onclick="switchTab('settings')">Settings &amp; Audit Log</button>
+  <button type="button" class="tab" data-tab="settings" onclick="switchTab('settings')">Settings &amp; Audit</button>
 </nav>
 
 <main class="wrap">
-  <!-- ANALYTICS TAB -->
+  <!-- SIMPLE 6-SECTION ANALYTICS (/admin/analytics) -->
   <section id="tab-analytics">
     <div class="row" style="justify-content:space-between;margin-bottom:14px">
       <div class="row">
-        <span class="pill-live"><span class="dot-live"></span> Live Now (<span id="livePulseCount">0</span>)</span>
-        <select id="anRange" onchange="toggleCustomDates();loadAnalytics()">
+        <span class="pill-live"><span class="dot-live"></span> <span id="rtStatus">Realtime</span></span>
+        <select id="anRange" onchange="loadAnalytics()">
           <option value="today">Today</option>
           <option value="7d" selected>Last 7 days</option>
           <option value="30d">Last 30 days</option>
-          <option value="custom">Custom range</option>
         </select>
-        <input type="date" id="anFrom" hidden onchange="loadAnalytics()">
-        <input type="date" id="anTo" hidden onchange="loadAnalytics()">
       </div>
       <div class="row">
         <button type="button" onclick="loadAnalytics()">Refresh</button>
@@ -195,55 +213,56 @@ th{background:var(--soft);font-size:11px;text-transform:uppercase;letter-spacing
       </div>
     </div>
 
+    <!-- 1. Four Number Cards -->
     <section class="kpis">
-      <div class="kpi live"><b id="akLive">0</b><small>Live Visitors Now</small></div>
-      <div class="kpi"><b id="akRev">₹0</b><small>Revenue</small></div>
-      <div class="kpi"><b id="akOrders">0</b><small>Orders</small></div>
-      <div class="kpi"><b id="akConv">0%</b><small>Conversion Rate</small></div>
-      <div class="kpi"><b id="akAov">₹0</b><small>Avg Order Value</small></div>
-      <div class="kpi"><b id="akAbandon">0</b><small>Abandoned Carts</small></div>
+      <div class="kpi live"><b id="akVisitors">0</b><small>Visitors now (5m)</small></div>
+      <div class="kpi"><b id="akOrders">0</b><small>Orders today</small></div>
+      <div class="kpi"><b id="akRev">₹0</b><small>Revenue today</small></div>
+      <div class="kpi"><b id="akCarts">0</b><small>Items in carts now</small></div>
     </section>
 
-    <div class="cards" style="margin-bottom:14px">
-      <div class="box">
-        <h2>Live Visitors Now</h2>
-        <div class="table-wrap" style="max-height:240px">
-          <table><thead><tr><th>Visitor</th><th>Viewing</th><th>Device / Browser</th><th>City / State</th><th>Active</th></tr></thead><tbody id="anLiveBody"></tbody></table>
+    <!-- 2. Line Chart (7d / 30d toggle) -->
+    <section class="card-panel" style="margin-bottom:16px">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <h2 style="margin:0">Revenue &amp; Orders Trend</h2>
+        <div class="row" style="margin:0">
+          <button type="button" id="btnLine7" class="btn sm" onclick="setLineDays(7)">7 days</button>
+          <button type="button" id="btnLine30" class="sm" onclick="setLineDays(30)">30 days</button>
         </div>
       </div>
-      <div class="box">
-        <h2>Active &amp; Abandoned Carts</h2>
-        <div class="table-wrap" style="max-height:240px">
-          <table><thead><tr><th>Shopper</th><th>City</th><th>Items</th><th>Value</th><th>Status</th></tr></thead><tbody id="anCartsBody"></tbody></table>
-        </div>
-      </div>
-    </div>
+      <div class="chart-wrap"><canvas id="chTrend"></canvas></div>
+    </section>
 
-    <div class="cards" style="margin-bottom:14px">
-      <div class="chart-box"><h3>Sales Over Time (₹)</h3><canvas id="chSales"></canvas></div>
-      <div class="chart-box"><h3>Conversion Funnel</h3><canvas id="chFunnel"></canvas></div>
-      <div class="chart-box"><h3>Top Products</h3><canvas id="chProducts"></canvas></div>
-      <div class="chart-box"><h3>Top Categories &amp; Sub-categories</h3><canvas id="chCats"></canvas></div>
-      <div class="chart-box"><h3>Traffic Sources</h3><canvas id="chSources"></canvas></div>
-      <div class="box" style="margin:0">
-        <h3>Low-Stock Alerts (&le; 5 units)</h3>
-        <div class="table-wrap" style="max-height:220px;margin:0">
-          <table><thead><tr><th>Product</th><th>Category</th><th>Left</th><th>Action</th></tr></thead><tbody id="anLowStock"></tbody></table>
-        </div>
-      </div>
-    </div>
-
+    <!-- 3. Live Activity Feed + 4. Top 5 Products -->
     <div class="cards">
-      <div class="box">
-        <h2>Visitors &amp; Orders by City / State</h2>
-        <div id="mapBox"></div>
-      </div>
-      <div class="box">
-        <h2>Live Activity Feed</h2>
-        <div class="table-wrap" style="max-height:320px;margin:0">
-          <table><thead><tr><th>Time</th><th>Shopper</th><th>Event</th><th>Product / Page</th><th>City</th></tr></thead><tbody id="anFeed"></tbody></table>
+      <section class="card-panel">
+        <h2>Live Activity Feed (Latest 20)</h2>
+        <div class="table-wrap" style="max-height:300px;margin:0">
+          <table><thead><tr><th>Time</th><th>Activity</th></tr></thead><tbody id="anFeed"></tbody></table>
         </div>
-      </div>
+      </section>
+
+      <section class="card-panel">
+        <h2>Top 5 Products</h2>
+        <div class="table-wrap" style="margin:0">
+          <table><thead><tr><th>Product</th><th>Views</th><th>Orders</th><th>Revenue</th></tr></thead><tbody id="anTopProds"></tbody></table>
+        </div>
+      </section>
+    </div>
+
+    <!-- 5. Simple Funnel + 6. State-wise Orders -->
+    <div class="cards">
+      <section class="card-panel">
+        <h2>Conversion Funnel</h2>
+        <div id="anFunnel"></div>
+      </section>
+
+      <section class="card-panel">
+        <h2>Orders by State</h2>
+        <div class="table-wrap" style="max-height:260px;margin:0">
+          <table><thead><tr><th>State</th><th>Orders</th><th>Revenue</th></tr></thead><tbody id="anStates"></tbody></table>
+        </div>
+      </section>
     </div>
   </section>
 
@@ -273,7 +292,7 @@ th{background:var(--soft);font-size:11px;text-transform:uppercase;letter-spacing
             </div>
             <div id="priceCalc" class="muted" style="margin-bottom:10px"></div>
             <h3>Product Pictures (max 6)</h3>
-            <div id="dropZone" class="dropzone" onclick="$('imgFile').click()">Drop photos here or click to upload · <span class="muted">First photo = main, second = hover</span><input id="imgFile" type="file" accept="image/*" multiple hidden></div>
+            <div id="dropZone" class="dropzone" onclick="$('imgFile').click()">Drop photos here or click to upload<input id="imgFile" type="file" accept="image/*" multiple hidden></div>
             <div class="row"><input id="imgUrlInput" style="flex:1" placeholder="Paste https://... or /collections/..."><button type="button" onclick="addImgUrl()">Add URL</button></div>
             <div class="photo-grid" id="photoGrid"></div>
             <h3 style="margin-top:12px">Sizes &amp; Stock</h3>
@@ -295,11 +314,10 @@ th{background:var(--soft);font-size:11px;text-transform:uppercase;letter-spacing
 
         <div class="box">
           <h2>Bulk Product Upload (CSV or JSON)</h2>
-          <p class="muted" style="margin:0 0 8px">Upload CSV with columns: <code>name,cat,subcat,audience,mrp,price,sizes,imgs,fabric,desc</code> (where <code>sizes</code> is e.g. <code>S:4;M:6;L:5</code>) or a JSON array.</p>
-          <textarea id="bulkInput" rows="4" style="width:100%" placeholder="name,cat,subcat,audience,mrp,price,sizes&#10;Sample Tee,Oversized Tees,Plain,Unisex,999,449,S:5;M:8;L:5"></textarea>
+          <textarea id="bulkInput" rows="3" style="width:100%" placeholder="name,cat,subcat,audience,mrp,price,sizes"></textarea>
           <div class="row" style="margin-top:8px">
             <input type="file" id="bulkFile" accept=".csv,.json">
-            <button type="button" class="btn" onclick="submitBulkUpload()">Import Products</button>
+            <button type="button" class="btn" onclick="submitBulkUpload()">Import</button>
             <span id="bulkMsg" class="muted"></span>
           </div>
         </div>
@@ -333,7 +351,7 @@ th{background:var(--soft);font-size:11px;text-transform:uppercase;letter-spacing
       <div class="row" style="margin-bottom:12px">
         <input id="newCatName" placeholder="New category name">
         <button type="button" class="btn" onclick="addCategoryItem()">Add Category</button>
-        <button type="button" class="btn" onclick="saveCategoriesServer()">Save All Category Changes</button>
+        <button type="button" class="btn" onclick="saveCategoriesServer()">Save All Changes</button>
         <span id="catSaveMsg" class="muted"></span>
       </div>
       <div id="catManagerList"></div>
@@ -378,7 +396,7 @@ th{background:var(--soft);font-size:11px;text-transform:uppercase;letter-spacing
       </div>
 
       <div class="box">
-        <h2>Promo &amp; Announcement Banners</h2>
+        <h2>Promo Banners</h2>
         <form onsubmit="createBanner(event)" style="margin-bottom:12px">
           <div class="grid2">
             <select id="bnSlot"><option value="promo">Promo Card</option><option value="top">Top Bar</option><option value="hero">Hero Slide</option></select>
@@ -413,8 +431,8 @@ th{background:var(--soft);font-size:11px;text-transform:uppercase;letter-spacing
           <div class="field"><label>Store Name</label><input id="stName"></div>
           <div class="field"><label>Free Standard Delivery Above (₹)</label><input id="stFreeMin" type="number" min="0"></div>
           <div class="field"><label>Support Email</label><input id="stEmail" type="email"></div>
-          <div class="field"><label>Support Phone / WhatsApp</label><input id="stPhone"></div>
-          <div class="field"><label>Top Announcement Messages (one per line)</label><textarea id="stAnn" rows="3"></textarea></div>
+          <div class="field"><label>Support Phone</label><input id="stPhone"></div>
+          <div class="field"><label>Announcements (one per line)</label><textarea id="stAnn" rows="3"></textarea></div>
           <label class="row"><input type="checkbox" id="stCod"> Enable Cash on Delivery (COD)</label>
           <button type="submit" class="btn" style="margin-top:10px">Save Settings</button>
           <span id="stMsg" class="muted"></span>
@@ -431,7 +449,6 @@ th{background:var(--soft);font-size:11px;text-transform:uppercase;letter-spacing
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
 <script>
 let CATS = ${catsJson};
 let SUBCATS = ${subcatsJson};
@@ -443,7 +460,7 @@ const tot=p=>Object.values(p.sizes||{}).reduce((a,b)=>a+b,0);
 let items=[], orders=[], reviews=[], subscribers=[], customers=[], coupons=[], banners=[], settings={}, audit=[];
 let imgs=[], colors=[];
 let currentTab = "${safeTab}";
-let liveTimer = null, leafletMap = null, leafletLayer = null, charts = {};
+let analyticsData = null, lineDays = 7, trendChart = null, pollTimer = null, sbClient = null;
 
 async function api(url, opts={}) {
   const res = await fetch(url, opts);
@@ -463,11 +480,10 @@ function switchTab(name, push=true) {
     const dest = name === "analytics" ? "/admin/analytics" : "/admin/" + name;
     if (location.pathname !== dest) history.pushState({}, "", dest);
   }
-  clearInterval(liveTimer);
+  clearInterval(pollTimer);
   if (name === "analytics") {
     loadAnalytics();
-    liveTimer = setInterval(loadAnalytics, 4000);
-    setTimeout(() => leafletMap?.invalidateSize(), 120);
+    pollTimer = setInterval(loadAnalytics, 8000);
   } else if (name === "categories") {
     renderCatManager();
   } else if (name === "customers") {
@@ -481,97 +497,133 @@ window.addEventListener("popstate", () => {
   switchTab(seg, false);
 });
 
-// ---- ANALYTICS ----
-function toggleCustomDates() {
-  const custom = $("anRange").value === "custom";
-  $("anFrom").hidden = !custom; $("anTo").hidden = !custom;
+// ---- SIMPLE 6-SECTION ANALYTICS ----
+function setLineDays(d) {
+  lineDays = d;
+  $("btnLine7").className = d === 7 ? "btn sm" : "sm";
+  $("btnLine30").className = d === 30 ? "btn sm" : "sm";
+  renderTrendChart();
 }
-function analyticsQuery() {
-  const r = $("anRange").value;
-  if (r === "custom") return \`range=custom&from=\${encodeURIComponent($("anFrom").value)}&to=\${encodeURIComponent($("anTo").value)}\`;
-  return \`range=\${encodeURIComponent(r)}\`;
-}
-function exportAnalyticsCsv() { location.href = \`/api/admin/analytics?format=csv&\${analyticsQuery()}\`; }
 
-function drawBar(id, labels, data, label, color="#141414", type="bar") {
-  const ctx = $(id); if (!ctx || !window.Chart) return;
-  if (charts[id]) charts[id].destroy();
-  charts[id] = new Chart(ctx, {
-    type,
-    data: { labels, datasets: [{ label, data, backgroundColor: color, borderColor: color, tension: 0.25 }] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: type === "doughnut" } } }
+function exportAnalyticsCsv() {
+  const r = $("anRange").value;
+  location.href = "/api/admin/analytics?format=csv&range=" + encodeURIComponent(r);
+}
+
+const EV_VERBS = {
+  page_view: "visited",
+  product_view: "viewed",
+  add_to_cart: "added",
+  remove_from_cart: "removed",
+  wishlist: "wishlisted",
+  begin_checkout: "started checkout on",
+  purchase: "purchased"
+};
+
+function formatActivitySentence(e) {
+  const actor = e.user_name || "Guest";
+  const place = e.city ? " from " + e.city : (e.state ? " from " + e.state : "");
+  const verb = EV_VERBS[e.type] || e.type;
+  const target = e.product_name || e.page || "/";
+  const tail = e.type === "add_to_cart" ? " to cart" : (e.type === "remove_from_cart" ? " from cart" : (e.type === "purchase" && e.value ? " (" + rs(e.value) + ")" : ""));
+  return actor + place + " " + verb + " " + target + tail;
+}
+
+function renderTrendChart() {
+  if (!analyticsData || !window.Chart || !$("chTrend")) return;
+  const series = lineDays === 30 ? (analyticsData.series30 || []) : (analyticsData.series7 || []);
+  const labels = series.map(x => x.date.slice(5));
+  const rev = series.map(x => x.revenue);
+  const ord = series.map(x => x.orders);
+  if (trendChart) trendChart.destroy();
+  trendChart = new Chart($("chTrend"), {
+    type: "line",
+    data: {
+      labels,
+      datasets: [
+        { label: "Revenue (₹)", data: rev, borderColor: "#C41C26", backgroundColor: "rgba(196,28,38,.1)", tension: 0.25, yAxisID: "y" },
+        { label: "Orders", data: ord, borderColor: "#141414", backgroundColor: "rgba(20,20,20,.1)", tension: 0.25, yAxisID: "y1" }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { type: "linear", position: "left", beginAtZero: true },
+        y1: { type: "linear", position: "right", beginAtZero: true, grid: { drawOnChartArea: false } }
+      }
+    }
   });
+}
+
+function renderFeedRows(feed) {
+  $("anFeed").innerHTML = (feed || []).slice(0, 20).map(e =>
+    "<tr><td class='muted' style='white-space:nowrap'>" + new Date(e.created_at || Date.now()).toLocaleTimeString("en-IN") + "</td><td>" + esc(formatActivitySentence(e)) + "</td></tr>"
+  ).join("") || "<tr><td colspan='2' class='muted'>No consented visitor events yet.</td></tr>";
 }
 
 async function loadAnalytics() {
   try {
-    const d = await api("/api/admin/analytics?" + analyticsQuery());
+    const r = $("anRange").value;
+    const d = await api("/api/admin/analytics?range=" + encodeURIComponent(r));
+    analyticsData = d;
     const k = d.kpis || {};
-    $("livePulseCount").textContent = k.liveVisitorsCount || 0;
-    $("akLive").textContent = k.liveVisitorsCount || 0;
-    $("akRev").textContent = rs(k.revenue || 0);
-    $("akOrders").textContent = k.ordersCount || 0;
-    $("akConv").textContent = (k.conversionRate || 0) + "%";
-    $("akAov").textContent = rs(k.aov || 0);
-    $("akAbandon").textContent = k.abandonedCarts || 0;
+    // 1. 4 Number Cards
+    $("akVisitors").textContent = k.visitorsNow || 0;
+    $("akOrders").textContent = k.ordersToday || 0;
+    $("akRev").textContent = rs(k.revenueToday || 0);
+    $("akCarts").textContent = k.itemsInCartsNow || 0;
 
-    $("anLiveBody").innerHTML = (d.liveNow || []).map(v => \`<tr>
-      <td><b>\${esc(v.actorName || "Guest")}</b></td>
-      <td>\${esc(v.productName || v.page || "/")}</td>
-      <td>\${esc(v.device || "")} / \${esc(v.browser || "")}</td>
-      <td>\${esc(v.city || "")}, \${esc(v.region || "")}</td>
-      <td>\${Math.max(0, Math.round((Date.now() - v.lastSeen)/1000))}s ago</td>
-    </tr>\`).join("") || '<tr><td colspan="5" class="muted">No visitors active in last 60s.</td></tr>';
+    // 2. Line Chart
+    renderTrendChart();
 
-    $("anCartsBody").innerHTML = (d.activeCarts || []).map(v => {
-      const idleMin = Math.round((Date.now() - v.lastSeen) / 60000);
-      return \`<tr>
-        <td><b>\${esc(v.actorName || "Guest")}</b></td>
-        <td>\${esc(v.city || "")}</td>
-        <td>\${(v.cart||[]).map(c=>esc(c.name)+" ("+esc(c.s)+") ×"+c.n).join(", ")}</td>
-        <td><b>\${rs(v.cartValue || 0)}</b></td>
-        <td><span class="badge \${idleMin >= 5 ? "low" : "live"}">\${idleMin >= 5 ? "Abandoned" : "Active"}</span></td>
-      </tr>\`;
-    }).join("") || '<tr><td colspan="5" class="muted">No active carts right now.</td></tr>';
+    // 3. Live Feed (latest 20)
+    renderFeedRows(d.feed);
 
-    $("anFeed").innerHTML = (d.activityFeed || []).map(e => \`<tr>
-      <td class="muted">\${new Date(e.ts).toLocaleTimeString("en-IN")}</td>
-      <td><b>\${esc(e.actorName || "Guest")}</b></td>
-      <td><span class="badge">\${esc(e.type)}</span></td>
-      <td>\${esc(e.productName || e.page || "")} \${e.value ? "(" + rs(e.value) + ")" : ""}</td>
-      <td>\${esc(e.city || "")}</td>
-    </tr>\`).join("") || '<tr><td colspan="5" class="muted">No consented visitor activity recorded in range yet.</td></tr>';
+    // 4. Top 5 Products
+    $("anTopProds").innerHTML = (d.topProducts || []).map(p =>
+      "<tr><td><b>" + esc(p.name) + "</b></td><td>" + p.views + "</td><td>" + p.orders + "</td><td>" + rs(p.revenue) + "</td></tr>"
+    ).join("") || "<tr><td colspan='4' class='muted'>No product activity in range.</td></tr>";
 
-    const c = d.charts || {};
-    drawBar("chSales", (c.salesOverTime||[]).map(x=>x.date), (c.salesOverTime||[]).map(x=>x.revenue), "Revenue (₹)", "#C41C26", "line");
-    drawBar("chFunnel", (c.funnel||[]).map(x=>x.stage), (c.funnel||[]).map(x=>x.count), "Sessions", "#141414", "bar");
-    drawBar("chProducts", (c.topProducts||[]).map(x=>x.label), (c.topProducts||[]).map(x=>x.value), "Revenue / Views", "#141414", "bar");
-    const catCombo = [...(c.topCategories||[]).slice(0,4), ...(c.topSubcategories||[]).slice(0,4)];
-    drawBar("chCats", catCombo.map(x=>x.label), catCombo.map(x=>x.value), "Category / Sub", "#C41C26", "bar");
-    drawBar("chSources", (c.trafficSources||[]).map(x=>x.label), (c.trafficSources||[]).map(x=>x.value), "Visits", ["#141414","#C41C26","#595959","#157347","#888"], "doughnut");
+    // 5. Simple Funnel
+    const funnel = d.funnel || [];
+    const maxF = Math.max(1, ...funnel.map(f => f.count));
+    $("anFunnel").innerHTML = funnel.map(f => {
+      const w = Math.round((f.count / maxF) * 100);
+      return "<div class='funnel-row'><b>" + esc(f.stage) + "</b><div class='funnel-bar'><div class='funnel-fill' style='width:" + w + "%'></div></div><span>" + f.count + "</span></div>";
+    }).join("");
 
-    $("anLowStock").innerHTML = (c.lowStock || []).map(p => \`<tr>
-      <td><b>\${esc(p.name)}</b> \${p.demo?'<span class="badge demo">Demo</span>':''}</td>
-      <td>\${esc(p.cat)}\${p.subcat?" · "+esc(p.subcat):""}</td>
-      <td><span class="badge low">\${p.stock}</span></td>
-      <td><button type="button" class="btn sm" onclick="switchTab('products');editProd(\${p.id})">Restock</button></td>
-    </tr>\`).join("") || '<tr><td colspan="4" class="muted">No low-stock items.</td></tr>';
+    // 6. State-wise Orders
+    $("anStates").innerHTML = (d.stateOrders || []).map(s =>
+      "<tr><td><b>" + esc(s.state) + "</b></td><td>" + s.orders + "</td><td>" + rs(s.revenue) + "</td></tr>"
+    ).join("") || "<tr><td colspan='3' class='muted'>No orders in selected range.</td></tr>";
+  } catch {}
+}
 
-    // Leaflet map
-    if (window.L && $("mapBox")) {
-      if (!leafletMap) {
-        leafletMap = L.map("mapBox").setView([20.5937, 78.9629], 5);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(leafletMap);
-        leafletLayer = L.layerGroup().addTo(leafletMap);
-      }
-      leafletLayer.clearLayers();
-      for (const g of d.geoPoints || []) {
-        const radius = Math.min(26, 7 + (g.visitors || 0) * 2 + (g.orders || 0) * 3);
-        L.circleMarker([g.lat, g.lon], { radius, color: "#C41C26", fillColor: "#C41C26", fillOpacity: 0.55 })
-          .bindPopup(\`<b>\${esc(g.city)}, \${esc(g.region)}</b><br>Visitors: \${g.visitors} · Orders: \${g.orders}\`)
-          .addTo(leafletLayer);
-      }
-    }
+async function initRealtime() {
+  try {
+    const cfg = await (await fetch("/api/config")).json();
+    if (!cfg.supabase) return;
+    const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+    sbClient = createClient(cfg.supabase.url, cfg.supabase.anonKey);
+    sbClient.channel("zinabar-admin-realtime")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "events" }, payload => {
+        const ev = payload.new;
+        if (ev && ev.type !== "heartbeat" && analyticsData) {
+          analyticsData.feed = [ev, ...(analyticsData.feed || [])].slice(0, 20);
+          renderFeedRows(analyticsData.feed);
+        }
+        if (currentTab === "analytics") loadAnalytics();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, async () => {
+        const or = await api("/api/admin/orders");
+        orders = or.orders || [];
+        renderOrders();
+        if (currentTab === "analytics") loadAnalytics();
+      })
+      .subscribe(status => {
+        if ($("rtStatus")) $("rtStatus").textContent = status === "SUBSCRIBED" ? "Supabase Realtime Live" : "Live Sync";
+      });
   } catch {}
 }
 
@@ -579,287 +631,239 @@ async function loadAnalytics() {
 function syncProdSubcat(preferred) {
   const cat = $("pCat").value;
   const subs = SUBCATS[cat] || [];
-  $("pSubcat").innerHTML = subs.map(s => \`<option value="\${esc(s)}">\${esc(s)}</option>\`).join("") || '<option value="">General</option>';
+  $("pSubcat").innerHTML = subs.map(s => "<option value='" + esc(s) + "'>" + esc(s) + "</option>").join("") || "<option value=''>General</option>";
   if (preferred && subs.includes(preferred)) $("pSubcat").value = preferred;
 }
 function updateCalc() {
-  const mrp=+$("pMrp").value||0, price=+$("pPrice").value||0, cost=+$("pCost").value||0;
-  if(!mrp||!price){$("priceCalc").textContent="";return}
-  const disc=Math.max(0,Math.round((1-price/mrp)*100));
-  const profit=cost?price-cost:null;
-  $("priceCalc").textContent=\`Discount: \${disc}% off (Customer saves \${rs(Math.max(0,mrp-price))})\${profit!==null?(" · Margin: "+rs(profit)+" ("+Math.round((profit/price)*100)+"%)"):""}\`;
+  const mrp = +$("pMrp").value || 0, price = +$("pPrice").value || 0, cost = +$("pCost").value || 0;
+  if (!mrp || !price) { $("priceCalc").textContent = ""; return; }
+  const disc = Math.max(0, Math.round((1 - price / mrp) * 100));
+  const profit = cost ? price - cost : null;
+  $("priceCalc").textContent = "Discount: " + disc + "% off" + (profit !== null ? (" · Margin: " + rs(profit)) : "");
 }
 function renderPhotos() {
-  $("photoGrid").innerHTML = imgs.map((u,i)=>\`<div class="ph-item"><img src="\${esc(u.startsWith("http")||u.startsWith("data:")||u.startsWith("/")?u:"/"+u)}" alt=""><div class="muted" style="font-size:10px">\${i===0?"Primary":i===1?"Hover":"#"+(i+1)}</div><div class="ph-acts">\${i>0?\`<button type="button" class="btn sm" onclick="moveImg(\${i},-1)">←</button>\`:""}\${i>0?\`<button type="button" class="btn sm" onclick="makePrimary(\${i})">1st</button>\`:""}<button type="button" class="btn sm red" onclick="rmImg(\${i})">×</button></div></div>\`).join("");
+  $("photoGrid").innerHTML = imgs.map((u, i) =>
+    "<div class='ph-item'><img src='" + esc(u.startsWith("http") || u.startsWith("data:") || u.startsWith("/") ? u : "/" + u) + "' alt=''><div class='muted' style='font-size:10px'>" + (i === 0 ? "Primary" : i === 1 ? "Hover" : "#" + (i + 1)) + "</div><div class='ph-acts'>" + (i > 0 ? "<button type='button' class='btn sm' onclick='moveImg(" + i + ",-1)'>←</button><button type='button' class='btn sm' onclick='makePrimary(" + i + ")'>1st</button>" : "") + "<button type='button' class='btn sm red' onclick='rmImg(" + i + ")'>×</button></div></div>"
+  ).join("");
 }
-function addImgUrl(){const v=$("imgUrlInput").value.trim();if(!v)return;if(imgs.length>=6)return alert("Max 6 photos");imgs.push(v);$("imgUrlInput").value="";renderPhotos();}
-function moveImg(i,d){const j=i+d;if(j<0||j>=imgs.length)return;[imgs[i],imgs[j]]=[imgs[j],imgs[i]];renderPhotos();}
-function makePrimary(i){const[x]=imgs.splice(i,1);imgs.unshift(x);renderPhotos();}
-function rmImg(i){imgs.splice(i,1);renderPhotos();}
-async function handleFiles(files){
-  for(const f of [...files]){
-    if(imgs.length>=6)break;
-    const dataUrl=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f);});
-    const img=await new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.src=dataUrl;});
-    const c=document.createElement("canvas");
-    const sc=Math.min(1,900/Math.max(img.width,img.height));
-    c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
-    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-    imgs.push(c.toDataURL("image/jpeg",0.82));
+function addImgUrl() { const v = $("imgUrlInput").value.trim(); if (!v) return; if (imgs.length >= 6) return alert("Max 6"); imgs.push(v); $("imgUrlInput").value = ""; renderPhotos(); }
+function moveImg(i, d) { const j = i + d; if (j < 0 || j >= imgs.length) return; [imgs[i], imgs[j]] = [imgs[j], imgs[i]]; renderPhotos(); }
+function makePrimary(i) { const [x] = imgs.splice(i, 1); imgs.unshift(x); renderPhotos(); }
+function rmImg(i) { imgs.splice(i, 1); renderPhotos(); }
+async function handleFiles(files) {
+  for (const f of [...files]) {
+    if (imgs.length >= 6) break;
+    const dataUrl = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
+    const img = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.src = dataUrl; });
+    const c = document.createElement("canvas");
+    const sc = Math.min(1, 900 / Math.max(img.width, img.height));
+    c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    imgs.push(c.toDataURL("image/jpeg", 0.82));
   }
   renderPhotos();
 }
-$("imgFile").onchange=e=>{handleFiles(e.target.files);e.target.value="";};
-const dz=$("dropZone");
-dz.ondragover=e=>{e.preventDefault()};
-dz.ondrop=e=>{e.preventDefault();handleFiles(e.dataTransfer.files)};
+$("imgFile").onchange = e => { handleFiles(e.target.files); e.target.value = ""; };
+const dz = $("dropZone");
+dz.ondragover = e => e.preventDefault();
+dz.ondrop = e => { e.preventDefault(); handleFiles(e.dataTransfer.files); };
 
-function addSizeRow(sz="",qty=0){
-  const d=document.createElement("div");d.className="size-row";
-  d.innerHTML=\`<input class="sz-k" placeholder="Size" value="\${esc(sz)}"><input class="sz-v" type="number" min="0" value="\${qty}"><button type="button" class="btn sm red" onclick="this.parentElement.remove()">×</button>\`;
+function addSizeRow(sz = "", qty = 0) {
+  const d = document.createElement("div"); d.className = "size-row";
+  d.innerHTML = "<input class='sz-k' placeholder='Size' value='" + esc(sz) + "'><input class='sz-v' type='number' min='0' value='" + qty + "'><button type='button' class='btn sm red' onclick='this.parentElement.remove()'>×</button>";
   $("sizeRows").appendChild(d);
 }
-function presetSizes(arr){$("sizeRows").innerHTML="";arr.forEach(s=>addSizeRow(s,5));}
-function addColor(){const n=$("colName").value.trim();if(!n)return;colors.push({name:n,hex:$("colHex").value});$("colName").value="";renderColors();}
-function renderColors(){$("colorChips").innerHTML=colors.map((c,i)=>\`<span class="badge" style="background:#fff;border:1px solid #ccc;display:inline-flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:50%;background:\${esc(c.hex)}"></span>\${esc(c.name)} <button type="button" style="border:0;padding:0 3px" onclick="colors.splice(\${i},1);renderColors()">×</button></span>\`).join("");}
+function presetSizes(arr) { $("sizeRows").innerHTML = ""; arr.forEach(s => addSizeRow(s, 5)); }
+function addColor() { const n = $("colName").value.trim(); if (!n) return; colors.push({ name: n, hex: $("colHex").value }); $("colName").value = ""; renderColors(); }
+function renderColors() { $("colorChips").innerHTML = colors.map((c, i) => "<span class='badge' style='background:#fff;border:1px solid #ccc;display:inline-flex;align-items:center;gap:5px'><span style='width:12px;height:12px;border-radius:50%;background:" + esc(c.hex) + "'></span>" + esc(c.name) + " <button type='button' style='border:0;padding:0 3px' onclick='colors.splice(" + i + ",1);renderColors()'>×</button></span>").join(""); }
 
-function resetProdForm(){
-  $("prodForm").reset();$("pId").value="";$("formTitle").textContent="Add New Product";$("prodMsg").textContent="";
-  imgs=[];colors=[{name:"Black",hex:"#141414"}];
-  renderPhotos();renderColors();syncProdSubcat();presetSizes(["S","M","L","XL"]);updateCalc();
+function resetProdForm() {
+  $("prodForm").reset(); $("pId").value = ""; $("formTitle").textContent = "Add New Product"; $("prodMsg").textContent = "";
+  imgs = []; colors = [{ name: "Black", hex: "#141414" }];
+  renderPhotos(); renderColors(); syncProdSubcat(); presetSizes(["S", "M", "L", "XL"]); updateCalc();
 }
-function editProd(id){
-  const p=items.find(x=>x.id==id);if(!p)return;
-  $("formTitle").textContent="Edit Product #"+p.id;
-  $("pId").value=p.id;$("pName").value=p.name||"";$("pSku").value=p.sku||"";$("pBrand").value=p.brand||"ZINABAR Surplus";
-  $("pBadge").value=p.badge||"";$("pCat").value=p.cat||CATS[0];syncProdSubcat(p.subcat);$("pAud").value=p.audience||"Unisex";
-  $("pMrp").value=p.mrp;$("pPrice").value=p.price;$("pCost").value=p.costPrice||0;$("pTax").value=p.taxNote||"Inclusive of all taxes";
-  $("pFit").value=p.fit||"";$("pFabric").value=p.fabric||"";$("pCare").value=p.care||"";$("pDesc").value=p.desc||"";
-  $("pDrop").checked=Boolean(p.drop);$("pTrend").checked=Boolean(p.trend);$("pDemo").checked=Boolean(p.demo);
-  imgs=[...(p.imgs||[])];colors=[...(p.colors||[])];
-  renderPhotos();renderColors();
-  $("sizeRows").innerHTML="";Object.entries(p.sizes||{}).forEach(([k,v])=>addSizeRow(k,v));
-  updateCalc();window.scrollTo(0,0);
+function editProd(id) {
+  const p = items.find(x => x.id == id); if (!p) return;
+  $("formTitle").textContent = "Edit Product #" + p.id;
+  $("pId").value = p.id; $("pName").value = p.name || ""; $("pSku").value = p.sku || ""; $("pBrand").value = p.brand || "ZINABAR Surplus";
+  $("pBadge").value = p.badge || ""; $("pCat").value = p.cat || CATS[0]; syncProdSubcat(p.subcat); $("pAud").value = p.audience || "Unisex";
+  $("pMrp").value = p.mrp; $("pPrice").value = p.price; $("pCost").value = p.costPrice || 0; $("pTax").value = p.taxNote || "Inclusive of all taxes";
+  $("pFit").value = p.fit || ""; $("pFabric").value = p.fabric || ""; $("pCare").value = p.care || ""; $("pDesc").value = p.desc || "";
+  $("pDrop").checked = Boolean(p.drop); $("pTrend").checked = Boolean(p.trend); $("pDemo").checked = Boolean(p.demo);
+  imgs = [...(p.imgs || [])]; colors = [...(p.colors || [])];
+  renderPhotos(); renderColors();
+  $("sizeRows").innerHTML = ""; Object.entries(p.sizes || {}).forEach(([k, v]) => addSizeRow(k, v));
+  updateCalc(); window.scrollTo(0, 0);
 }
 
-$("prodForm").onsubmit=async e=>{
+$("prodForm").onsubmit = async e => {
   e.preventDefault();
-  const sizes={};
-  document.querySelectorAll("#sizeRows .size-row").forEach(r=>{
-    const k=r.querySelector(".sz-k").value.trim(), v=parseInt(r.querySelector(".sz-v").value,10);
-    if(k && Number.isInteger(v) && v>=0) sizes[k]=v;
+  const sizes = {};
+  document.querySelectorAll("#sizeRows .size-row").forEach(r => {
+    const k = r.querySelector(".sz-k").value.trim(), v = parseInt(r.querySelector(".sz-v").value, 10);
+    if (k && Number.isInteger(v) && v >= 0) sizes[k] = v;
   });
-  const payload={
-    id:$("pId").value||undefined,name:$("pName").value.trim(),sku:$("pSku").value.trim(),brand:$("pBrand").value.trim(),
-    badge:$("pBadge").value.trim(),cat:$("pCat").value,subcat:$("pSubcat").value,audience:$("pAud").value,
-    mrp:+$("pMrp").value,price:+$("pPrice").value,costPrice:+$("pCost").value||0,taxNote:$("pTax").value.trim(),
-    fit:$("pFit").value.trim(),fabric:$("pFabric").value.trim(),care:$("pCare").value.trim(),desc:$("pDesc").value.trim(),
-    drop:$("pDrop").checked,trend:$("pTrend").checked,demo:$("pDemo").checked,imgs,colors,sizes
+  const payload = {
+    id: $("pId").value || undefined, name: $("pName").value.trim(), sku: $("pSku").value.trim(), brand: $("pBrand").value.trim(),
+    badge: $("pBadge").value.trim(), cat: $("pCat").value, subcat: $("pSubcat").value, audience: $("pAud").value,
+    mrp: +$("pMrp").value, price: +$("pPrice").value, costPrice: +$("pCost").value || 0, taxNote: $("pTax").value.trim(),
+    fit: $("pFit").value.trim(), fabric: $("pFabric").value.trim(), care: $("pCare").value.trim(), desc: $("pDesc").value.trim(),
+    drop: $("pDrop").checked, trend: $("pTrend").checked, demo: $("pDemo").checked, imgs, colors, sizes
   };
-  $("prodMsg").textContent="Saving...";
-  try{
-    const res=await api("/api/admin/products",{method:payload.id?"PUT":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-    items=res.items;$("prodMsg").textContent="Saved!";renderCatalog();if(!payload.id)resetProdForm();
-  }catch(err){$("prodMsg").textContent=err.message;}
+  $("prodMsg").textContent = "Saving...";
+  try {
+    const res = await api("/api/admin/products", { method: payload.id ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    items = res.items; $("prodMsg").textContent = "Saved!"; renderCatalog(); if (!payload.id) resetProdForm();
+  } catch (err) { $("prodMsg").textContent = err.message; }
 };
 
-$("bulkFile").onchange = async e => {
-  const f = e.target.files?.[0];
-  if (f) $("bulkInput").value = await f.text();
-};
+$("bulkFile").onchange = async e => { const f = e.target.files?.[0]; if (f) $("bulkInput").value = await f.text(); };
 async function submitBulkUpload() {
-  const raw = $("bulkInput").value.trim();
-  if (!raw) return;
+  const raw = $("bulkInput").value.trim(); if (!raw) return;
   let products = [];
   if (raw.startsWith("[")) {
-    try { products = JSON.parse(raw); } catch { $("bulkMsg").textContent = "Invalid JSON array."; return; }
+    try { products = JSON.parse(raw); } catch { $("bulkMsg").textContent = "Invalid JSON."; return; }
   } else {
     const lines = raw.split(/\\r?\\n/).filter(Boolean);
-    const hdr = lines.shift().split(",").map(s=>s.trim());
+    const hdr = lines.shift().split(",").map(s => s.trim());
     products = lines.map(line => {
-      const cols = line.split(",");
-      const obj = {};
+      const cols = line.split(","); const obj = {};
       hdr.forEach((h, i) => obj[h] = (cols[i] || "").trim());
       if (typeof obj.sizes === "string") {
-        const sm = {};
-        obj.sizes.split(";").forEach(pair => { const [k,v] = pair.split(":"); if (k) sm[k.trim()] = Number(v||0); });
-        obj.sizes = sm;
+        const sm = {}; obj.sizes.split(";").forEach(pair => { const [k, v] = pair.split(":"); if (k) sm[k.trim()] = Number(v || 0); }); obj.sizes = sm;
       }
-      if (typeof obj.imgs === "string") obj.imgs = obj.imgs.split(";").map(s=>s.trim()).filter(Boolean);
+      if (typeof obj.imgs === "string") obj.imgs = obj.imgs.split(";").map(s => s.trim()).filter(Boolean);
       return obj;
     });
   }
   $("bulkMsg").textContent = "Importing...";
   try {
     const d = await api("/api/admin/products?bulk=1", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ products }) });
-    items = d.items; renderCatalog();
-    $("bulkMsg").textContent = \`Imported \${d.createdCount} item(s).\${d.errors?.length ? " Issues: " + d.errors.join("; ") : ""}\`;
+    items = d.items; renderCatalog(); $("bulkMsg").textContent = "Imported " + d.createdCount + " item(s).";
   } catch (err) { $("bulkMsg").textContent = err.message; }
 }
 
-async function delProd(id){if(!confirm("Delete product #"+id+"?"))return;items=(await api("/api/admin/products?id="+id,{method:"DELETE"})).items;renderCatalog();}
-async function removeAllDemo(){if(!confirm("Remove all demo products?"))return;items=(await api("/api/admin/products?demo=1",{method:"DELETE"})).items;renderCatalog();}
-async function restoreDemo(){items=(await api("/api/admin/products?resetDemo=1",{method:"POST"})).items;renderCatalog();}
+async function delProd(id) { if (!confirm("Delete product #" + id + "?")) return; items = (await api("/api/admin/products?id=" + id, { method: "DELETE" })).items; renderCatalog(); }
+async function removeAllDemo() { if (!confirm("Remove all demo products?")) return; items = (await api("/api/admin/products?demo=1", { method: "DELETE" })).items; renderCatalog(); }
+async function restoreDemo() { items = (await api("/api/admin/products?resetDemo=1", { method: "POST" })).items; renderCatalog(); }
 
-function renderCatalog(){
-  const q=$("catSearch").value.trim().toLowerCase(),f=$("catFilter").value;
-  const list=items.filter(p=>(f==="all"||(f==="live"&&!p.demo)||(f==="demo"&&p.demo)||(f==="oos"&&tot(p)===0))&&(!q||(p.name+" "+p.cat+" "+(p.subcat||"")+" "+(p.sku||"")).toLowerCase().includes(q)));
-  $("catCount").textContent=list.length;
-  $("catBody").innerHTML=list.map(p=>{
-    const u=p.imgs?.[0]||p.fallback||"collections/hero.jpg";
-    const src=u.startsWith("http")||u.startsWith("data:")||u.startsWith("/")?u:"/"+u;
-    const t=tot(p);
-    return \`<tr><td><img class="thumb" src="\${esc(src)}" alt=""></td><td><b>\${esc(p.name)}</b><div class="muted">\${esc(p.cat)}\${p.subcat?" · "+esc(p.subcat):""} · \${p.demo?'<span class="badge demo">Demo</span>':'<span class="badge live">Live</span>'}</div></td><td><b>\${rs(p.price)}</b> <s class="muted">\${rs(p.mrp)}</s></td><td><span class="badge \${t<=5?'low':''}">\${t}</span></td><td><div class="row"><button type="button" class="btn sm" onclick="editProd(\${p.id})">Edit</button><a class="btn sm" style="text-decoration:none" href="/product/\${p.id}" target="_blank">View ↗</a><button type="button" class="btn sm red" onclick="delProd(\${p.id})">Del</button></div></td></tr>\`;
-  }).join("")||'<tr><td colspan="5" class="muted">No products match.</td></tr>';
+function renderCatalog() {
+  const q = $("catSearch").value.trim().toLowerCase(), f = $("catFilter").value;
+  const list = items.filter(p => (f === "all" || (f === "live" && !p.demo) || (f === "demo" && p.demo) || (f === "oos" && tot(p) === 0)) && (!q || (p.name + " " + p.cat + " " + (p.subcat || "") + " " + (p.sku || "")).toLowerCase().includes(q)));
+  $("catCount").textContent = list.length;
+  $("catBody").innerHTML = list.map(p => {
+    const u = p.imgs?.[0] || p.fallback || "collections/hero.jpg";
+    const src = u.startsWith("http") || u.startsWith("data:") || u.startsWith("/") ? u : "/" + u;
+    const t = tot(p);
+    return "<tr><td><img class='thumb' src='" + esc(src) + "' alt=''></td><td><b>" + esc(p.name) + "</b><div class='muted'>" + esc(p.cat) + (p.subcat ? " · " + esc(p.subcat) : "") + " · " + (p.demo ? "<span class='badge demo'>Demo</span>" : "<span class='badge live'>Live</span>") + "</div></td><td><b>" + rs(p.price) + "</b> <s class='muted'>" + rs(p.mrp) + "</s></td><td><span class='badge " + (t <= 5 ? "low" : "") + "'>" + t + "</span></td><td><div class='row'><button type='button' class='btn sm' onclick='editProd(" + p.id + ")'>Edit</button><a class='btn sm' style='text-decoration:none' href='/product/" + p.id + "' target='_blank'>View ↗</a><button type='button' class='btn sm red' onclick='delProd(" + p.id + ")'>Del</button></div></td></tr>";
+  }).join("") || "<tr><td colspan='5' class='muted'>No products match.</td></tr>";
 }
 
 // ---- CATEGORIES ----
 function renderCatManager() {
   $("catManagerList").innerHTML = CATS.map((c, ci) => {
-    const subs = SUBCATS[c] || [];
-    const hidden = HIDDEN_CATS.includes(c);
-    return \`<div style="background:#fff;border:1px solid var(--line);padding:12px;margin-bottom:10px;border-radius:2px">
-      <div class="row" style="justify-content:space-between;margin-bottom:8px">
-        <div><b>\${esc(c)}</b> \${hidden?'<span class="badge low">Hidden</span>':'<span class="badge live">Visible</span>'}</div>
-        <div class="row">
-          <button type="button" class="btn sm" onclick="toggleCatHidden('\${esc(c)}')">\${hidden?"Show":"Hide"}</button>
-          <input id="addSub-\${ci}" placeholder="New sub-category" style="padding:4px 8px">
-          <button type="button" class="btn sm" onclick="addSubcat(\${ci},'\${esc(c)}')">+ Sub-category</button>
-        </div>
-      </div>
-      <div class="row">\${subs.map((sc, si) => \`<span class="badge">\${esc(sc)} <button type="button" style="border:0;background:none;padding:0 3px" onclick="SUBCATS['\${esc(c)}'].splice(\${si},1);renderCatManager()">×</button></span>\`).join("") || '<span class="muted">No sub-categories</span>'}</div>
-    </div>\`;
+    const subs = SUBCATS[c] || [], hidden = HIDDEN_CATS.includes(c);
+    return "<div style='background:#fff;border:1px solid var(--line);padding:12px;margin-bottom:10px'><div class='row' style='justify-content:space-between;margin-bottom:8px'><div><b>" + esc(c) + "</b> " + (hidden ? "<span class='badge low'>Hidden</span>" : "<span class='badge live'>Visible</span>") + "</div><div class='row'><button type='button' class='btn sm' onclick='toggleCatHidden(\\"" + esc(c) + "\\")'>" + (hidden ? "Show" : "Hide") + "</button><input id='addSub-" + ci + "' placeholder='New sub-category' style='padding:4px 8px'><button type='button' class='btn sm' onclick='addSubcat(" + ci + ",\\"" + esc(c) + "\\")'>+ Sub</button></div></div><div class='row'>" + (subs.map((sc, si) => "<span class='badge'>" + esc(sc) + " <button type='button' style='border:0;background:none;padding:0 3px' onclick='SUBCATS[\\"" + esc(c) + "\\"].splice(" + si + ",1);renderCatManager()'>×</button></span>").join("") || "<span class='muted'>None</span>") + "</div></div>";
   }).join("");
 }
-function addCategoryItem(){const c=$("newCatName").value.trim();if(!c||CATS.includes(c))return;CATS.push(c);SUBCATS[c]=[];$("newCatName").value="";renderCatManager();$("pCat").innerHTML=CATS.map(x=>\`<option>\${esc(x)}</option>\`).join("");}
-function addSubcat(ci, c){const v=$("addSub-"+ci).value.trim();if(!v)return;(SUBCATS[c]||=[]).push(v);renderCatManager();}
-function toggleCatHidden(c){HIDDEN_CATS=HIDDEN_CATS.includes(c)?HIDDEN_CATS.filter(x=>x!==c):[...HIDDEN_CATS,c];renderCatManager();}
-async function saveCategoriesServer(){
-  $("catSaveMsg").textContent="Saving...";
-  const d=await api("/api/admin/categories",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({cats:CATS,subcats:SUBCATS,hidden:HIDDEN_CATS})});
-  CATS=d.categories.cats;SUBCATS=d.categories.subcats;HIDDEN_CATS=d.categories.hidden||[];
-  $("catSaveMsg").textContent="Saved!";renderCatManager();
+function addCategoryItem() { const c = $("newCatName").value.trim(); if (!c || CATS.includes(c)) return; CATS.push(c); SUBCATS[c] = []; $("newCatName").value = ""; renderCatManager(); $("pCat").innerHTML = CATS.map(x => "<option>" + esc(x) + "</option>").join(""); }
+function addSubcat(ci, c) { const v = $("addSub-" + ci).value.trim(); if (!v) return; (SUBCATS[c] ||= []).push(v); renderCatManager(); }
+function toggleCatHidden(c) { HIDDEN_CATS = HIDDEN_CATS.includes(c) ? HIDDEN_CATS.filter(x => x !== c) : [...HIDDEN_CATS, c]; renderCatManager(); }
+async function saveCategoriesServer() {
+  $("catSaveMsg").textContent = "Saving...";
+  const d = await api("/api/admin/categories", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cats: CATS, subcats: SUBCATS, hidden: HIDDEN_CATS }) });
+  CATS = d.categories.cats; SUBCATS = d.categories.subcats; HIDDEN_CATS = d.categories.hidden || [];
+  $("catSaveMsg").textContent = "Saved!"; renderCatManager();
 }
 
 // ---- ORDERS ----
-const ORD_STATUSES = ["Placed","Packed","Shipped","Out for delivery","Delivered","Cancelled","Return Requested","Returned","Exchange Requested","Exchanged"];
+const ORD_STATUSES = ["Placed", "Packed", "Shipped", "Out for delivery", "Delivered", "Cancelled", "Return Requested", "Returned", "Exchange Requested", "Exchanged"];
 async function updateOrderRow(no) {
-  const st = $("ost-"+no).value, trk = $("otrk-"+no).value, car = $("ocar-"+no).value;
-  const rSt = $("orst-"+no).value, rAmt = +($("oramt-"+no).value||0);
-  const d = await api("/api/admin/orders", {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ no, status: st, trackingNumber: trk, carrier: car, refund: { status: rSt, amount: rAmt } })
-  });
+  const st = $("ost-" + no).value, trk = $("otrk-" + no).value, car = $("ocar-" + no).value;
+  const rSt = $("orst-" + no).value, rAmt = +($("oramt-" + no).value || 0);
+  const d = await api("/api/admin/orders", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ no, status: st, trackingNumber: trk, carrier: car, refund: { status: rSt, amount: rAmt } }) });
   orders = d.orders; renderOrders();
 }
-function renderOrders(){
+function renderOrders() {
   $("ordCount").textContent = orders.length;
   $("ordBody").innerHTML = orders.map(o => {
     const curSt = o.status === "New" ? "Placed" : o.status;
-    return \`<tr>
-      <td><b>#\${o.no}</b><div class="muted">\${esc(o.createdAt?new Date(o.createdAt).toLocaleString("en-IN"):"")}</div></td>
-      <td><b>\${esc(o.name)}</b><div class="muted">\${esc(o.phone||"")} · \${esc(o.city||"")} \${esc(o.state||"")}</div><div class="muted">\${esc(o.address||"")}</div></td>
-      <td>\${(o.lines||[]).map(l=>\`<div>\${esc(l.name)} (\${esc(l.s)}) × \${l.n}</div>\`).join("")}<b>\${rs(o.total)}</b> <span class="muted">(\${esc(o.pay)})</span></td>
-      <td>
-        <select id="ost-\${o.no}">\${ORD_STATUSES.map(s=>\`<option \${curSt===s?"selected":""}>\${s}</option>\`).join("")}</select>
-        <div class="row" style="margin-top:4px"><input id="ocar-\${o.no}" placeholder="Carrier" value="\${esc(o.carrier||"")}" style="width:90px"><input id="otrk-\${o.no}" placeholder="Tracking #" value="\${esc(o.trackingNumber||"")}" style="width:120px"></div>
-      </td>
-      <td>
-        <div class="row">
-          <select id="orst-\${o.no}"><option value="None">No refund</option><option \${o.refund?.status==="Pending"?"selected":""}>Pending</option><option \${o.refund?.status==="Processed"?"selected":""}>Processed</option><option \${o.refund?.status==="Rejected"?"selected":""}>Rejected</option></select>
-          <input id="oramt-\${o.no}" type="number" min="0" value="\${o.refund?.amount||0}" style="width:76px">
-        </div>
-        <button type="button" class="btn sm" style="margin-top:6px" onclick="updateOrderRow('\${o.no}')">Save Order</button>
-      </td>
-    </tr>\`;
-  }).join("") || '<tr><td colspan="5" class="muted">No orders yet.</td></tr>';
+    return "<tr><td><b>#" + o.no + "</b><div class='muted'>" + esc(o.createdAt ? new Date(o.createdAt).toLocaleString("en-IN") : "") + "</div></td><td><b>" + esc(o.name) + "</b><div class='muted'>" + esc(o.phone || "") + " · " + esc(o.city || "") + " " + esc(o.state || "") + "</div><div class='muted'>" + esc(o.address || "") + "</div></td><td>" + (o.lines || []).map(l => "<div>" + esc(l.name) + " (" + esc(l.s) + ") × " + l.n + "</div>").join("") + "<b>" + rs(o.total) + "</b> <span class='muted'>(" + esc(o.pay) + ")</span></td><td><select id='ost-" + o.no + "'>" + ORD_STATUSES.map(s => "<option " + (curSt === s ? "selected" : "") + ">" + s + "</option>").join("") + "</select><div class='row' style='margin-top:4px'><input id='ocar-" + o.no + "' placeholder='Carrier' value='" + esc(o.carrier || "") + "' style='width:90px'><input id='otrk-" + o.no + "' placeholder='Tracking #' value='" + esc(o.trackingNumber || "") + "' style='width:120px'></div></td><td><div class='row'><select id='orst-" + o.no + "'><option value='None'>No refund</option><option " + (o.refund?.status === "Pending" ? "selected" : "") + ">Pending</option><option " + (o.refund?.status === "Processed" ? "selected" : "") + ">Processed</option><option " + (o.refund?.status === "Rejected" ? "selected" : "") + ">Rejected</option></select><input id='oramt-" + o.no + "' type='number' min='0' value='" + (o.refund?.amount || 0) + "' style='width:76px'></div><button type='button' class='btn sm' style='margin-top:6px' onclick='updateOrderRow(\\"" + o.no + "\\")'>Save Order</button></td></tr>";
+  }).join("") || "<tr><td colspan='5' class='muted'>No orders yet.</td></tr>";
 }
 
 // ---- CUSTOMERS ----
-async function loadCustomers(){
+async function loadCustomers() {
   const d = await api("/api/admin/customers");
   customers = d.customers || [];
   $("custCount").textContent = customers.length;
-  $("custBody").innerHTML = customers.map(c => \`<tr><td><b>\${esc(c.name)}</b></td><td>\${esc(c.email)}</td><td>\${esc(c.phone||"—")}</td><td>\${c.addressesCount||0}</td><td>\${c.ordersCount||0}</td><td><b>\${rs(c.totalSpent||0)}</b></td><td class="muted">\${c.lastActive?new Date(c.lastActive).toLocaleDateString("en-IN"):"—"}</td></tr>\`).join("") || '<tr><td colspan="7" class="muted">No customers yet.</td></tr>';
+  $("custBody").innerHTML = customers.map(c => "<tr><td><b>" + esc(c.name) + "</b></td><td>" + esc(c.email) + "</td><td>" + esc(c.phone || "—") + "</td><td>" + (c.addressesCount || 0) + "</td><td>" + (c.ordersCount || 0) + "</td><td><b>" + rs(c.totalSpent || 0) + "</b></td><td class='muted'>" + (c.lastActive ? new Date(c.lastActive).toLocaleDateString("en-IN") : "—") + "</td></tr>").join("") || "<tr><td colspan='7' class='muted'>No customers yet.</td></tr>";
 }
 
-// ---- COUPONS, BANNERS, REVIEWS, SUBSCRIBERS ----
-async function createCoupon(e){
+// ---- MARKETING & REVIEWS ----
+async function createCoupon(e) {
   e.preventDefault();
-  const d = await api("/api/admin/coupons",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:$("cpCode").value,type:$("cpType").value,value:+$("cpVal").value,minOrder:+$("cpMin").value||0,maxDiscount:+$("cpMax").value||0,expiresAt:$("cpExp").value})});
+  const d = await api("/api/admin/coupons", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: $("cpCode").value, type: $("cpType").value, value: +$("cpVal").value, minOrder: +$("cpMin").value || 0, maxDiscount: +$("cpMax").value || 0, expiresAt: $("cpExp").value }) });
   coupons = d.coupons; renderMarketing(); e.target.reset();
 }
-async function toggleCoupon(id, active){coupons=(await api("/api/admin/coupons",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,active})})).coupons;renderMarketing();}
-async function delCoupon(id){coupons=(await api("/api/admin/coupons?id="+id,{method:"DELETE"})).coupons;renderMarketing();}
-async function createBanner(e){
+async function toggleCoupon(id, active) { coupons = (await api("/api/admin/coupons", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, active }) })).coupons; renderMarketing(); }
+async function delCoupon(id) { coupons = (await api("/api/admin/coupons?id=" + id, { method: "DELETE" })).coupons; renderMarketing(); }
+async function createBanner(e) {
   e.preventDefault();
-  const d = await api("/api/admin/banners",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({slot:$("bnSlot").value,title:$("bnTitle").value,subtitle:$("bnSub").value,link:$("bnLink").value})});
+  const d = await api("/api/admin/banners", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slot: $("bnSlot").value, title: $("bnTitle").value, subtitle: $("bnSub").value, link: $("bnLink").value }) });
   banners = d.banners; renderMarketing(); e.target.reset();
 }
-async function toggleBanner(id, active){banners=(await api("/api/admin/banners",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,active})})).banners;renderMarketing();}
-async function delBanner(id){banners=(await api("/api/admin/banners?id="+id,{method:"DELETE"})).banners;renderMarketing();}
-async function delRev(id){reviews=(await api("/api/admin/reviews?id="+id,{method:"DELETE"})).reviews;renderMarketing();}
-async function delSub(em){subscribers=(await api("/api/admin/subscribers?email="+encodeURIComponent(em),{method:"DELETE"})).subscribers;renderMarketing();}
+async function toggleBanner(id, active) { banners = (await api("/api/admin/banners", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, active }) })).banners; renderMarketing(); }
+async function delBanner(id) { banners = (await api("/api/admin/banners?id=" + id, { method: "DELETE" })).banners; renderMarketing(); }
+async function delRev(id) { reviews = (await api("/api/admin/reviews?id=" + id, { method: "DELETE" })).reviews; renderMarketing(); }
+async function delSub(em) { subscribers = (await api("/api/admin/subscribers?email=" + encodeURIComponent(em), { method: "DELETE" })).subscribers; renderMarketing(); }
 
-function renderMarketing(){
-  $("cpBody").innerHTML = coupons.map(c=>\`<tr><td><b>\${esc(c.code)}</b></td><td>\${c.type==="percent"?c.value+"% off":rs(c.value)+" off"}\${c.minOrder?" (min "+rs(c.minOrder)+")":""}</td><td>\${c.usedCount||0}</td><td><button type="button" class="btn sm" onclick="toggleCoupon(\${c.id},\${!c.active})">\${c.active?"Active":"Paused"}</button></td><td><button type="button" class="btn sm red" onclick="delCoupon(\${c.id})">×</button></td></tr>\`).join("") || '<tr><td colspan="5" class="muted">No coupons yet.</td></tr>';
-  $("bnBody").innerHTML = banners.map(b=>\`<tr><td>\${esc(b.slot)}</td><td><b>\${esc(b.title)}</b></td><td><button type="button" class="btn sm" onclick="toggleBanner(\${b.id},\${!b.active})">\${b.active?"Active":"Hidden"}</button></td><td><button type="button" class="btn sm red" onclick="delBanner(\${b.id})">×</button></td></tr>\`).join("") || '<tr><td colspan="4" class="muted">No banners.</td></tr>';
+function renderMarketing() {
+  $("cpBody").innerHTML = coupons.map(c => "<tr><td><b>" + esc(c.code) + "</b></td><td>" + (c.type === "percent" ? c.value + "% off" : rs(c.value) + " off") + "</td><td>" + (c.usedCount || 0) + "</td><td><button type='button' class='btn sm' onclick='toggleCoupon(" + c.id + "," + (!c.active) + ")'>" + (c.active ? "Active" : "Paused") + "</button></td><td><button type='button' class='btn sm red' onclick='delCoupon(" + c.id + ")'>×</button></td></tr>").join("") || "<tr><td colspan='5' class='muted'>No coupons yet.</td></tr>";
+  $("bnBody").innerHTML = banners.map(b => "<tr><td>" + esc(b.slot) + "</td><td><b>" + esc(b.title) + "</b></td><td><button type='button' class='btn sm' onclick='toggleBanner(" + b.id + "," + (!b.active) + ")'>" + (b.active ? "Active" : "Hidden") + "</button></td><td><button type='button' class='btn sm red' onclick='delBanner(" + b.id + ")'>×</button></td></tr>").join("") || "<tr><td colspan='4' class='muted'>No banners.</td></tr>";
   $("revCount").textContent = reviews.length;
-  $("revBody").innerHTML = reviews.map(r=>{const p=items.find(x=>x.id==r.productId);return \`<tr><td>\${esc(p?.name||"#"+r.productId)}</td><td><b>\${r.rating}★</b></td><td><b>\${esc(r.authorName)}</b>: \${esc(r.comment)}</td><td><button type="button" class="btn sm red" onclick="delRev('\${r.id}')">×</button></td></tr>\`;}).join("") || '<tr><td colspan="4" class="muted">No reviews yet.</td></tr>';
+  $("revBody").innerHTML = reviews.map(r => { const p = items.find(x => x.id == r.productId); return "<tr><td>" + esc(p?.name || "#" + r.productId) + "</td><td><b>" + r.rating + "★</b></td><td><b>" + esc(r.authorName) + "</b>: " + esc(r.comment) + "</td><td><button type='button' class='btn sm red' onclick='delRev(" + r.id + ")'>×</button></td></tr>"; }).join("") || "<tr><td colspan='4' class='muted'>No reviews yet.</td></tr>";
   $("subCount").textContent = subscribers.length;
-  $("subBody").innerHTML = subscribers.map(e=>\`<tr><td>\${esc(e)}</td><td><button type="button" class="btn sm red" onclick="delSub('\${esc(e)}')">×</button></td></tr>\`).join("") || '<tr><td colspan="2" class="muted">No subscribers yet.</td></tr>';
+  $("subBody").innerHTML = subscribers.map(e => "<tr><td>" + esc(e) + "</td><td><button type='button' class='btn sm red' onclick='delSub(\\"" + esc(e) + "\\")'>×</button></td></tr>").join("") || "<tr><td colspan='2' class='muted'>No subscribers yet.</td></tr>";
 }
 
-// ---- SETTINGS & AUDIT LOG ----
-async function loadSettingsAndAudit(){
+// ---- SETTINGS & AUDIT ----
+async function loadSettingsAndAudit() {
   const [stRes, auRes] = await Promise.all([api("/api/admin/settings"), api("/api/admin/audit")]);
-  settings = stRes.settings || {};
-  audit = auRes.audit || [];
-  $("stName").value = settings.storeName || "ZINABAR";
-  $("stFreeMin").value = settings.freeShipMin ?? 1999;
-  $("stEmail").value = settings.supportEmail || "";
-  $("stPhone").value = settings.supportPhone || "";
-  $("stAnn").value = (settings.announcements || []).join("\\n");
-  $("stCod").checked = settings.codEnabled !== false;
-  $("auditBody").innerHTML = audit.map(a => \`<tr><td class="muted">\${new Date(a.ts).toLocaleString("en-IN")}</td><td>\${esc(a.actor)}</td><td><span class="badge">\${esc(a.action)}</span></td><td>\${esc(a.target)}</td><td>\${esc(a.summary)}</td></tr>\`).join("") || '<tr><td colspan="5" class="muted">No audit entries yet.</td></tr>';
+  settings = stRes.settings || {}; audit = auRes.audit || [];
+  $("stName").value = settings.storeName || "ZINABAR"; $("stFreeMin").value = settings.freeShipMin ?? 1999;
+  $("stEmail").value = settings.supportEmail || ""; $("stPhone").value = settings.supportPhone || "";
+  $("stAnn").value = (settings.announcements || []).join("\\n"); $("stCod").checked = settings.codEnabled !== false;
+  $("auditBody").innerHTML = audit.map(a => "<tr><td class='muted'>" + new Date(a.ts).toLocaleString("en-IN") + "</td><td>" + esc(a.actor) + "</td><td><span class='badge'>" + esc(a.action) + "</span></td><td>" + esc(a.target) + "</td><td>" + esc(a.summary) + "</td></tr>").join("") || "<tr><td colspan='5' class='muted'>No audit entries yet.</td></tr>";
 }
-async function saveSettingsForm(e){
-  e.preventDefault();
-  $("stMsg").textContent = "Saving...";
-  const d = await api("/api/admin/settings",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({
-    storeName:$("stName").value, freeShipMin:+$("stFreeMin").value, supportEmail:$("stEmail").value, supportPhone:$("stPhone").value,
-    codEnabled:$("stCod").checked, announcements:$("stAnn").value.split(/\\r?\\n/).map(s=>s.trim()).filter(Boolean)
-  })});
+async function saveSettingsForm(e) {
+  e.preventDefault(); $("stMsg").textContent = "Saving...";
+  const d = await api("/api/admin/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ storeName: $("stName").value, freeShipMin: +$("stFreeMin").value, supportEmail: $("stEmail").value, supportPhone: $("stPhone").value, codEnabled: $("stCod").checked, announcements: $("stAnn").value.split(/\\r?\\n/).map(s => s.trim()).filter(Boolean) }) });
   settings = d.settings; $("stMsg").textContent = "Saved!"; loadSettingsAndAudit();
 }
 
-$("logoutBtn").onclick=async()=>{await fetch("/api/admin/logout",{method:"POST"});location.href="/admin";};
+$("logoutBtn").onclick = async () => {
+  if (sbClient) await sbClient.auth.signOut().catch(() => {});
+  await fetch("/api/admin/logout", { method: "POST" });
+  location.href = "/admin";
+};
 
-async function init(){
-  $("pCat").innerHTML = CATS.map(c=>\`<option>\${esc(c)}</option>\`).join("");
+async function init() {
+  $("pCat").innerHTML = CATS.map(c => "<option>" + esc(c) + "</option>").join("");
   resetProdForm();
+  initRealtime();
   try {
     const [pr, or, sr, rr, cr, cpr, bnr] = await Promise.all([
-      api("/api/admin/products"),
-      api("/api/admin/orders"),
-      api("/api/admin/subscribers"),
-      api("/api/admin/reviews"),
-      api("/api/admin/categories"),
-      api("/api/admin/coupons"),
-      api("/api/admin/banners")
+      api("/api/admin/products"), api("/api/admin/orders"), api("/api/admin/subscribers"),
+      api("/api/admin/reviews"), api("/api/admin/categories"), api("/api/admin/coupons"), api("/api/admin/banners")
     ]);
-    items = pr.items||[]; orders = or.orders||[]; subscribers = sr.subscribers||[];
-    reviews = rr.reviews||[]; coupons = cpr.coupons||[]; banners = bnr.banners||[];
+    items = pr.items || []; orders = or.orders || []; subscribers = sr.subscribers || [];
+    reviews = rr.reviews || []; coupons = cpr.coupons || []; banners = bnr.banners || [];
     if (cr.categories) {
-      CATS = cr.categories.cats || CATS;
-      SUBCATS = cr.categories.subcats || SUBCATS;
-      HIDDEN_CATS = cr.categories.hidden || [];
-      $("pCat").innerHTML = CATS.map(c=>\`<option>\${esc(c)}</option>\`).join("");
-      syncProdSubcat();
+      CATS = cr.categories.cats || CATS; SUBCATS = cr.categories.subcats || SUBCATS; HIDDEN_CATS = cr.categories.hidden || [];
+      $("pCat").innerHTML = CATS.map(c => "<option>" + esc(c) + "</option>").join(""); syncProdSubcat();
     }
-    renderCatalog(); renderOrders(); renderMarketing();
-    switchTab(currentTab, false);
+    renderCatalog(); renderOrders(); renderMarketing(); switchTab(currentTab, false);
   } catch {}
 }
 init();
@@ -876,7 +880,7 @@ export async function GET(request) {
     return new Response(
       loginHtml({
         configured: isAuthConfigured(),
-        googleEnabled: isFirebaseConfigured() && isAdminEmailConfigured(),
+        googleEnabled: isSupabaseAuthConfigured() && isAdminEmailConfigured(),
         passwordEnabled: isPasswordConfigured()
       }),
       { status: 401, headers: SEC_HEADERS }

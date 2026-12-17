@@ -1,5 +1,6 @@
-import { enforceRateLimit, isFirebaseConfigured, isAdminEmailConfigured, isPasswordConfigured } from "../lib/auth.js";
-import { getBanners, getCategories, getCoupons, getSettings, getSubscribers, saveSubscribers } from "../lib/store.js";
+import { enforceRateLimit, isAdminEmailConfigured, isPasswordConfigured } from "../lib/auth.js";
+import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "../lib/supabase.js";
+import { addSubscriber, getBanners, getCategories, getCoupons, getSettings } from "../lib/store.js";
 
 export function computeCouponDiscount(coupon, subtotal) {
   if (!coupon || !coupon.active) return { valid: false, discount: 0, message: "Invalid or inactive coupon code." };
@@ -20,21 +21,15 @@ export function computeCouponDiscount(coupon, subtotal) {
 }
 
 export async function GET() {
-  const firebase = isFirebaseConfigured()
-    ? {
-        apiKey: process.env.FIREBASE_API_KEY,
-        authDomain: process.env.FIREBASE_AUTH_DOMAIN || `${process.env.FIREBASE_PROJECT_ID}.firebaseapp.com`,
-        projectId: process.env.FIREBASE_PROJECT_ID,
-        appId: process.env.FIREBASE_APP_ID || ""
-      }
+  const supabase = isSupabaseConfigured()
+    ? { url: supabaseUrl(), anonKey: supabaseAnonKey() }
     : null;
-
   const [settings, banners, categories] = await Promise.all([getSettings(), getBanners(), getCategories()]);
   return Response.json(
     {
-      firebase,
+      supabase,
       razorpayKeyId: process.env.RAZORPAY_KEY_ID || "rzp_test_XXXXXXXXXXXX",
-      adminGoogleEnabled: Boolean(firebase && isAdminEmailConfigured()),
+      adminGoogleEnabled: Boolean(supabase && isAdminEmailConfigured()),
       adminPasswordEnabled: isPasswordConfigured(),
       settings,
       banners: banners.filter(b => b.active !== false),
@@ -48,14 +43,9 @@ export async function GET() {
 export async function POST(request) {
   const rl = enforceRateLimit(request, "public-post", 30, 60);
   if (rl) return rl;
-
   const sp = new URL(request.url).searchParams;
   let body;
-  try {
-    body = await request.json();
-  } catch {
-    return Response.json({ error: "Invalid request" }, { status: 400 });
-  }
+  try { body = await request.json(); } catch { return Response.json({ error: "Invalid request" }, { status: 400 }); }
 
   if (sp.get("action") === "coupon" || body?.couponCode !== undefined) {
     const code = String(body.couponCode || "").trim().toUpperCase();
@@ -71,11 +61,7 @@ export async function POST(request) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return Response.json({ error: "Enter a valid email address." }, { status: 400 });
   }
-  const subs = await getSubscribers();
-  if (!subs.includes(email)) {
-    subs.push(email);
-    await saveSubscribers(subs);
-  }
+  await addSubscriber(email);
   return Response.json(
     { ok: true, message: "Subscribed for upcoming ZINABAR surplus drops." },
     { headers: { "Cache-Control": "no-store" } }

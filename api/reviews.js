@@ -1,5 +1,5 @@
-import { enforceRateLimit, getAdminIdentity, isFirebaseConfigured, requireAdmin, verifyFirebaseToken } from "../lib/auth.js";
-import { appendAudit, getItems, getOrders, getReviews, saveReviews } from "../lib/store.js";
+import { enforceRateLimit, getAdminIdentity, isSupabaseAuthConfigured, requireAdmin, verifySupabaseToken } from "../lib/auth.js";
+import { addReview, appendAudit, deleteReviewById, getItems, getOrders, getReviews } from "../lib/store.js";
 
 function summarize(list) {
   if (!list.length) return { count: 0, average: 0 };
@@ -16,11 +16,8 @@ export async function GET(request) {
     return Response.json({ reviews }, { headers: { "Cache-Control": "no-store" } });
   }
   const pid = sp.get("productId");
-  const all = await getReviews();
-  if (pid) {
-    const reviews = all.filter(r => String(r.productId) === String(pid));
-    return Response.json({ reviews, summary: summarize(reviews) }, { headers: { "Cache-Control": "no-store" } });
-  }
+  const all = await getReviews(pid || "");
+  if (pid) return Response.json({ reviews: all, summary: summarize(all) }, { headers: { "Cache-Control": "no-store" } });
   const byProduct = {};
   for (const r of all) {
     const k = String(r.productId);
@@ -34,7 +31,6 @@ export async function GET(request) {
 export async function POST(request) {
   const rl = enforceRateLimit(request, "reviews-post", 20, 60);
   if (rl) return rl;
-
   let body;
   try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON" }, { status: 400 }); }
 
@@ -56,40 +52,20 @@ export async function POST(request) {
   let uid = "";
   const authHdr = request.headers.get("authorization") || "";
   const token = authHdr.startsWith("Bearer ") ? authHdr.slice(7).trim() : "";
-  if (token && isFirebaseConfigured()) {
+  if (token && isSupabaseAuthConfigured()) {
     try {
-      const user = await verifyFirebaseToken(token);
+      const user = await verifySupabaseToken(token);
       uid = user.uid;
       if (!authorName) authorName = user.name;
-      const orders = await getOrders();
-      verifiedBuyer = orders.some(
-        o => o.status !== "Cancelled" &&
-          (o.uid === user.uid || (user.email && o.userEmail?.toLowerCase() === user.email.toLowerCase())) &&
-          (o.lines || []).some(l => l.id == productId)
-      );
+      const orders = await getOrders(user.uid, user.email, token);
+      verifiedBuyer = orders.some(o => o.status !== "Cancelled" && (o.lines || []).some(l => l.id == productId));
     } catch {}
   }
 
   if (authorName.length < 2) return Response.json({ error: "Enter your name (at least 2 characters)." }, { status: 400 });
 
-  const review = {
-    id: Date.now(),
-    productId,
-    rating,
-    title: title || `${rating}-star review`,
-    comment,
-    fit,
-    authorName,
-    verifiedBuyer,
-    uid: uid || undefined,
-    createdAt: new Date().toISOString()
-  };
-
-  const all = await getReviews();
-  all.unshift(review);
-  await saveReviews(all);
-
-  const productReviews = all.filter(r => r.productId == productId);
+  const review = await addReview({ productId, rating, title: title || `${rating}-star review`, comment, fit, authorName, verifiedBuyer, uid: uid || undefined });
+  const productReviews = await getReviews(productId);
   return Response.json(
     { review, reviews: productReviews, summary: summarize(productReviews) },
     { status: 201, headers: { "Cache-Control": "no-store" } }
@@ -101,10 +77,8 @@ export async function DELETE(request) {
   if (denied) return denied;
   const id = new URL(request.url).searchParams.get("id");
   if (!id) return Response.json({ error: "Missing review id" }, { status: 400 });
-  const reviews = await getReviews();
-  const next = reviews.filter(r => String(r.id) !== String(id));
-  await saveReviews(next);
+  const next = await deleteReviewById(id);
   const admin = getAdminIdentity(request);
-  await appendAudit(admin?.email, "delete_review", id, `Removed customer review #${id}`);
+  await appendAudit(admin?.email, "delete_review", id, `Removed review #${id}`);
   return Response.json({ reviews: next }, { headers: { "Cache-Control": "no-store" } });
 }

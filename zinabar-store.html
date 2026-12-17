@@ -596,7 +596,7 @@ function openAccountTab(tab = "details") {
 }
 
 let slideIdx = 0, slideTimer = null;
-let fbConfig = null, fbAuth = null, fbUser = null, isAdminUser = false;
+let sbClient = null, fbUser = null, isAdminUser = false, ordRtChannel = null;
 
 const total = p => Object.values(p.sizes || {}).reduce((a, b) => a + b, 0);
 const off = p => Math.max(0, Math.round((1 - p.price / p.mrp) * 100));
@@ -1269,6 +1269,11 @@ async function deleteAccountNow(e) {
   } catch { $("delMsg").textContent = "Network error."; }
 }
 
+function renderAccountPageOnly() {
+  if (!fbUser || !$("page")) return;
+  const ordArea = $("accOrdList");
+  if (ordArea) ordArea.innerHTML = orders.map(o => orderCardHtml(o, true)).join("") || '<p class="card-meta">No orders placed yet.</p>';
+}
 async function renderAccountPage() {
   $("home").hidden = true; $("product").hidden = true; $("page").hidden = false;
   document.title = "My Account | ZINABAR";
@@ -1336,7 +1341,7 @@ async function renderAccountPage() {
         <p id="addrMsg" class="red" role="status"></p>
       </form>`;
   } else if (accTab === "orders") {
-    tabBody = `<h3>Orders (${orders.length})</h3>` + (orders.map(o => orderCardHtml(o, true)).join("") || '<p class="card-meta">No orders placed yet.</p>');
+    tabBody = `<h3>Orders (${orders.length})</h3><div id="accOrdList">` + (orders.map(o => orderCardHtml(o, true)).join("") || '<p class="card-meta">No orders placed yet.</p>') + `</div>`;
   } else if (accTab === "wishlist") {
     const wishItems = wish.map(find).filter(Boolean);
     const bagLines = lines();
@@ -1801,6 +1806,40 @@ async function sendNewsletter(e) {
   } catch { $("nlMsg").textContent = "Network error."; }
 }
 
+async function getAuthToken() {
+  if (!sbClient) return "";
+  try {
+    const { data } = await sbClient.auth.getSession();
+    return data?.session?.access_token || "";
+  } catch { return ""; }
+}
+
+function normalizeSbUser(u) {
+  if (!u) return null;
+  const meta = u.user_metadata || {};
+  return {
+    uid: u.id,
+    id: u.id,
+    email: u.email || "",
+    displayName: meta.full_name || meta.name || (u.email ? u.email.split("@")[0] : "ZINABAR Member"),
+    photoURL: meta.avatar_url || meta.picture || "",
+    getIdToken: getAuthToken
+  };
+}
+
+function subscribeCustomerOrdersRealtime(uid) {
+  if (!sbClient || !uid) return;
+  if (ordRtChannel) { try { sbClient.removeChannel(ordRtChannel); } catch {} ordRtChannel = null; }
+  ordRtChannel = sbClient.channel("cust-orders-" + uid)
+    .on("postgres_changes", { event: "*", schema: "public", table: "orders", filter: "user_id=eq." + uid }, () => {
+      syncServerOrders();
+    })
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "order_status_history" }, () => {
+      syncServerOrders();
+    })
+    .subscribe();
+}
+
 async function initAuth() {
   try {
     const res = await fetch("/api/config");
@@ -1813,25 +1852,38 @@ async function initAuth() {
     }
     if (Array.isArray(cfg.cats) && cfg.cats.length) CATS = cfg.cats;
     if (cfg.subcats) SUBCATS = cfg.subcats;
-    if (!cfg.firebase) return;
-    fbConfig = cfg.firebase;
-    const [{ initializeApp }, authMod] = await Promise.all([
-      import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
-      import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js")
-    ]);
-    const app = initializeApp(fbConfig);
-    fbAuth = { mod: authMod, instance: authMod.getAuth(app) };
-    authMod.onAuthStateChanged(fbAuth.instance, async user => {
-      fbUser = user;
-      if (user) {
-        await Promise.all([loadProfile(), syncAdminSession(user, false)]);
+    if (!cfg.supabase) return;
+
+    const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+    sbClient = createClient(cfg.supabase.url, cfg.supabase.anonKey);
+
+    const handleUser = async user => {
+      const prevUid = fbUser?.uid || "";
+      fbUser = normalizeSbUser(user);
+      if (fbUser) {
+        await Promise.all([loadProfile(), syncServerOrders(), syncAdminSession(fbUser, false)]);
+        if (fbUser.uid !== prevUid) subscribeCustomerOrdersRealtime(fbUser.uid);
+        const flow = sessionStorage.getItem("zinabar_oauth_flow");
+        if (flow) {
+          sessionStorage.removeItem("zinabar_oauth_flow");
+          if (isAdminUser && flow !== "bag") { location.href = "/admin/analytics"; return; }
+          if (flow === "bag") openBag();
+        }
       } else {
         profileData = null;
         isAdminUser = false;
+        if (ordRtChannel) { try { sbClient.removeChannel(ordRtChannel); } catch {} ordRtChannel = null; }
       }
       renderProfMenu();
       if (location.pathname.startsWith("/account") || location.hash.startsWith("#account")) renderAccountPage();
       if (bagDrawer.open) openBag();
+    };
+
+    const { data: { session } } = await sbClient.auth.getSession();
+    await handleUser(session?.user || null);
+
+    sbClient.auth.onAuthStateChange((_event, nextSession) => {
+      handleUser(nextSession?.user || null);
     });
   } catch {}
 }
@@ -1854,11 +1906,12 @@ async function syncAdminSession(user, forceAttempt = false) {
       isAdminUser = false;
       return false;
     }
-    const idToken = await user.getIdToken();
+    const accessToken = await getAuthToken();
+    if (!accessToken) return false;
     const lRes = await fetch("/api/admin/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ idToken })
+      body: JSON.stringify({ accessToken })
     });
     sessionStorage.setItem(checkedKey, user.uid);
     if (lRes.ok) {
@@ -1871,36 +1924,32 @@ async function syncAdminSession(user, forceAttempt = false) {
 }
 
 async function signInGoogle(opts = {}) {
-  if (!fbAuth) {
+  if (!sbClient) {
     const m = $("coAuthMsg");
-    const msg = "Google Sign-In is not configured yet in Vercel.";
+    const msg = "Google Sign-In is not configured yet in Vercel (set SUPABASE_URL & SUPABASE_ANON_KEY).";
     if (m) m.textContent = msg; else toast(msg);
     return;
   }
   try {
-    const provider = new fbAuth.mod.GoogleAuthProvider();
-    const cred = await fbAuth.mod.signInWithPopup(fbAuth.instance, provider);
-    const adminOk = await syncAdminSession(cred.user, true);
-    renderProfMenu();
-    if (adminOk && !opts.reopenBag) {
-      location.href = "/admin/analytics";
-      return;
-    }
-    if (opts.reopenBag) openBag();
-    else if (opts.goAccount) openAccountTab("details");
+    try { sessionStorage.setItem("zinabar_oauth_flow", opts.reopenBag ? "bag" : "account"); } catch {}
+    const { error } = await sbClient.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: location.origin + (opts.reopenBag ? "/" : "/account") }
+    });
+    if (error) throw error;
   } catch (err) {
     const m = $("coAuthMsg");
-    if (m) m.textContent = err?.message || "Sign-in cancelled.";
+    if (m) m.textContent = err?.message || "Google sign-in failed.";
     else toast(err?.message || "Google sign-in failed.");
   }
 }
 
 async function signOutGoogle() {
-  try { sessionStorage.removeItem("zinabar_admin_checked"); } catch {}
+  try { sessionStorage.removeItem("zinabar_admin_checked"); sessionStorage.removeItem("zinabar_oauth_flow"); } catch {}
   if (isAdminUser) {
     try { await fetch("/api/admin/logout", { method: "POST" }); } catch {}
   }
-  if (fbAuth) await fbAuth.mod.signOut(fbAuth.instance);
+  if (sbClient) await sbClient.auth.signOut().catch(() => {});
   fbUser = null; profileData = null; isAdminUser = false;
   renderProfMenu();
   if (location.pathname.startsWith("/account") || location.hash.startsWith("#account")) renderAccountPage();
@@ -1918,6 +1967,7 @@ async function syncServerOrders() {
         orders = d.orders;
         store("orders", orders);
         renderProfMenu();
+        if ((location.pathname.startsWith("/account") || location.hash.startsWith("#account")) && accTab === "orders") renderAccountPageOnly();
       }
     }
   } catch {}
@@ -2026,7 +2076,7 @@ renderProfMenu();
 parseShopPath();
 route();
 initAuth();
-setTimeout(bootCatalog, 100);
+bootCatalog();
 </script>
 </body>
 </html>

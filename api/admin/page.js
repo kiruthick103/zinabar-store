@@ -281,25 +281,49 @@ th{background:var(--soft);font-size:11px;text-transform:uppercase;letter-spacing
       <div class="chart-wrap"><canvas id="chTrend"></canvas></div>
     </section>
 
-    <!-- 3. Live Activity Feed + 4. Top 5 Products -->
+    <!-- 3. Who Logged In + Who Bought What -->
     <div class="cards">
       <section class="card-panel">
-        <h2>Live Activity Feed (Latest 20)</h2>
+        <h2>Who Logged In (<span id="akLoginsCnt">0</span>)</h2>
+        <div class="table-wrap" style="max-height:320px;margin:0">
+          <table><thead><tr><th>User</th><th>Email / Role</th><th>Source / City</th><th>Last Login</th></tr></thead><tbody id="anLogins"></tbody></table>
+        </div>
+      </section>
+
+      <section class="card-panel">
+        <h2>Who Bought What (<span id="akPurchasesCnt">0</span>)</h2>
+        <div class="table-wrap" style="max-height:320px;margin:0">
+          <table><thead><tr><th>Order</th><th>Customer</th><th>Items Bought</th><th>Total &amp; Status</th></tr></thead><tbody id="anPurchases"></tbody></table>
+        </div>
+      </section>
+    </div>
+
+    <!-- 4. Live Visitors Now & Active Carts + Live Activity Feed -->
+    <div class="cards">
+      <section class="card-panel">
+        <h2>Live Visitors &amp; Carts Now (<span id="akLiveCnt">0</span>)</h2>
+        <div class="table-wrap" style="max-height:300px;margin:0">
+          <table><thead><tr><th>Visitor</th><th>Page</th><th>Device / City</th><th>Cart Now</th></tr></thead><tbody id="anLiveVisitors"></tbody></table>
+        </div>
+      </section>
+
+      <section class="card-panel">
+        <h2>Live Activity Feed (Latest 50)</h2>
         <div class="table-wrap" style="max-height:300px;margin:0">
           <table><thead><tr><th>Time</th><th>Activity</th></tr></thead><tbody id="anFeed"></tbody></table>
         </div>
       </section>
+    </div>
 
+    <!-- 5. Top 5 Products + Conversion Funnel + State-wise Orders -->
+    <div class="cards">
       <section class="card-panel">
         <h2>Top 5 Products</h2>
         <div class="table-wrap" style="margin:0">
           <table><thead><tr><th>Product</th><th>Views</th><th>Orders</th><th>Revenue</th></tr></thead><tbody id="anTopProds"></tbody></table>
         </div>
       </section>
-    </div>
 
-    <!-- 5. Simple Funnel + 6. State-wise Orders -->
-    <div class="cards">
       <section class="card-panel">
         <h2>Conversion Funnel</h2>
         <div id="anFunnel"></div>
@@ -596,6 +620,8 @@ function exportAnalyticsCsv() {
 }
 
 const EV_VERBS = {
+  login: "logged in on",
+  logout: "logged out on",
   page_view: "visited",
   product_view: "viewed",
   add_to_cart: "added",
@@ -642,7 +668,7 @@ function renderTrendChart() {
 }
 
 function renderFeedRows(feed) {
-  $("anFeed").innerHTML = (feed || []).slice(0, 20).map(e =>
+  $("anFeed").innerHTML = (feed || []).slice(0, 50).map(e =>
     "<tr><td class='muted' style='white-space:nowrap'>" + new Date(e.created_at || Date.now()).toLocaleTimeString("en-IN") + "</td><td>" + esc(formatActivitySentence(e)) + "</td></tr>"
   ).join("") || "<tr><td colspan='2' class='muted'>No consented visitor events yet.</td></tr>";
 }
@@ -662,7 +688,34 @@ async function loadAnalytics() {
     // 2. Line Chart
     renderTrendChart();
 
-    // 3. Live Feed (latest 20)
+    // 3a. Who Logged In
+    const logins = d.logins || [];
+    if ($("akLoginsCnt")) $("akLoginsCnt").textContent = logins.length;
+    if ($("anLogins")) {
+      $("anLogins").innerHTML = logins.map(l =>
+        "<tr><td><b>" + esc(l.name) + "</b></td><td>" + esc(l.email || "—") + " <span class='badge'>" + esc(l.role || "customer") + "</span></td><td class='muted'>" + esc([l.device, l.location].filter(Boolean).join(" · ") || "Auth") + "</td><td class='muted'>" + (l.ts ? new Date(l.ts).toLocaleString("en-IN") : "—") + "</td></tr>"
+      ).join("") || "<tr><td colspan='4' class='muted'>No logins recorded yet.</td></tr>";
+    }
+
+    // 3b. Who Bought What
+    const purch = d.purchases || [];
+    if ($("akPurchasesCnt")) $("akPurchasesCnt").textContent = purch.length;
+    if ($("anPurchases")) {
+      $("anPurchases").innerHTML = purch.map(p =>
+        "<tr><td><b>#" + esc(p.no) + "</b><div class='muted'>" + (p.ts ? new Date(p.ts).toLocaleString("en-IN") : "") + "</div></td><td><b>" + esc(p.name) + "</b><div class='muted'>" + esc([p.email, p.phone, p.location].filter(Boolean).join(" · ")) + "</div></td><td>" + esc(p.itemsText || "—") + "</td><td><b>" + rs(p.total) + "</b><div class='muted'>" + esc(p.status) + " · " + esc(p.pay) + "</div></td></tr>"
+      ).join("") || "<tr><td colspan='4' class='muted'>No orders placed yet.</td></tr>";
+    }
+
+    // 3c. Live Visitors & Carts Now
+    const lv = d.liveVisitors || [];
+    if ($("akLiveCnt")) $("akLiveCnt").textContent = lv.length;
+    if ($("anLiveVisitors")) {
+      $("anLiveVisitors").innerHTML = lv.map(v =>
+        "<tr><td><b>" + esc(v.user) + "</b></td><td class='muted'>" + esc(v.page) + "</td><td class='muted'>" + esc([v.device, v.location].filter(Boolean).join(" · ")) + "</td><td>" + (v.cartItems > 0 ? "<b>" + v.cartItems + "</b> (" + rs(v.cartValue) + ")<div class='muted'>" + esc(v.cartSummary) + "</div>" : "<span class='muted'>Empty</span>") + "</td></tr>"
+      ).join("") || "<tr><td colspan='4' class='muted'>No active visitors in the last 5 minutes.</td></tr>";
+    }
+
+    // 3d. Live Feed (latest 50)
     renderFeedRows(d.feed);
 
     // 4. Top 5 Products
@@ -704,6 +757,9 @@ async function initRealtime() {
         const or = await api("/api/admin/orders");
         orders = or.orders || [];
         renderOrders();
+        if (currentTab === "analytics") loadAnalytics();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, () => {
         if (currentTab === "analytics") loadAnalytics();
       })
       .subscribe(status => {

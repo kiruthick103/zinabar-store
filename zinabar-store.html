@@ -2071,7 +2071,10 @@ async function initAuth() {
       fbUser = normalized;
       if (fbUser) {
         await Promise.all([loadProfile(), syncServerOrders(), syncAdminSession(fbUser, false)]);
-        if (fbUser.uid !== prevUid) subscribeCustomerOrdersRealtime(fbUser.uid);
+        if (fbUser.uid !== prevUid) {
+          subscribeCustomerOrdersRealtime(fbUser.uid);
+          trackEvent("login", { page: location.pathname + location.hash });
+        }
         const flow = sessionStorage.getItem("zinabar_oauth_flow");
         if (flow) {
           sessionStorage.removeItem("zinabar_oauth_flow");

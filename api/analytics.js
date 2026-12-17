@@ -16,7 +16,7 @@ function geoFromRequest(request) {
 }
 
 const VALID_TYPES = new Set([
-  "heartbeat", "page_view", "product_view", "add_to_cart", "remove_from_cart", "wishlist", "begin_checkout", "purchase"
+  "heartbeat", "page_view", "product_view", "add_to_cart", "remove_from_cart", "wishlist", "begin_checkout", "purchase", "login", "logout"
 ]);
 
 export async function POST(request) {
@@ -42,7 +42,7 @@ export async function POST(request) {
     try {
       const u = await verifySupabaseToken(token);
       userId = u.uid;
-      userName = u.name || "Customer";
+      userName = u.email ? `${u.name || "Customer"} (${u.email})` : (u.name || "Customer");
     } catch {}
   }
 

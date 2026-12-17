@@ -182,7 +182,7 @@ create table if not exists public.order_status_history (
 -- 5. Analytics Events
 create table if not exists public.events (
   id bigint generated always as identity primary key,
-  type text not null check (type in ('page_view','product_view','add_to_cart','remove_from_cart','wishlist','begin_checkout','purchase','heartbeat')),
+  type text not null check (type in ('page_view','product_view','add_to_cart','remove_from_cart','wishlist','begin_checkout','purchase','heartbeat','login','logout')),
   session_id text not null,
   user_id uuid references public.profiles(id) on delete set null,
   user_name text default 'Guest',

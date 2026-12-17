@@ -963,11 +963,22 @@ async function updateOrderRow(no) {
   const d = await api("/api/admin/orders", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ no, status: st, trackingNumber: trk, carrier: car, refund: { status: rSt, amount: rAmt } }) });
   orders = d.orders; renderOrders();
 }
+async function delOrder(no) {
+  if (!confirm("Delete order #" + no + "? Active order stock will be restored.")) return;
+  try {
+    const d = await api("/api/admin/orders?no=" + encodeURIComponent(no), { method: "DELETE" });
+    orders = d.orders || [];
+    renderOrders();
+    const pr = await api("/api/admin/products");
+    if (pr.items) { items = pr.items; renderCatalog(); }
+    loadChecklist();
+  } catch (err) { alert(err.message); }
+}
 function renderOrders() {
   $("ordCount").textContent = orders.length;
   $("ordBody").innerHTML = orders.map(o => {
     const curSt = o.status === "New" ? "Placed" : o.status;
-    return "<tr><td><b>#" + o.no + "</b><div class='muted'>" + esc(o.createdAt ? new Date(o.createdAt).toLocaleString("en-IN") : "") + "</div></td><td><b>" + esc(o.name) + "</b><div class='muted'>" + esc(o.phone || "") + " · " + esc(o.city || "") + " " + esc(o.state || "") + "</div><div class='muted'>" + esc(o.address || "") + "</div></td><td>" + (o.lines || []).map(l => "<div>" + esc(l.name) + " (" + esc(l.s) + ") × " + l.n + "</div>").join("") + "<b>" + rs(o.total) + "</b> <span class='muted'>(" + esc(o.pay) + ")</span></td><td><select id='ost-" + o.no + "'>" + ORD_STATUSES.map(s => "<option " + (curSt === s ? "selected" : "") + ">" + s + "</option>").join("") + "</select><div class='row' style='margin-top:4px'><input id='ocar-" + o.no + "' placeholder='Carrier' value='" + esc(o.carrier || "") + "' style='width:90px'><input id='otrk-" + o.no + "' placeholder='Tracking #' value='" + esc(o.trackingNumber || "") + "' style='width:120px'></div></td><td><div class='row'><select id='orst-" + o.no + "'><option value='None'>No refund</option><option " + (o.refund?.status === "Pending" ? "selected" : "") + ">Pending</option><option " + (o.refund?.status === "Processed" ? "selected" : "") + ">Processed</option><option " + (o.refund?.status === "Rejected" ? "selected" : "") + ">Rejected</option></select><input id='oramt-" + o.no + "' type='number' min='0' value='" + (o.refund?.amount || 0) + "' style='width:76px'></div><button type='button' class='btn sm' style='margin-top:6px' onclick='updateOrderRow(\\"" + o.no + "\\")'>Save Order</button></td></tr>";
+    return "<tr><td><b>#" + o.no + "</b><div class='muted'>" + esc(o.createdAt ? new Date(o.createdAt).toLocaleString("en-IN") : "") + "</div></td><td><b>" + esc(o.name) + "</b><div class='muted'>" + esc(o.phone || "") + " · " + esc(o.city || "") + " " + esc(o.state || "") + "</div><div class='muted'>" + esc(o.address || "") + "</div></td><td>" + (o.lines || []).map(l => "<div>" + esc(l.name) + " (" + esc(l.s) + ") × " + l.n + "</div>").join("") + "<b>" + rs(o.total) + "</b> <span class='muted'>(" + esc(o.pay) + ")</span></td><td><select id='ost-" + o.no + "'>" + ORD_STATUSES.map(s => "<option " + (curSt === s ? "selected" : "") + ">" + s + "</option>").join("") + "</select><div class='row' style='margin-top:4px'><input id='ocar-" + o.no + "' placeholder='Carrier' value='" + esc(o.carrier || "") + "' style='width:90px'><input id='otrk-" + o.no + "' placeholder='Tracking #' value='" + esc(o.trackingNumber || "") + "' style='width:120px'></div></td><td><div class='row'><select id='orst-" + o.no + "'><option value='None'>No refund</option><option " + (o.refund?.status === "Pending" ? "selected" : "") + ">Pending</option><option " + (o.refund?.status === "Processed" ? "selected" : "") + ">Processed</option><option " + (o.refund?.status === "Rejected" ? "selected" : "") + ">Rejected</option></select><input id='oramt-" + o.no + "' type='number' min='0' value='" + (o.refund?.amount || 0) + "' style='width:76px'></div><div class='row' style='margin-top:6px'><button type='button' class='btn sm' onclick='updateOrderRow(" + o.no + ")'>Save Order</button><button type='button' class='btn sm red' onclick='delOrder(" + o.no + ")'>Delete</button></div></td></tr>";
   }).join("") || "<tr><td colspan='5' class='muted'>No orders yet.</td></tr>";
 }
 

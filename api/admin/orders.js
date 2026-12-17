@@ -1,6 +1,6 @@
 import { getAdminIdentity, requireAdmin } from "../../lib/auth.js";
 import { sendOrderLifecycleEmail } from "../../lib/email.js";
-import { appendAudit, getOrders, getSettings, updateOrderInDb } from "../../lib/store.js";
+import { appendAudit, deleteOrderByNo, getOrders, getSettings, updateOrderInDb } from "../../lib/store.js";
 
 const VALID_STATUSES = [
   "New", "Placed", "Packed", "Shipped", "Out for delivery", "Delivered",
@@ -50,4 +50,17 @@ export async function PATCH(request) {
   await appendAudit(admin?.email, "update_order", String(body.no), `Order #${body.no} updated (${status || "details"})`);
   const orders = await getOrders();
   return Response.json({ order: res.order, orders }, { headers: { "Cache-Control": "no-store" } });
+}
+
+export async function DELETE(request) {
+  const denied = requireAdmin(request);
+  if (denied) return denied;
+  const admin = getAdminIdentity(request);
+  const no = new URL(request.url).searchParams.get("no");
+  if (!no) return Response.json({ error: "Missing order number" }, { status: 400 });
+  const ok = await deleteOrderByNo(no);
+  if (!ok) return Response.json({ error: "Order not found" }, { status: 404 });
+  await appendAudit(admin?.email, "delete_order", String(no), `Deleted order #${no}`);
+  const orders = await getOrders();
+  return Response.json({ ok: true, orders }, { headers: { "Cache-Control": "no-store" } });
 }

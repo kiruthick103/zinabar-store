@@ -1,5 +1,5 @@
 import { requireAdmin } from "../../lib/auth.js";
-import { CATS, getItems, saveItems } from "../../lib/store.js";
+import { CATS, DEFAULT_ITEMS, getItems, saveItems } from "../../lib/store.js";
 
 function sanitizeColors(raw) {
   if (!Array.isArray(raw)) return [];
@@ -70,6 +70,14 @@ export async function GET(request) {
 export async function POST(request) {
   const denied = requireAdmin(request);
   if (denied) return denied;
+  const url = new URL(request.url);
+  if (url.searchParams.get("resetDemo") === "1") {
+    const items = await getItems();
+    const live = items.filter(p => !p.demo);
+    const merged = [...live, ...structuredClone(DEFAULT_ITEMS)];
+    await saveItems(merged);
+    return Response.json({ items: merged }, { headers: { "Cache-Control": "no-store" } });
+  }
   let body;
   try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON" }, { status: 400 }); }
   const { product, error } = sanitizeProduct(body, null);
@@ -98,7 +106,14 @@ export async function PUT(request) {
 export async function DELETE(request) {
   const denied = requireAdmin(request);
   if (denied) return denied;
-  const id = new URL(request.url).searchParams.get("id");
+  const url = new URL(request.url);
+  if (url.searchParams.get("demo") === "1") {
+    const items = await getItems();
+    const next = items.filter(p => !p.demo);
+    await saveItems(next);
+    return Response.json({ items: next }, { headers: { "Cache-Control": "no-store" } });
+  }
+  const id = url.searchParams.get("id");
   if (!id) return Response.json({ error: "Missing product id" }, { status: 400 });
   const items = await getItems();
   const next = items.filter(p => String(p.id) !== String(id));

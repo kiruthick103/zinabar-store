@@ -1,0 +1,58 @@
+@font-face {
+  font-family: "The Cathedral";
+  src: url("/fonts/the-cathedral.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-002F, U+003A-007E, U+2013-201D, U+2026;
+}
+@font-face {
+  font-family: "Traditio";
+  src: url("/fonts/traditio.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-002F, U+003A-007E, U+2013-201D, U+2026;
+}
+@font-face {
+  font-family: "Bladge";
+  src: url("/fonts/bladge.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-002F, U+003A-007E, U+2013-201D, U+2026;
+}
+@font-face {
+  font-family: "Plain Black Normal";
+  src: url("/fonts/plain-black.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-002F, U+003A-007E, U+2013-201D, U+2026;
+}
+@font-face {
+  font-family: "Iceland Winterstorm";
+  src: url("/fonts/iceland-winterstorm.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-002F, U+003A-007E, U+2013-201D, U+2026;
+}
+@font-face {
+  font-family: "Gothic Whimsy";
+  src: url("/fonts/black-chancery.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-002F, U+003A-007E, U+2013-201D, U+2026;
+}
+
+:root {
+  --font-logo: "The Cathedral", "Plus Jakarta Sans", Georgia, serif;
+  --font-heading: "Traditio", "Plus Jakarta Sans", Georgia, serif;
+  --font-product: "Bladge", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-label: "Plain Black Normal", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-banner: "Iceland Winterstorm", "Plus Jakarta Sans", Georgia, serif;
+  --font-deco: "Gothic Whimsy", "Plus Jakarta Sans", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}

@@ -95,6 +95,14 @@
     {
       "source": "/api/admin/inbox",
       "destination": "/api/admin/subscribers?res=inbox"
+    },
+    {
+      "source": "/fonts.css",
+      "destination": "/assets/fonts.css"
+    },
+    {
+      "source": "/fonts/:path*",
+      "destination": "/assets/fonts/:path*"
     }
   ]
 }

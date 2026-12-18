@@ -29,7 +29,7 @@ function loginHtml(opts) {
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--soft);color:var(--ink);font:15px/1.55 system-ui,sans-serif;padding:20px}
 .box{width:min(420px,100%);background:#fff;padding:28px;border:1px solid #e5e5e5;border-top:5px solid var(--red)}
-h1{margin:0 0 8px;font-size:24px;text-transform:uppercase}
+h1{margin:0 0 8px;font-family:var(--font-heading);font-weight:400;font-size:26px}
 input,button{width:100%;font:inherit;padding:10px 12px;border:1px solid #ccc;border-radius:2px;margin-top:8px}
 button{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700;cursor:pointer}
 button.google{background:#fff;color:var(--ink);border-color:#141414}
@@ -170,6 +170,8 @@ function adminHtml(identity, initialTab = "analytics") {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ZINABAR Admin | ${safeTab}</title>
+<link rel="preload" href="/fonts/traditio.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts.css">
 <style>
 :root{--ink:#141414;--soft:#F6F5F3;--red:#C41C26;--muted:#595959;--line:#e5e5e5;--green:#157347}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -187,7 +189,7 @@ header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 4vw;
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:16px}
 .box{background:var(--soft);padding:16px;border-radius:2px;border:1px solid var(--line);margin-bottom:16px}
 .card-panel{background:#fff;border:1px solid var(--line);padding:16px;border-radius:2px}
-h2{margin:0 0 10px;text-transform:uppercase;font-size:15px;letter-spacing:.02em}
+h2{margin:0 0 12px;font-family:var(--font-heading);font-weight:400;font-size:22px;letter-spacing:.015em}
 h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;color:var(--muted)}
 input,select,textarea,button{font:inherit;padding:7px 10px;border:1px solid #c6c6c6;border-radius:2px;background:#fff}
 button{cursor:pointer}

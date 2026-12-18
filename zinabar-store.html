@@ -123,6 +123,19 @@ main#home{display:flex;flex-direction:column;gap:48px;padding:20px 0 56px;width:
 .pill-btn{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 18px;font-size:14px;min-height:44px}
 .pill-btn:hover{border-color:var(--ink)}
 
+/* Compact Quick-Access Logo Buttons (New arrivals, Deals, Under ₹999) */
+.quick-sec{padding-top:0!important;padding-bottom:0!important}
+.quick-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.quick-btn{display:inline-flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 16px 6px 8px;min-height:48px;box-shadow:var(--shadow);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.quick-btn:hover{transform:translateY(-1px);border-color:var(--ink)}
+.quick-btn[aria-expanded="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.quick-ico{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--strip);color:var(--ink);flex:none;font-size:15px}
+.quick-btn[aria-expanded="true"] .quick-ico{background:var(--red);color:#fff}
+.quick-lbl{font-family:var(--font-heading);font-weight:400;font-size:19px;line-height:1.1;letter-spacing:.01em}
+.quick-cnt{font-size:12px;font-weight:600;color:var(--muted);background:var(--strip);padding:2px 8px;border-radius:999px}
+.quick-btn[aria-expanded="true"] .quick-cnt{background:rgba(255,255,255,.16);color:#fff}
+.quick-panel{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:var(--rad);padding:18px;box-shadow:var(--shadow)}
+
 /* Calm Product Grid & Cards */
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
 .card{display:flex;flex-direction:column;gap:8px;background:var(--card);border-radius:var(--rad);padding:8px;box-shadow:var(--shadow);border:1px solid rgba(230,228,223,.65);min-width:0;transition:transform .2s ease,box-shadow .2s ease}
@@ -403,37 +416,22 @@ footer{background:var(--ink);color:#fff;padding:36px 4vw 24px}
     </div>
   </section>
 
-  <!-- 3. New Arrivals -->
-  <section class="home-sec" id="new-arrivals">
-    <div class="sec-head">
-      <h2>New arrivals</h2>
-      <button type="button" class="link-btn" onclick="browse({sort:'new'})">View all</button>
-    </div>
-    <div class="rail" id="railNew"></div>
-  </section>
-
-  <!-- 4. Deals -->
-  <section class="home-sec" id="clearance">
-    <div class="sec-head">
-      <h2>Deals</h2>
-      <button type="button" class="link-btn" onclick="browse({sort:'off'})">View all</button>
-    </div>
-    <div class="rail" id="railClearance"></div>
-  </section>
-
-  <!-- 5. Under ₹999 Strip -->
-  <section class="home-sec" id="under999-strip">
-    <div class="strip-box">
-      <h2>Under ₹999</h2>
-      <div class="row" style="margin:0">
-        <button type="button" class="pill-btn" onclick="browse({max:499})">Under ₹499</button>
-        <button type="button" class="cta" onclick="browse({max:999})">Shop under ₹999</button>
-        <button type="button" class="pill-btn" onclick="browse({max:1999})">Under ₹1,999</button>
+  <!-- 3. Compact Quick Collection Buttons (New Arrivals, Deals, Under ₹999) -->
+  <section class="home-sec quick-sec" id="quick-collections" aria-label="Featured collections">
+    <div class="quick-row" id="quickBtns"></div>
+    <div class="quick-panel" id="quickPanel" hidden>
+      <div class="sec-head">
+        <h2 id="quickPanelTitle">New arrivals</h2>
+        <div class="row" style="margin:0;gap:12px;align-items:center">
+          <button type="button" class="link-btn" id="quickViewAllBtn">View in catalog</button>
+          <button type="button" class="pill-btn" style="min-height:36px;padding:4px 12px;font-size:13px" onclick="toggleQuick('')">Close ×</button>
+        </div>
       </div>
+      <div class="grid" id="quickPanelGrid"></div>
     </div>
   </section>
 
-  <!-- 6. All Styles & Slide-out Filter Panel -->
+  <!-- 4. All Styles & Slide-out Filter Panel -->
   <section class="home-sec" id="shop">
     <div class="filter-bar-top">
       <h2 id="title" style="margin:0">All styles</h2>
@@ -634,7 +632,7 @@ let items = [];
 try { localStorage.removeItem("items_v2"); } catch {}
 
 let bag = load("bag", {}), wish = load("wish", []), orders = load("orders", []);
-let wishOnly = false, dropOnly = false;
+let wishOnly = false, dropOnly = false, activeQuick = "";
 let cardSel = {};
 let pCurId = null, pImgIdx = 0, pSize = "", pColor = "", revRating = 5;
 let reviewSummaries = {}, productReviewsCache = {};
@@ -958,6 +956,15 @@ function scrollToEl(id) {
   route();
   $(id)?.scrollIntoView();
 }
+function toggleQuick(k) {
+  activeQuick = activeQuick === k ? "" : k;
+  render();
+}
+function openQuick(k) {
+  activeQuick = k;
+  render();
+  scrollToEl("quick-collections");
+}
 const showWish = () => { closeProfMenu(); browse({ wish: true }); };
 const matchAud = (p, a) => !a || p.audience === a || (a !== "Kids" && p.audience === "Unisex");
 
@@ -1126,20 +1133,48 @@ function render() {
   }
 
   const drops = newest.filter(p => p.drop);
-  const newList = (drops.length ? drops : newest).slice(0, 10);
-  const dealList = items.filter(p => off(p) > 0).sort((x, y) => off(y) - off(x)).slice(0, 10);
-  const u999Count = items.filter(p => p.price < 999).length;
+  const newList = (drops.length ? drops : newest).slice(0, 12);
+  const dealList = items.filter(p => off(p) > 0).sort((x, y) => off(y) - off(x)).slice(0, 12);
+  const u999List = items.filter(p => p.price < 999);
+  const u499Count = items.filter(p => p.price < 499).length;
 
-  if ($("new-arrivals")) $("new-arrivals").hidden = newList.length === 0;
-  if ($("clearance")) $("clearance").hidden = dealList.length === 0;
-  if ($("under999-strip")) $("under999-strip").hidden = u999Count === 0;
+  const quickDefs = [
+    newList.length ? {
+      key: "new", label: "New arrivals", count: newList.length, list: newList,
+      viewAction: () => { toggleQuick(""); browse({ sort: "new" }); },
+      icon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 3 2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2Z"/></svg>'
+    } : null,
+    dealList.length ? {
+      key: "deals", label: "Deals", count: dealList.length, list: dealList,
+      viewAction: () => { toggleQuick(""); browse({ sort: "off" }); },
+      icon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor" stroke="none"/></svg>'
+    } : null,
+    u999List.length ? {
+      key: "u999", label: "Under ₹999", count: u999List.length, list: u999List,
+      viewAction: () => { toggleQuick(""); browse({ max: 999 }); },
+      icon: '<span style="font-weight:700;font-size:14px">₹</span>'
+    } : null
+  ].filter(Boolean);
+
+  if ($("quick-collections")) $("quick-collections").hidden = quickDefs.length === 0;
+  if ($("quickBtns")) {
+    $("quickBtns").innerHTML = quickDefs.map(d =>
+      `<button type="button" class="quick-btn" aria-expanded="${activeQuick === d.key}" onclick="toggleQuick('${d.key}')"><span class="quick-ico">${d.icon}</span><span class="quick-lbl">${esc(d.label)}</span><span class="quick-cnt">${d.count}</span></button>`
+    ).join("");
+  }
+  const activeDef = quickDefs.find(d => d.key === activeQuick);
+  if ($("quickPanel")) {
+    $("quickPanel").hidden = !activeDef;
+    if (activeDef) {
+      $("quickPanelTitle").textContent = activeDef.label;
+      $("quickPanelGrid").innerHTML = activeDef.list.map(card).join("");
+      $("quickViewAllBtn").onclick = activeDef.viewAction;
+    }
+  }
   if ($("shop")) {
     const fcBox = document.querySelector(".filter-controls");
     if (fcBox) fcBox.hidden = items.length === 0;
   }
-
-  $("railNew").innerHTML = newList.map(card).join("");
-  $("railClearance").innerHTML = dealList.map(card).join("");
 
 
 
@@ -2088,8 +2123,8 @@ function applySettingsToUi() {
   const audLinks = ["Men", "Women", "Kids"].filter(av => items.some(p => matchAud(p, av)));
   if ($("ftShopLinks")) {
     $("ftShopLinks").innerHTML = [
-      hasNew ? '<a href="#new-arrivals" onclick="scrollToEl(\'new-arrivals\')">New arrivals</a>' : "",
-      hasDeals ? '<a href="#clearance" onclick="scrollToEl(\'clearance\')">Deals</a>' : "",
+      hasNew ? '<a href="#quick-collections" onclick="event.preventDefault();toggleQuick(\'new\');scrollToEl(\'quick-collections\')">New arrivals</a>' : "",
+      hasDeals ? '<a href="#quick-collections" onclick="event.preventDefault();toggleQuick(\'deals\');scrollToEl(\'quick-collections\')">Deals</a>' : "",
       hasU999 ? '<button type="button" onclick="browse({max:999})">Under ₹999</button>' : "",
       ...audLinks.map(av => `<button type="button" onclick="browse({aud:'${av}'})">${av}</button>`),
       '<button type="button" onclick="browse({})">All styles</button>'
@@ -2460,7 +2495,7 @@ else if (getConsent() === "accepted") {
 }
 
 Object.assign(window, {
-  $, browse, scrollToEl, add, addCard, addFromProductPage, like, qty, rmLine, openBag, checkout, applyCouponCode,
+  $, browse, toggleQuick, openQuick, scrollToEl, add, addCard, addFromProductPage, like, qty, rmLine, openBag, checkout, applyCouponCode,
   pickSize, pickPageColor, pickCardSize, pickColor, setMainImg, toggleZoom, panZoom,
   showOrders, showWish, openAccountOrLogin, openAccountTab, toggleProfMenu, closeProfMenu,
   signInGoogle, signOutGoogle, signInEmail, signUpEmail, openQuickView, pickQvColor, pickQvSize, addFromQv, toggleMobSearch, scrollCats,

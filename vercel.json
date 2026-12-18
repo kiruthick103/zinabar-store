@@ -95,22 +95,6 @@
     {
       "source": "/api/admin/inbox",
       "destination": "/api/admin/subscribers?res=inbox"
-    },
-    {
-      "source": "/theme.css",
-      "destination": "/assets/theme.css"
-    },
-    {
-      "source": "/manifest.webmanifest",
-      "destination": "/assets/manifest.webmanifest"
-    },
-    {
-      "source": "/fonts/:path*",
-      "destination": "/assets/fonts/:path*"
-    },
-    {
-      "source": "/art/:path*",
-      "destination": "/assets/art/:path*"
     }
   ]
 }

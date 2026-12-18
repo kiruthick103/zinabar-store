@@ -24,32 +24,24 @@ function loginHtml(opts) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ZINABAR Admin Sign In</title>
-<meta name="theme-color" content="#12100E">
-<link rel="preload" href="/fonts/the-cathedral.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/traditio.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/theme.css">
 <style>
+:root{--ink:#141414;--soft:#F6F5F3;--red:#C41C26}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--candlelight),var(--bg);background-color:var(--bg);color:var(--text);font:400 15px/1.6 var(--font-body);padding:20px}
-.box{width:min(430px,100%);background:var(--split-backdrop);padding:28px;border:1px solid var(--line-strong);border-top:4px solid var(--accent);border-radius:var(--rad);box-shadow:var(--shadow)}
-h1{margin:0 0 8px;font-family:var(--font-heading);font-weight:400;font-size:26px;color:var(--text);letter-spacing:.02em}
-input,button{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;margin-top:8px;min-height:44px;background:var(--surface-2);color:var(--text)}
-button{background:var(--accent);border-color:var(--accent-line);color:var(--text);font-weight:600;cursor:pointer;transition:background .2s ease,border-color .2s ease}
-button:hover{background:var(--accent-hover);border-color:var(--gold)}
-button.google{background:var(--surface);color:var(--text);border-color:var(--gold)}
-button.google:hover{background:var(--surface-2)}
-.err{color:var(--error-text);font-size:13px;min-height:1.2em;margin-top:8px}
-.sep{text-align:center;font-size:12px;color:var(--text-muted);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.08em}
-a{color:var(--gold);font-size:13px}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--soft);color:var(--ink);font:15px/1.55 system-ui,sans-serif;padding:20px}
+.box{width:min(420px,100%);background:#fff;padding:28px;border:1px solid #e5e5e5;border-top:5px solid var(--red)}
+h1{margin:0 0 8px;font-size:24px;text-transform:uppercase}
+input,button{width:100%;font:inherit;padding:10px 12px;border:1px solid #ccc;border-radius:2px;margin-top:8px}
+button{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700;cursor:pointer}
+button.google{background:#fff;color:var(--ink);border-color:#141414}
+.err{color:var(--red);font-size:13px;min-height:1.2em;margin-top:8px}
+.sep{text-align:center;font-size:12px;color:#595959;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.08em}
+a{color:inherit;font-size:13px}
 </style>
 </head>
 <body>
 <main class="box">
-  <div style="margin-bottom:10px"><div class="zn-split-mark" style="font-size:32px"><span class="zn-left">Zin</span><span class="zn-right">abar</span></div><h1>Admin Vault</h1></div>
-  <p style="margin:0 0 12px;color:var(--text-muted)">Admin-role sign-in required. Redirects to <b>/admin/analytics</b>.</p>
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><svg viewBox="0 0 36 36" width="28" height="28" style="display:block;flex:none" aria-hidden="true"><rect x="2" y="2" width="32" height="32" rx="3" fill="#141414" stroke="#FFFFFF" stroke-width="1"/><polygon points="2,20 34,9 34,34 2,34" fill="#C41C26"/><rect x="4" y="4" width="16" height="12" fill="#FFFFFF" transform="rotate(-5 12 10)"/><polygon points="20,3 33,6 31,17 18,14" fill="#141414" stroke="#FFFFFF" stroke-width="0.8"/><path d="M10 10h16l-10 16h11" fill="none" stroke="#141414" stroke-width="5.8" stroke-linecap="square" stroke-linejoin="miter"/><path d="M10 10h16l-10 16h11" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter"/></svg><h1 style="margin:0">ZINABAR Admin</h1></div>
+  <p style="margin:0 0 12px;color:#595959">Admin-role sign-in required. Redirects to <b>/admin/analytics</b>.</p>
   ${!configured ? `<p class="err">Server authentication is not configured. Set <code>SUPABASE_URL</code>, <code>SUPABASE_ANON_KEY</code>, and <code>ADMIN_EMAIL</code> in Vercel.</p>` : `
     ${googleEnabled ? `<button type="button" id="gBtn" class="google">Sign in with Admin Google Account</button>` : ""}
     ${googleEnabled && passwordEnabled ? `<div class="sep">or</div>` : ""}
@@ -178,75 +170,64 @@ function adminHtml(identity, initialTab = "analytics") {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ZINABAR Admin | ${safeTab}</title>
-<meta name="theme-color" content="#12100E">
-<link rel="preload" href="/fonts/the-cathedral.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/traditio.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/theme.css">
 <style>
+:root{--ink:#141414;--soft:#F6F5F3;--red:#C41C26;--muted:#595959;--line:#e5e5e5;--green:#157347}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--candlelight),var(--bg);background-color:var(--bg);color:var(--text);font:400 14px/1.55 var(--font-body)}
-header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 4vw;border-bottom:1px solid var(--line-strong);background:var(--header-bg);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
-.logo{margin-right:auto;text-decoration:none;color:var(--text);display:inline-flex;align-items:baseline;gap:10px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 4vw;background:var(--surface);border-bottom:1px solid var(--line)}
-.tab{background:var(--surface-2);color:var(--text-muted);border:1px solid var(--line);padding:7px 14px;border-radius:8px;font-weight:600;cursor:pointer;font-size:13px;min-height:40px}
-.tab:hover{color:var(--text);border-color:var(--gold)}
-.tab[aria-selected="true"]{background:var(--accent);border-color:var(--gold);color:var(--text)}
+body{margin:0;background:#fff;color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 4vw;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:20}
+.logo{font-weight:900;font-size:20px;margin-right:auto;text-decoration:none;color:var(--ink);letter-spacing:.03em}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 4vw;background:var(--soft);border-bottom:1px solid var(--line)}
+.tab{background:#fff;border:1px solid #ccc;padding:7px 13px;border-radius:2px;font-weight:700;cursor:pointer;font-size:13px}
+.tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
 .wrap{padding:18px 4vw;max-width:1280px;margin:0 auto}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
-.kpi{background:var(--surface);padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:var(--rad)}
-.kpi.live{border-left-color:var(--accent-hover);background:var(--split-backdrop)}
-.kpi b{display:block;font-size:24px;line-height:1.15;color:var(--text);font-variant-numeric:tabular-nums}.kpi small{color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.kpi{background:var(--soft);padding:14px 16px;border-left:4px solid var(--ink)}
+.kpi.live{border-left-color:var(--red)}
+.kpi b{display:block;font-size:24px;line-height:1.15}.kpi small{color:var(--muted);font-size:11px;text-transform:uppercase}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:16px}
-.box{background:var(--surface);padding:16px;border-radius:var(--rad);border:1px solid var(--line);margin-bottom:16px;box-shadow:var(--shadow)}
-.card-panel{background:var(--surface);border:1px solid var(--line);padding:16px;border-radius:var(--rad)}
-h2{margin:0 0 12px;font-family:var(--font-heading);font-weight:400;font-size:22px;letter-spacing:.02em;color:var(--text)}
-h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--gold)}
-input,select,textarea,button{font:inherit;padding:7px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface-2);color:var(--text)}
-select option{background:var(--surface);color:var(--text)}
+.box{background:var(--soft);padding:16px;border-radius:2px;border:1px solid var(--line);margin-bottom:16px}
+.card-panel{background:#fff;border:1px solid var(--line);padding:16px;border-radius:2px}
+h2{margin:0 0 10px;text-transform:uppercase;font-size:15px;letter-spacing:.02em}
+h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;color:var(--muted)}
+input,select,textarea,button{font:inherit;padding:7px 10px;border:1px solid #c6c6c6;border-radius:2px;background:#fff}
 button{cursor:pointer}
-button:hover:not(:disabled){border-color:var(--gold)}
-.btn{background:var(--accent);border-color:var(--accent-line);color:var(--text);font-weight:600}
-.btn:hover:not(:disabled){background:var(--accent-hover);border-color:var(--gold)}
-.btn.red{background:var(--error);border-color:var(--gold)}
+.btn{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+.btn.red{background:var(--red);border-color:var(--red)}
 .btn.sm{padding:4px 9px;font-size:12px}
-.muted{color:var(--text-muted);font-size:12px}
+.muted{color:var(--muted);font-size:12px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 .field{margin-bottom:8px}
-.field label{display:block;font-size:11px;font-weight:700;margin-bottom:3px;text-transform:uppercase;color:var(--text-muted)}
+.field label{display:block;font-size:11px;font-weight:700;margin-bottom:3px;text-transform:uppercase;color:#333}
 .field input,.field select,.field textarea{width:100%}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.table-wrap{overflow-x:auto;border:1px solid var(--line);background:var(--surface);border-radius:var(--rad);margin-bottom:10px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);background:#fff;margin-bottom:10px}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;color:var(--text)}
-th{background:var(--surface-2);font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--gold)}
-.thumb{width:40px;height:50px;object-fit:cover;background:var(--surface-2);border:1px solid var(--line);border-radius:4px}
-.badge{display:inline-block;padding:2px 8px;font-size:11px;border-radius:999px;font-weight:700;text-transform:uppercase;background:var(--surface-2);color:var(--text);border:1px solid var(--line)}
-.badge.live{background:var(--success);color:var(--text);border-color:var(--gold)}.badge.demo{background:var(--accent);color:var(--text);border-color:var(--gold)}.badge.low{background:var(--error);color:var(--text);border-color:var(--gold)}
-.dropzone{border:2px dashed var(--line-strong);background:var(--surface-2);padding:14px;text-align:center;border-radius:var(--rad);cursor:pointer;margin-bottom:10px;color:var(--text-muted)}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.thumb{width:40px;height:50px;object-fit:cover;background:var(--soft);border:1px solid var(--line);border-radius:2px}
+.badge{display:inline-block;padding:2px 6px;font-size:11px;border-radius:2px;font-weight:700;text-transform:uppercase;background:#e6e6e6}
+.badge.live{background:#e8f5ee;color:#157347}.badge.demo{background:#141414;color:#fff}.badge.low{background:#fdecea;color:#b02a37}
+.dropzone{border:2px dashed #999;background:#fff;padding:14px;text-align:center;border-radius:2px;cursor:pointer;margin-bottom:10px}
 .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px}
-.ph-item{background:var(--surface-2);border:1px solid var(--line);padding:5px;border-radius:6px;text-align:center}
-.ph-item img{width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--bg);display:block;margin-bottom:4px;border-radius:4px}
+.ph-item{background:#fff;border:1px solid var(--line);padding:5px;border-radius:2px;text-align:center}
+.ph-item img{width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--soft);display:block;margin-bottom:4px}
 .ph-acts{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
 .size-row{display:grid;grid-template-columns:1fr 80px 34px;gap:6px;margin-bottom:6px;align-items:center}
 .chart-wrap{position:relative;height:250px}
 .funnel-row{display:grid;grid-template-columns:130px 1fr 56px;gap:10px;align-items:center;margin-bottom:8px;font-size:13px}
-.funnel-bar{height:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
-.funnel-fill{height:100%;background:var(--accent-hover)}
-.pill-live{display:inline-flex;align-items:center;gap:6px;background:var(--success);color:var(--text);border:1px solid var(--gold);padding:3px 10px;border-radius:99px;font-weight:700;font-size:12px}
-.dot-live{width:8px;height:8px;border-radius:50%;background:var(--text);animation:pulse 1.5s infinite}
-.adm-warn{border-left:4px solid var(--accent-hover);background:var(--oxblood-surface);margin-bottom:14px}
+.funnel-bar{height:12px;background:#eceae5;border-radius:99px;overflow:hidden}
+.funnel-fill{height:100%;background:var(--ink)}
+.pill-live{display:inline-flex;align-items:center;gap:6px;background:#e8f5ee;color:var(--green);padding:3px 9px;border-radius:99px;font-weight:700;font-size:12px}
+.dot-live{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
 </style>
 </head>
 <body>
 <header>
-  <a class="logo" href="/admin/analytics"><span class="zn-split-mark" style="font-size:26px"><span class="zn-left">Zin</span><span class="zn-right">abar</span></span><span class="zn-substore"><i>&#10022;</i> ADMIN <i>&#10022;</i></span></a>
+  <a class="logo" href="/admin/analytics" style="display:inline-flex;align-items:center;gap:8px"><svg viewBox="0 0 36 36" width="28" height="28" style="display:block;flex:none" aria-hidden="true"><rect x="2" y="2" width="32" height="32" rx="3" fill="#141414" stroke="#FFFFFF" stroke-width="1"/><polygon points="2,20 34,9 34,34 2,34" fill="#C41C26"/><rect x="4" y="4" width="16" height="12" fill="#FFFFFF" transform="rotate(-5 12 10)"/><polygon points="20,3 33,6 31,17 18,14" fill="#141414" stroke="#FFFFFF" stroke-width="0.8"/><path d="M10 10h16l-10 16h11" fill="none" stroke="#141414" stroke-width="5.8" stroke-linecap="square" stroke-linejoin="miter"/><path d="M10 10h16l-10 16h11" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter"/></svg><span>ZINABAR ADMIN</span></a>
   <span class="badge live">ROLE: ${identity?.role || "admin"} · ${identity?.email || "admin"}</span>
   <span class="muted">DB: <b>${storage}</b></span>
-  <a href="/" target="_blank" style="text-decoration:none;border:1px solid var(--line-strong);padding:6px 10px;border-radius:8px;color:var(--text)">View Store ↗</a>
+  <a href="/" target="_blank" style="text-decoration:none;border:1px solid #ccc;padding:6px 10px;border-radius:2px">View Store ↗</a>
   <button type="button" id="logoutBtn">Logout</button>
 </header>
 
@@ -263,7 +244,7 @@ th{background:var(--surface-2);font-size:11px;text-transform:uppercase;letter-sp
 </nav>
 
 <main class="wrap">
-  <div id="admWarnBanner" class="box adm-warn" hidden></div>
+  <div id="admWarnBanner" class="box" style="border-left:4px solid var(--red);background:#fff5f5;margin-bottom:14px" hidden></div>
   <!-- SIMPLE 6-SECTION ANALYTICS (/admin/analytics) -->
   <section id="tab-analytics">
     <div class="row" style="justify-content:space-between;margin-bottom:14px">
@@ -686,29 +667,21 @@ function renderTrendChart() {
   const rev = series.map(x => x.revenue);
   const ord = series.map(x => x.orders);
   if (trendChart) trendChart.destroy();
-  const cs = getComputedStyle(document.documentElement);
-  const cAcc = cs.getPropertyValue("--accent-hover").trim() || "#A82424";
-  const cGold = cs.getPropertyValue("--gold").trim() || "#B8975A";
-  const cMuted = cs.getPropertyValue("--text-muted").trim() || "#B9B08A";
-  const cText = cs.getPropertyValue("--text").trim() || "#F3EDC8";
-  const cLine = cs.getPropertyValue("--line").trim() || "rgba(184,151,90,.25)";
   trendChart = new Chart($("chTrend"), {
     type: "line",
     data: {
       labels,
       datasets: [
-        { label: "Revenue (₹)", data: rev, borderColor: cAcc, backgroundColor: "rgba(168,36,36,0.18)", tension: 0.28, yAxisID: "y", pointRadius: 3 },
-        { label: "Orders", data: ord, borderColor: cGold, backgroundColor: "rgba(184,151,90,0.18)", tension: 0.28, yAxisID: "y1", pointRadius: 3 }
+        { label: "Revenue (₹)", data: rev, borderColor: "#C41C26", backgroundColor: "rgba(196,28,38,.1)", tension: 0.25, yAxisID: "y" },
+        { label: "Orders", data: ord, borderColor: "#141414", backgroundColor: "rgba(20,20,20,.1)", tension: 0.25, yAxisID: "y1" }
       ]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { labels: { color: cText } } },
       scales: {
-        x: { ticks: { color: cMuted }, grid: { color: cLine } },
-        y: { type: "linear", position: "left", beginAtZero: true, ticks: { color: cMuted }, grid: { color: cLine } },
-        y1: { type: "linear", position: "right", beginAtZero: true, ticks: { color: cMuted }, grid: { drawOnChartArea: false } }
+        y: { type: "linear", position: "left", beginAtZero: true },
+        y1: { type: "linear", position: "right", beginAtZero: true, grid: { drawOnChartArea: false } }
       }
     }
   });
@@ -883,7 +856,7 @@ function addSizeRow(sz = "", qty = 0) {
 }
 function presetSizes(arr) { $("sizeRows").innerHTML = ""; arr.forEach(s => addSizeRow(s, 5)); }
 function addColor() { const n = $("colName").value.trim(); if (!n) return; colors.push({ name: n, hex: $("colHex").value }); $("colName").value = ""; renderColors(); }
-function renderColors() { $("colorChips").innerHTML = colors.map((c, i) => "<span class='badge' style='background:var(--surface-2);border:1px solid var(--line-strong);color:var(--text);display:inline-flex;align-items:center;gap:5px'><span style='width:12px;height:12px;border-radius:50%;background:" + esc(c.hex) + "'></span>" + esc(c.name) + " <button type='button' style='border:0;padding:0 3px' onclick='colors.splice(" + i + ",1);renderColors()'>×</button></span>").join(""); }
+function renderColors() { $("colorChips").innerHTML = colors.map((c, i) => "<span class='badge' style='background:#fff;border:1px solid #ccc;display:inline-flex;align-items:center;gap:5px'><span style='width:12px;height:12px;border-radius:50%;background:" + esc(c.hex) + "'></span>" + esc(c.name) + " <button type='button' style='border:0;padding:0 3px' onclick='colors.splice(" + i + ",1);renderColors()'>×</button></span>").join(""); }
 
 function resetProdForm() {
   $("prodForm").reset(); $("pId").value = ""; $("formTitle").textContent = "Add New Product"; $("prodMsg").textContent = "";
@@ -981,7 +954,7 @@ function renderCatalog() {
     const lowLim = Number.isFinite(Number(p.lowStockThreshold)) ? Number(p.lowStockThreshold) : 3;
     const disc = p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0;
     const pub = p.status === "published";
-    return "<tr><td>" + (src ? "<img class='thumb' src='" + esc(src) + "' alt=''>" : "<div class='thumb' style='display:grid;place-items:center;font-size:10px;color:var(--text-muted)'>No photo</div>") + "</td><td><b>" + esc(p.name) + "</b><div class='muted'>" + esc(p.cat) + (p.subcat ? " · " + esc(p.subcat) : "") + " · " + (pub ? "<span class='badge live'>Published</span>" : "<span class='badge'>Draft</span>") + "</div></td><td><b>" + rs(p.price) + "</b> <s class='muted'>" + rs(p.mrp) + "</s>" + (disc > 0 ? " <span class='muted'>(-" + disc + "%)</span>" : "") + "</td><td><span class='badge " + (t === 0 || t <= lowLim ? "low" : "") + "'>" + (t === 0 ? "Sold out" : (t <= lowLim ? "Low (" + t + ")" : t)) + "</span></td><td><div class='row'><button type='button' class='btn sm' onclick='toggleProdStatus(" + p.id + "," + (pub ? 0 : 1) + ")'>" + (pub ? "Unpublish" : "Publish") + "</button><button type='button' class='btn sm' onclick='editProd(" + p.id + ")'>Edit</button><button type='button' class='btn sm' onclick='dupProd(" + p.id + ")'>Dup</button><a class='btn sm' style='text-decoration:none' href='/product/" + p.id + "' target='_blank'>View ↗</a><button type='button' class='btn sm red' onclick='delProd(" + p.id + ")'>Del</button></div></td></tr>";
+    return "<tr><td>" + (src ? "<img class='thumb' src='" + esc(src) + "' alt=''>" : "<div class='thumb' style='display:grid;place-items:center;font-size:10px;color:#888'>No photo</div>") + "</td><td><b>" + esc(p.name) + "</b><div class='muted'>" + esc(p.cat) + (p.subcat ? " · " + esc(p.subcat) : "") + " · " + (pub ? "<span class='badge live'>Published</span>" : "<span class='badge'>Draft</span>") + "</div></td><td><b>" + rs(p.price) + "</b> <s class='muted'>" + rs(p.mrp) + "</s>" + (disc > 0 ? " <span class='muted'>(-" + disc + "%)</span>" : "") + "</td><td><span class='badge " + (t === 0 || t <= lowLim ? "low" : "") + "'>" + (t === 0 ? "Sold out" : (t <= lowLim ? "Low (" + t + ")" : t)) + "</span></td><td><div class='row'><button type='button' class='btn sm' onclick='toggleProdStatus(" + p.id + "," + (pub ? 0 : 1) + ")'>" + (pub ? "Unpublish" : "Publish") + "</button><button type='button' class='btn sm' onclick='editProd(" + p.id + ")'>Edit</button><button type='button' class='btn sm' onclick='dupProd(" + p.id + ")'>Dup</button><a class='btn sm' style='text-decoration:none' href='/product/" + p.id + "' target='_blank'>View ↗</a><button type='button' class='btn sm red' onclick='delProd(" + p.id + ")'>Del</button></div></td></tr>";
   }).join("") || "<tr><td colspan='5' class='muted'>No products yet. Add your first real product on the left.</td></tr>";
 }
 
@@ -989,7 +962,7 @@ function renderCatalog() {
 function renderCatManager() {
   $("catManagerList").innerHTML = CATS.map((c, ci) => {
     const subs = SUBCATS[c] || [], hidden = HIDDEN_CATS.includes(c);
-    return "<div style='background:var(--surface-2);border:1px solid var(--line);padding:12px;margin-bottom:10px'><div class='row' style='justify-content:space-between;margin-bottom:8px'><div><b>" + esc(c) + "</b> " + (hidden ? "<span class='badge low'>Hidden</span>" : "<span class='badge live'>Visible</span>") + "</div><div class='row'><button type='button' class='btn sm' onclick='toggleCatHidden(\\"" + esc(c) + "\\")'>" + (hidden ? "Show" : "Hide") + "</button><input id='addSub-" + ci + "' placeholder='New sub-category' style='padding:4px 8px'><button type='button' class='btn sm' onclick='addSubcat(" + ci + ",\\"" + esc(c) + "\\")'>+ Sub</button></div></div><div class='row'>" + (subs.map((sc, si) => "<span class='badge'>" + esc(sc) + " <button type='button' style='border:0;background:none;padding:0 3px' onclick='SUBCATS[\\"" + esc(c) + "\\"].splice(" + si + ",1);renderCatManager()'>×</button></span>").join("") || "<span class='muted'>None</span>") + "</div></div>";
+    return "<div style='background:#fff;border:1px solid var(--line);padding:12px;margin-bottom:10px'><div class='row' style='justify-content:space-between;margin-bottom:8px'><div><b>" + esc(c) + "</b> " + (hidden ? "<span class='badge low'>Hidden</span>" : "<span class='badge live'>Visible</span>") + "</div><div class='row'><button type='button' class='btn sm' onclick='toggleCatHidden(\\"" + esc(c) + "\\")'>" + (hidden ? "Show" : "Hide") + "</button><input id='addSub-" + ci + "' placeholder='New sub-category' style='padding:4px 8px'><button type='button' class='btn sm' onclick='addSubcat(" + ci + ",\\"" + esc(c) + "\\")'>+ Sub</button></div></div><div class='row'>" + (subs.map((sc, si) => "<span class='badge'>" + esc(sc) + " <button type='button' style='border:0;background:none;padding:0 3px' onclick='SUBCATS[\\"" + esc(c) + "\\"].splice(" + si + ",1);renderCatManager()'>×</button></span>").join("") || "<span class='muted'>None</span>") + "</div></div>";
   }).join("");
 }
 function addCategoryItem() { const c = $("newCatName").value.trim(); if (!c || CATS.includes(c)) return; CATS.push(c); SUBCATS[c] = []; $("newCatName").value = ""; renderCatManager(); $("pCat").innerHTML = CATS.map(x => "<option>" + esc(x) + "</option>").join(""); }
@@ -1163,7 +1136,7 @@ async function loadChecklist() {
     }
     if ($("chkList")) {
       $("chkList").innerHTML = (c.items || []).map(it =>
-        "<div class='row' style='justify-content:space-between;padding:12px;background:var(--surface-2);border:1px solid var(--line);margin-bottom:8px'><div><b>" + (it.done ? "✅" : "⬜") + " " + esc(it.label) + "</b><div class='muted' style='margin-left:24px'>" + esc(it.detail) + "</div></div><span class='badge " + (it.done ? "live" : "low") + "'>" + (it.done ? "Ready" : "Pending") + "</span></div>"
+        "<div class='row' style='justify-content:space-between;padding:12px;background:#fff;border:1px solid var(--line);margin-bottom:8px'><div><b>" + (it.done ? "✅" : "⬜") + " " + esc(it.label) + "</b><div class='muted' style='margin-left:24px'>" + esc(it.detail) + "</div></div><span class='badge " + (it.done ? "live" : "low") + "'>" + (it.done ? "Ready" : "Pending") + "</span></div>"
       ).join("") + "<p class='muted' style='margin-top:10px'>Confirmation/Shipping emails: " + (c.emailReady ? "<b>Active (Resend API)</b>" : "Optional — add <code>RESEND_API_KEY</code> in Vercel to enable automated emails") + ".</p>";
     }
   } catch {}

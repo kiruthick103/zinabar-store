@@ -20,7 +20,7 @@ const SEC_HEADERS = {
 
 const VALID_TABS = new Set(["analytics", "products", "categories", "orders", "customers", "marketing", "inbox", "settings", "checklist"]);
 
-const BRAND_ICON_SVG = `<svg viewBox="0 0 36 36" width="28" height="28" style="display:block;flex:none" aria-hidden="true"><rect x="2" y="2" width="32" height="32" rx="3" fill="#141414" stroke="#FFFFFF" stroke-width="1"/><polygon points="2,20 34,9 34,34 2,34" fill="#C41C26"/><rect x="4" y="4" width="16" height="12" fill="#FFFFFF" transform="rotate(-5 12 10)"/><polygon points="20,3 33,6 31,17 18,14" fill="#141414" stroke="#FFFFFF" stroke-width="0.8"/><path d="M10 10h16l-10 16h11" fill="none" stroke="#141414" stroke-width="5.8" stroke-linecap="square" stroke-linejoin="miter"/><path d="M10 10h16l-10 16h11" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter"/></svg>`;
+const BRAND_ICON_SVG = `<img src="/brand/zinabar-icon.svg" width="28" height="28" alt="ZINABAR" style="display:block;border-radius:6px;flex:none">`;
 
 function loginHtml({ configured, googleEnabled, passwordEnabled }) {
   return `<!DOCTYPE html>
@@ -29,6 +29,8 @@ function loginHtml({ configured, googleEnabled, passwordEnabled }) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ZINABAR Admin Sign In</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/brand/zinabar-icon.svg">
 <link rel="stylesheet" href="/fonts.css">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/styles/theme.css">
@@ -64,6 +66,8 @@ function adminHtml(identity, initialTab = "analytics") {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ZINABAR Admin | ${esc(safeTab)}</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/brand/zinabar-icon.svg">
 <link rel="preload" href="/fonts/traditio.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts.css">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">

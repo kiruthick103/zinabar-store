@@ -49,7 +49,7 @@ export function showInvoice(no) {
     state.SETTINGS.supportPhone ? esc(state.SETTINGS.supportPhone) : ""
   ].filter(Boolean).join("<br>");
   show(`<div id="invPrint">
-    <h3>${esc(state.SETTINGS.storeName || "ZINABAR")} Tax Invoice</h3>
+    <h3 style="display:flex;align-items:center;gap:8px"><img src="/brand/zinabar-icon.png" width="28" height="28" alt="ZINABAR" style="border-radius:6px">${esc(state.SETTINGS.storeName || "ZINABAR")} Tax Invoice</h3>
     ${bizMeta ? `<p class="card-meta">${bizMeta}</p>` : ""}
     <p class="card-meta">Order #${o.no} · ${esc(o.createdAt ? new Date(o.createdAt).toLocaleString("en-IN") : "")}</p>
     <p><b>Customer:</b> ${esc(o.name)} (${esc(o.phone || "")})<br><b>Ship to:</b> ${esc(o.address || "")}</p>

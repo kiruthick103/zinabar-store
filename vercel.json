@@ -35,7 +35,7 @@
     { "source": "/fonts.css", "destination": "/assets/fonts.css" },
     { "source": "/fonts/:path*", "destination": "/assets/fonts/:path*" },
     {
-      "source": "/((?!api/|src/|shared/|assets/|collections/|data/|fonts/|robots\\.txt|sitemap\\.xml|zinabar-store\\.html).*)",
+      "source": "/((?!api/|src/|shared/|assets/|brand/|collections/|data/|fonts/|favicon\\.ico|apple-touch-icon\\.png|site\\.webmanifest|robots\\.txt|sitemap\\.xml|zinabar-store\\.html).*)",
       "destination": "/zinabar-store.html"
     }
   ],

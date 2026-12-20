@@ -34,18 +34,17 @@ export function populateSubSelect(catVal) {
   for (const p of source) {
     if (p.subcat) subCounts[p.subcat] = (subCounts[p.subcat] || 0) + 1;
   }
-  const allowed = (catVal ? (state.SUBCATS[catVal] || Object.keys(subCounts)) : Object.keys(subCounts).sort())
-    .filter(sc => (subCounts[sc] || 0) > 0);
+  const allowed = catVal ? (state.SUBCATS[catVal] || Object.keys(subCounts)) : Object.keys(subCounts).sort();
   fsub.innerHTML = '<option value="">All sub-categories</option>' +
-    allowed.map(sc => `<option value="${esc(sc)}">${esc(sc)} (${subCounts[sc]})</option>`).join("");
+    allowed.map(sc => `<option value="${esc(sc)}">${esc(sc)}${subCounts[sc] ? ` (${subCounts[sc]})` : ""}</option>`).join("");
   if (allowed.includes(prev)) fsub.value = prev;
 }
 
 export function buildNav() {
   const fc = $("fc");
   if (!fc) return;
-  const visCats = state.CATS.filter(c => !state.HIDDEN_CATS.includes(c) && (state.items.length === 0 || state.items.some(p => p.cat === c)));
-  fc.innerHTML = '<option value="">All categories</option>' + visCats.map(c => `<option>${esc(c)}</option>`).join("");
+  const visCats = state.CATS.filter(c => !state.HIDDEN_CATS.includes(c));
+  fc.innerHTML = '<option value="">All categories</option>' + visCats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
 }
 
 export function clearFilter(key, renderFn) {
@@ -63,6 +62,7 @@ export function browse(f = {}, opts = {}, renderFn) {
   state.wishOnly = Boolean(f.wish);
   state.dropOnly = Boolean(f.drop);
   $("q").value = f.q || "";
+  buildNav();
   $("fc").value = f.cat || "";
   populateSubSelect(f.cat || "");
   $("fsub").value = f.sub || "";

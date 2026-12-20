@@ -20,7 +20,7 @@ const SEC_HEADERS = {
 
 const VALID_TABS = new Set(["analytics", "products", "categories", "orders", "customers", "marketing", "inbox", "settings", "checklist"]);
 
-const BRAND_ICON_SVG = `<img src="/brand/zinabar-icon.svg" width="28" height="28" alt="ZINABAR" style="display:block;border-radius:6px;flex:none">`;
+const BRAND_ICON_SVG = `<img src="/brand/zinabar-icon.png" width="28" height="28" alt="ZINABAR" style="display:block;border-radius:6px;flex:none">`;
 
 function loginHtml({ configured, googleEnabled, passwordEnabled }) {
   return `<!DOCTYPE html>
@@ -30,7 +30,7 @@ function loginHtml({ configured, googleEnabled, passwordEnabled }) {
 <meta name="robots" content="noindex,nofollow">
 <title>ZINABAR Admin Sign In</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/svg+xml" href="/brand/zinabar-icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32x32.png">
 <link rel="stylesheet" href="/fonts.css">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/styles/theme.css">
@@ -67,7 +67,7 @@ function adminHtml(identity, initialTab = "analytics") {
 <meta name="robots" content="noindex,nofollow">
 <title>ZINABAR Admin | ${esc(safeTab)}</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/svg+xml" href="/brand/zinabar-icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32x32.png">
 <link rel="preload" href="/fonts/traditio.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts.css">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">

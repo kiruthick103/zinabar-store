@@ -118,7 +118,7 @@ export async function loadProfile() {
       saveState();
       profileHooks.render?.();
     }
-  } catch {}
+  } catch { }
   return state.profileData;
 }
 

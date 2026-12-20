@@ -1,39 +1,141 @@
 {
   "rewrites": [
-    { "source": "/", "destination": "/zinabar-store.html" },
-    { "source": "/about", "destination": "/zinabar-store.html" },
-    { "source": "/contact", "destination": "/zinabar-store.html" },
-    { "source": "/faq", "destination": "/zinabar-store.html" },
-    { "source": "/track-order", "destination": "/zinabar-store.html" },
-    { "source": "/shipping", "destination": "/zinabar-store.html" },
-    { "source": "/returns", "destination": "/zinabar-store.html" },
-    { "source": "/privacy", "destination": "/zinabar-store.html" },
-    { "source": "/terms", "destination": "/zinabar-store.html" },
-    { "source": "/product/:id", "destination": "/zinabar-store.html" },
-    { "source": "/shop/:path*", "destination": "/zinabar-store.html" },
-    { "source": "/account", "destination": "/zinabar-store.html" },
-    { "source": "/account/:tab", "destination": "/zinabar-store.html" },
-    { "source": "/admin", "destination": "/api/admin/page" },
-    { "source": "/admin/analytics", "destination": "/api/admin/page?tab=analytics" },
-    { "source": "/admin/:tab", "destination": "/api/admin/page?tab=:tab" },
-    { "source": "/api/admin/session", "destination": "/api/admin/login" },
-    { "source": "/api/admin/logout", "destination": "/api/admin/login?logout=1" },
-    { "source": "/api/admin/reviews", "destination": "/api/reviews?admin=1" },
-    { "source": "/api/admin/analytics", "destination": "/api/analytics?admin=1" },
-    { "source": "/api/track", "destination": "/api/analytics" },
-    { "source": "/api/newsletter", "destination": "/api/config?newsletter=1" },
-    { "source": "/api/admin/categories", "destination": "/api/admin/subscribers?res=categories" },
-    { "source": "/api/admin/customers", "destination": "/api/admin/subscribers?res=customers" },
-    { "source": "/api/admin/coupons", "destination": "/api/admin/subscribers?res=coupons" },
-    { "source": "/api/admin/banners", "destination": "/api/admin/subscribers?res=banners" },
-    { "source": "/api/admin/settings", "destination": "/api/admin/subscribers?res=settings" },
-    { "source": "/api/admin/audit", "destination": "/api/admin/subscribers?res=audit" },
-    { "source": "/sitemap.xml", "destination": "/api/products?sitemap=1" },
-    { "source": "/api/admin/checklist", "destination": "/api/admin/subscribers?res=checklist" },
-    { "source": "/api/contact", "destination": "/api/config?action=contact" },
-    { "source": "/api/admin/inbox", "destination": "/api/admin/subscribers?res=inbox" },
-    { "source": "/fonts.css", "destination": "/assets/fonts.css" },
-    { "source": "/fonts/:path*", "destination": "/assets/fonts/:path*" },
+    {
+      "source": "/",
+      "destination": "/zinabar-store.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/zinabar-store.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/zinabar-store.html"
+    },
+    {
+      "source": "/faq",
+      "destination": "/zinabar-store.html"
+    },
+    {
+      "source": "/track-order",
+      "destination": "/zinabar-store.html"
+    },
+    {
+      "source": "/shipping",
+      "destination": "/zinabar-store.html"
+    },
+    {
+      "source": "/returns",
+      "destination": "/zinabar-store.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/zinabar-store.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/zinabar-store.html"
+    },
+    {
+      "source": "/product/:id",
+      "destination": "/zinabar-store.html"
+    },
+    {
+      "source": "/shop/:path*",
+      "destination": "/zinabar-store.html"
+    },
+    {
+      "source": "/account",
+      "destination": "/zinabar-store.html"
+    },
+    {
+      "source": "/account/:tab",
+      "destination": "/zinabar-store.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/api/admin/page"
+    },
+    {
+      "source": "/admin/analytics",
+      "destination": "/api/admin/page?tab=analytics"
+    },
+    {
+      "source": "/admin/:tab",
+      "destination": "/api/admin/page?tab=:tab"
+    },
+    {
+      "source": "/api/admin/session",
+      "destination": "/api/admin/login"
+    },
+    {
+      "source": "/api/admin/logout",
+      "destination": "/api/admin/login?logout=1"
+    },
+    {
+      "source": "/api/admin/reviews",
+      "destination": "/api/reviews?admin=1"
+    },
+    {
+      "source": "/api/admin/analytics",
+      "destination": "/api/analytics?admin=1"
+    },
+    {
+      "source": "/api/track",
+      "destination": "/api/analytics"
+    },
+    {
+      "source": "/api/newsletter",
+      "destination": "/api/config?newsletter=1"
+    },
+    {
+      "source": "/api/admin/categories",
+      "destination": "/api/admin/subscribers?res=categories"
+    },
+    {
+      "source": "/api/admin/customers",
+      "destination": "/api/admin/subscribers?res=customers"
+    },
+    {
+      "source": "/api/admin/coupons",
+      "destination": "/api/admin/subscribers?res=coupons"
+    },
+    {
+      "source": "/api/admin/banners",
+      "destination": "/api/admin/subscribers?res=banners"
+    },
+    {
+      "source": "/api/admin/settings",
+      "destination": "/api/admin/subscribers?res=settings"
+    },
+    {
+      "source": "/api/admin/audit",
+      "destination": "/api/admin/subscribers?res=audit"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/products?sitemap=1"
+    },
+    {
+      "source": "/api/admin/checklist",
+      "destination": "/api/admin/subscribers?res=checklist"
+    },
+    {
+      "source": "/api/contact",
+      "destination": "/api/config?action=contact"
+    },
+    {
+      "source": "/api/admin/inbox",
+      "destination": "/api/admin/subscribers?res=inbox"
+    },
+    {
+      "source": "/fonts.css",
+      "destination": "/assets/fonts.css"
+    },
+    {
+      "source": "/fonts/:path*",
+      "destination": "/assets/fonts/:path*"
+    },
     {
       "source": "/((?!api/|src/|shared/|assets/|brand/|collections/|data/|fonts/|favicon\\.ico|apple-touch-icon\\.png|site\\.webmanifest|robots\\.txt|sitemap\\.xml|zinabar-store\\.html).*)",
       "destination": "/zinabar-store.html"
@@ -43,11 +145,26 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        },
         {
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; script-src 'self' https://checkout.razorpay.com https://cdn.jsdelivr.net https://www.gstatic.com https://apis.google.com; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.razorpay.com https://lumberjack.razorpay.com https://cdn.jsdelivr.net; frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
@@ -57,49 +174,73 @@
     {
       "source": "/api/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "no-store" }
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
       ]
     },
     {
       "source": "/zinabar-store.html",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
       ]
     },
     {
       "source": "/src/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
       ]
     },
     {
       "source": "/shared/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
       ]
     },
     {
       "source": "/assets/fonts/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     },
     {
       "source": "/fonts/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     },
     {
       "source": "/collections/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
       ]
     },
     {
       "source": "/products/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
       ]
     }
   ],

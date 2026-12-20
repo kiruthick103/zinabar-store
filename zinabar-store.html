@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8,7 +9,6 @@
 <link rel="canonical" href="https://zinabar-store.vercel.app/">
 <meta name="theme-color" content="#141414">
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/svg+xml" href="/brand/zinabar-icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/brand/favicon-16x16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -21,116 +21,159 @@
 <link rel="stylesheet" href="/src/styles/theme.css">
 <link rel="stylesheet" href="/src/styles/store.css">
 </head>
+
 <body>
-<a class="skip" href="#home">Skip to content</a>
+  <a class="skip" href="#home">Skip to content</a>
 
-<div id="headerRoot"></div>
+  <div id="headerRoot"></div>
 
-<main id="home">
-  <div class="hero-wrap">
-    <section class="hero" aria-label="Featured surplus drops">
-      <div class="slides" id="heroSlides"></div>
-      <div class="hero-ui">
-        <button type="button" class="hero-arrow" aria-label="Previous slide" onclick="stepSlide(-1)">‹</button>
-        <div id="heroDots" class="row" style="margin:0"></div>
-        <button type="button" class="hero-arrow" aria-label="Next slide" onclick="stepSlide(1)">›</button>
+  <main id="home">
+    <div class="hero-wrap">
+      <section class="hero" aria-label="Featured surplus drops">
+        <div class="slides" id="heroSlides"></div>
+        <div class="hero-ui">
+          <button type="button" class="hero-arrow" aria-label="Previous slide" onclick="stepSlide(-1)">‹</button>
+          <div id="heroDots" class="row" style="margin:0"></div>
+          <button type="button" class="hero-arrow" aria-label="Next slide" onclick="stepSlide(1)">›</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="cats-sec" id="categories-section" aria-label="Collections">
+      <h2>Collections</h2>
+      <div class="cat-strip-wrap">
+        <button type="button" class="cat-scroll-arrow" aria-label="Scroll categories left"
+          onclick="scrollCats(-1)">‹</button>
+        <div class="cat-circles" id="catCircles"></div>
+        <button type="button" class="cat-scroll-arrow" aria-label="Scroll categories right"
+          onclick="scrollCats(1)">›</button>
       </div>
     </section>
-  </div>
 
-  <section class="cats-sec" id="categories-section" aria-label="Collections">
-    <h2>Collections</h2>
-    <div class="cat-strip-wrap">
-      <button type="button" class="cat-scroll-arrow" aria-label="Scroll categories left" onclick="scrollCats(-1)">‹</button>
-      <div class="cat-circles" id="catCircles"></div>
-      <button type="button" class="cat-scroll-arrow" aria-label="Scroll categories right" onclick="scrollCats(1)">›</button>
-    </div>
-  </section>
+    <section class="home-sec" id="promoBannersSec" hidden style="padding-top:0;padding-bottom:0"></section>
 
-  <section class="home-sec" id="promoBannersSec" hidden style="padding-top:0;padding-bottom:0"></section>
-
-  <section class="home-sec quick-sec" id="quick-collections" aria-label="Featured collections" hidden>
-    <div class="quick-row" id="quickBtns"></div>
-    <div class="quick-panel" id="quickPanel" hidden>
-      <div class="sec-head">
-        <h2 id="quickPanelTitle">New arrivals</h2>
-        <div class="row" style="margin:0;gap:12px;align-items:center">
-          <button type="button" class="link-btn" id="quickViewAllBtn">View in catalog</button>
-          <button type="button" class="pill-btn" onclick="toggleQuick('')">Close ×</button>
+    <section class="home-sec quick-sec" id="quick-collections" aria-label="Featured collections" hidden>
+      <div class="quick-row" id="quickBtns"></div>
+      <div class="quick-panel" id="quickPanel" hidden>
+        <div class="sec-head">
+          <h2 id="quickPanelTitle">New arrivals</h2>
+          <div class="row" style="margin:0;gap:12px;align-items:center">
+            <button type="button" class="link-btn" id="quickViewAllBtn">View in catalog</button>
+            <button type="button" class="pill-btn" onclick="toggleQuick('')">Close ×</button>
+          </div>
         </div>
-      </div>
-      <div class="grid" id="quickPanelGrid"></div>
-    </div>
-  </section>
-
-  <div class="soft-band">
-    <section class="home-sec price-strip" aria-label="Shop by budget">
-      <div>
-        <h2>Under ₹499</h2>
-        <button type="button" class="cta" onclick="browse({max:499})">Shop under ₹499</button>
-      </div>
-      <div>
-        <h2>Under ₹999</h2>
-        <button type="button" class="cta" onclick="browse({max:999})">Shop under ₹999</button>
+        <div class="grid" id="quickPanelGrid"></div>
       </div>
     </section>
-  </div>
 
-  <section class="home-sec" id="shop">
-    <div class="filter-bar-top">
-      <h2 id="title" style="margin:0">All styles</h2>
-      <div class="filter-controls">
-        <button type="button" onclick="openFilters()">Filter <span id="mobFCount"></span></button>
-        <select id="so" aria-label="Sort products">
-          <option value="new">Newest</option>
-          <option value="low">Price: low to high</option>
-          <option value="high">Price: high to low</option>
-          <option value="off">Biggest discount</option>
-        </select>
-      </div>
+    <div class="soft-band">
+      <section class="home-sec price-strip" aria-label="Shop by budget">
+        <div>
+          <h2>Under ₹499</h2>
+          <button type="button" class="cta" onclick="browse({max:499})">Shop under ₹499</button>
+        </div>
+        <div>
+          <h2>Under ₹999</h2>
+          <button type="button" class="cta" onclick="browse({max:999})">Shop under ₹999</button>
+        </div>
+      </section>
     </div>
 
-    <div class="filter-backdrop" id="filterBackdrop" onclick="closeFilters()"></div>
-    <aside class="filter-panel" id="filterPanel" aria-label="Product filters">
-      <div class="filter-head-mob">
-        <h3 style="margin:0">Filters</h3>
-        <button type="button" onclick="closeFilters()">Done</button>
-      </div>
-      <div class="filter-grid">
-        <div class="filter-field"><label for="fc">Category</label><select id="fc"></select></div>
-        <div class="filter-field"><label for="fsub">Sub-category</label><select id="fsub"><option value="">All sub-categories</option></select></div>
-        <div class="filter-field"><label for="fa">Audience</label><select id="fa"><option value="">All</option><option>Men</option><option>Women</option><option>Unisex</option><option>Kids</option></select></div>
-        <div class="filter-field"><label for="fs">Size</label><select id="fs"></select></div>
-        <div class="filter-field"><label for="fcol">Colour</label><select id="fcol"></select></div>
-        <div class="filter-field"><label for="fm">Price tier</label><select id="fm"><option value="">Any price</option><option value="499">Under ₹499</option><option value="999">Under ₹999</option><option value="1999">Under ₹1,999</option></select></div>
-        <div class="filter-field"><label>Price range (₹)</label><div class="price-pair"><input id="fmin" type="number" min="0" placeholder="Min" aria-label="Minimum price"><input id="fmax" type="number" min="0" placeholder="Max" aria-label="Maximum price"></div></div>
-        <div class="filter-field"><label for="fdisc">Discount</label><select id="fdisc"><option value="">Any discount</option><option value="30">30% off or more</option><option value="50">50% off or more</option><option value="60">60% off or more</option></select></div>
-        <div class="filter-field"><label class="row" style="margin:0"><input id="fi" type="checkbox" style="min-height:20px"> In stock only</label></div>
-        <div class="row" style="margin-top:8px">
-          <button type="button" style="flex:1" onclick="browse({});closeFilters()">Clear all</button>
-          <button type="button" class="cta" style="flex:1" onclick="closeFilters()">Apply</button>
+    <section class="home-sec" id="shop">
+      <div class="filter-bar-top">
+        <h2 id="title" style="margin:0">All styles</h2>
+        <div class="filter-controls">
+          <button type="button" onclick="openFilters()">Filter <span id="mobFCount"></span></button>
+          <select id="so" aria-label="Sort products">
+            <option value="new">Newest</option>
+            <option value="low">Price: low to high</option>
+            <option value="high">Price: high to low</option>
+            <option value="off">Biggest discount</option>
+          </select>
         </div>
       </div>
-    </aside>
 
-    <div class="chips" id="subChips" aria-label="Sub-categories"></div>
-    <div class="chips" id="activeFilters"></div>
-    <div class="grid" id="grid">
-      <div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line"></div><div class="skel skel-line sm"></div></div>
-      <div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line"></div><div class="skel skel-line sm"></div></div>
-      <div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line"></div><div class="skel skel-line sm"></div></div>
-      <div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line"></div><div class="skel skel-line sm"></div></div>
-    </div>
-  </section>
-</main>
+      <div class="filter-backdrop" id="filterBackdrop" onclick="closeFilters()"></div>
+      <aside class="filter-panel" id="filterPanel" aria-label="Product filters">
+        <div class="filter-head-mob">
+          <h3 style="margin:0">Filters</h3>
+          <button type="button" onclick="closeFilters()">Done</button>
+        </div>
+        <div class="filter-grid">
+          <div class="filter-field"><label for="fc">Category</label><select id="fc"></select></div>
+          <div class="filter-field"><label for="fsub">Sub-category</label><select id="fsub">
+              <option value="">All sub-categories</option>
+            </select></div>
+          <div class="filter-field"><label for="fa">Audience</label><select id="fa">
+              <option value="">All</option>
+              <option>Men</option>
+              <option>Women</option>
+              <option>Unisex</option>
+              <option>Kids</option>
+            </select></div>
+          <div class="filter-field"><label for="fs">Size</label><select id="fs"></select></div>
+          <div class="filter-field"><label for="fcol">Colour</label><select id="fcol"></select></div>
+          <div class="filter-field"><label for="fm">Price tier</label><select id="fm">
+              <option value="">Any price</option>
+              <option value="499">Under ₹499</option>
+              <option value="999">Under ₹999</option>
+              <option value="1999">Under ₹1,999</option>
+            </select></div>
+          <div class="filter-field"><label>Price range (₹)</label>
+            <div class="price-pair"><input id="fmin" type="number" min="0" placeholder="Min"
+                aria-label="Minimum price"><input id="fmax" type="number" min="0" placeholder="Max"
+                aria-label="Maximum price"></div>
+          </div>
+          <div class="filter-field"><label for="fdisc">Discount</label><select id="fdisc">
+              <option value="">Any discount</option>
+              <option value="30">30% off or more</option>
+              <option value="50">50% off or more</option>
+              <option value="60">60% off or more</option>
+            </select></div>
+          <div class="filter-field"><label class="row" style="margin:0"><input id="fi" type="checkbox"
+                style="min-height:20px"> In stock only</label></div>
+          <div class="row" style="margin-top:8px">
+            <button type="button" style="flex:1" onclick="browse({});closeFilters()">Clear all</button>
+            <button type="button" class="cta" style="flex:1" onclick="closeFilters()">Apply</button>
+          </div>
+        </div>
+      </aside>
 
-<main id="product" class="page-shell" hidden></main>
-<main id="page" class="page-shell" hidden></main>
+      <div class="chips" id="subChips" aria-label="Sub-categories"></div>
+      <div class="chips" id="activeFilters"></div>
+      <div class="grid" id="grid">
+        <div class="skel-card">
+          <div class="skel skel-img"></div>
+          <div class="skel skel-line"></div>
+          <div class="skel skel-line sm"></div>
+        </div>
+        <div class="skel-card">
+          <div class="skel skel-img"></div>
+          <div class="skel skel-line"></div>
+          <div class="skel skel-line sm"></div>
+        </div>
+        <div class="skel-card">
+          <div class="skel skel-img"></div>
+          <div class="skel skel-line"></div>
+          <div class="skel skel-line sm"></div>
+        </div>
+        <div class="skel-card">
+          <div class="skel skel-img"></div>
+          <div class="skel skel-line"></div>
+          <div class="skel skel-line sm"></div>
+        </div>
+      </div>
+    </section>
+  </main>
 
-<div id="footerRoot"></div>
-<div id="drawersRoot"></div>
+  <main id="product" class="page-shell" hidden></main>
+  <main id="page" class="page-shell" hidden></main>
 
-<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-<script type="module" src="/src/app.js"></script>
+  <div id="footerRoot"></div>
+  <div id="drawersRoot"></div>
+
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script type="module" src="/src/app.js"></script>
 </body>
+
 </html>

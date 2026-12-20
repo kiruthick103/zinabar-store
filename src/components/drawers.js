@@ -23,7 +23,10 @@ export function renderDrawersShell() {
 <dialog id="qvDialog" aria-label="Quick view"><div id="qvBody"></div></dialog>
 
 <div id="consentBar" class="consent-bar" hidden role="region" aria-label="Cookie and analytics consent">
-  <p><b>Privacy:</b> We use cookies &amp; anonymous analytics only if you accept. <a href="/privacy" style="color:var(--on-dark);text-decoration:underline" onclick="openPage('privacy',event)">Privacy policy</a>.</p>
+  <div class="consent-lead">
+    <img src="/brand/zinabar-icon.svg" width="32" height="32" alt="ZINABAR icon" loading="lazy">
+    <p><b>Privacy:</b> We use cookies &amp; anonymous analytics only if you accept. <a href="/privacy" style="color:var(--paper);text-decoration:underline" onclick="openPage('privacy',event)">Privacy policy</a>.</p>
+  </div>
   <div class="row" style="margin:0">
     <button type="button" class="consent-btn-alt" onclick="setConsent('essential')">Essential only</button>
     <button type="button" class="cta" onclick="setConsent('accepted')">Accept analytics</button>

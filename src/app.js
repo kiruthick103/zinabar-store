@@ -32,7 +32,7 @@ function mountChrome() {
   if ($("drawersRoot")) $("drawersRoot").innerHTML = renderDrawersShell();
 }
 
-function updateHeadMeta({ title, description, canonicalPath = location.pathname, ogImage = "/collections/hero.jpg", noindex = false }) {
+function updateHeadMeta({ title, description, canonicalPath = location.pathname, ogImage = "/brand/og-image.png", noindex = false }) {
   document.title = title;
   const setMeta = (sel, attr, val) => {
     const el = document.querySelector(sel);
@@ -194,7 +194,7 @@ function route() {
       canonicalPath: path,
       noindex: true
     });
-    $("page").innerHTML = `<section class="page"><div class="empty"><h2>Page not found</h2><p class="card-meta">We couldn’t find <code>${esc(path)}</code>. Explore our current catalog or return home.</p><div class="row" style="justify-content:center;margin-top:16px"><button type="button" class="cta" onclick="goHome('')">Back to Home</button><a href="/contact" class="pill-btn" style="text-decoration:none;display:inline-flex;align-items:center" onclick="openPage('contact',event)">Contact Support</a></div></div></section>`;
+    $("page").innerHTML = `<section class="page"><div class="empty"><img class="empty-mark" src="/brand/zinabar-icon.svg" width="52" height="52" alt="ZINABAR icon" loading="lazy"><h2>Page not found</h2><p class="card-meta">We couldn’t find <code>${esc(path)}</code>. Explore our current catalog or return home.</p><div class="row" style="justify-content:center;margin-top:16px"><button type="button" class="cta" onclick="goHome('')">Back to Home</button><a href="/contact" class="pill-btn" style="text-decoration:none;display:inline-flex;align-items:center" onclick="openPage('contact',event)">Contact Support</a></div></div></section>`;
     return;
   }
 
@@ -212,13 +212,13 @@ function route() {
         canonicalPath: path,
         noindex: true
       });
-      $("product").innerHTML = `<section class="page"><div class="empty"><h2>Product not found</h2><p class="card-meta">This item may have sold out or been removed.</p><button type="button" class="cta" onclick="goHome('')">Browse all styles</button></div></section>`;
+      $("product").innerHTML = `<section class="page"><div class="empty"><img class="empty-mark" src="/brand/zinabar-icon.svg" width="52" height="52" alt="ZINABAR icon" loading="lazy"><h2>Product not found</h2><p class="card-meta">This item may have sold out or been removed.</p><button type="button" class="cta" onclick="goHome('')">Browse all styles</button></div></section>`;
       return;
     }
     updateProductSchema(null);
     updateHeadMeta({
-      title: `${storeName} | ${state.SETTINGS.tagline || "Last season’s best. At surplus prices."}`,
-      description: `Modern Indian streetwear surplus store. Free standard delivery above ${rs(state.SETTINGS.freeShipMin ?? 1999)}.`,
+      title: `Home | ${storeName}`,
+      description: `Surplus · Streetwear · India — Curated end-of-line drops. Free standard delivery above ${rs(state.SETTINGS.freeShipMin ?? 1999)}.`,
       canonicalPath: path
     });
     return;
@@ -292,6 +292,11 @@ async function bootCatalog() {
   state.catalogLoaded = true;
   parseShopPath(browse);
   render();
+  const ld = $("znLoader");
+  if (ld) {
+    ld.classList.add("is-done");
+    setTimeout(() => ld.remove(), 400);
+  }
 }
 
 const hooks = {

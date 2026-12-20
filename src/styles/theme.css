@@ -1,58 +1,58 @@
-/* ZINABAR Classic Archivo White Theme — Single Source of Truth */
+/* ZINABAR Brand Theme — Single Source of Truth */
 
 :root {
-  --bg: #FFFFFF;
-  --card: #FFFFFF;
-  --surface: #F6F5F3;
-  --soft: #F6F5F3;
-  --strip: #F6F5F3;
-  --ink: #141414;
-  --text: #141414;
-  --accent: #D9232E;
-  --red: #D9232E;
-  --gold: #D9232E;
-  --muted: #5E5D59;
-  --line: #E5E5E5;
-  --line-soft: #CCCCCC;
+  --ink: #14110F;
+  --paper: #F4EEE1;
+  --white: #FFFFFF;
+  --red: #8E1B1B;
+  --gold: #B08D4F;
+  --line: #E6E2DC;
+  --muted: #5C554D;
 
+  /* Semantic aliases */
+  --bg: var(--white);
+  --surface: var(--paper);
+  --card: var(--white);
+  --strip: var(--paper);
+  --text: var(--ink);
+  --accent: var(--red);
   --on-accent: #FFFFFF;
-  --on-dark: #FFFFFF;
-  --header-bg: #FFFFFF;
-  --badge-low-bg: #9A3412;
-  --badge-sold-bg: #141414;
-  --success: #157347;
-  --success-bg: #E8F5EE;
-  --success-line: #B7DFC7;
-  --danger-bg: #FDECEC;
-  --danger-ink: #B02A37;
-  --warn-bg: #FFF5F5;
+  --on-dark: #F4EEE1;
+  --header-bg: rgba(255, 255, 255, 0.96);
 
-  --overlay-glass: rgba(255, 255, 255, 0.94);
+  --badge-sold-bg: var(--ink);
+  --badge-low-bg: var(--red);
+  --success: #165C38;
+  --success-bg: #EDF5F0;
+  --success-line: #B8D8C5;
+  --danger-bg: #F9ECEC;
+  --danger-ink: #8E1B1B;
+  --warn-bg: #FBF6EC;
+
+  --overlay-glass: rgba(255, 255, 255, 0.92);
   --overlay-glass-strong: rgba(255, 255, 255, 0.96);
-  --overlay-dot: rgba(20, 20, 20, 0.3);
-  --backdrop: rgba(0, 0, 0, 0.56);
-  --skel-grad: linear-gradient(90deg, #F6F5F3 25%, #ECEAE6 50%, #F6F5F3 75%);
+  --overlay-dot: rgba(20, 17, 15, 0.25);
+  --backdrop: rgba(20, 17, 15, 0.48);
+  --skel-grad: linear-gradient(90deg, #F4EEE1 25%, #ECE4D3 50%, #F4EEE1 75%);
+  --track-bg: #E6E2DC;
+  --swatch-ring: #D4CCC0;
 
-  --track-bg: #E5E5E5;
-  --swatch-ring: #CCCCCC;
-  --footer-bg: #141414;
-  --footer-ink: #FFFFFF;
-  --footer-muted: #CFCDC8;
-  --footer-dim: #B8B6B0;
-  --footer-line: #2B2B2B;
-  --footer-input-bg: #222222;
-  --footer-input-line: #3A3A3A;
-  --consent-muted: #E5E5E5;
-  --consent-line: #777777;
+  --footer-bg: var(--ink);
+  --footer-ink: var(--paper);
+  --footer-muted: #CBBFA8;
+  --footer-line: rgba(176, 141, 79, 0.28);
+  --footer-input-bg: #1F1A17;
+  --footer-input-line: rgba(176, 141, 79, 0.42);
+  --consent-muted: #E3DAC7;
+  --consent-line: rgba(244, 238, 225, 0.4);
 
   --shadow: none;
-  --rad: 2px;
-  --rad-lg: 2px;
-  --rad-sm: 2px;
-  --container: 1280px;
+  --rad: 0px;
+  --rad-sm: 0px;
+  --rad-pill: 999px;
+  --container: 1320px;
 
-  --font-body: "Archivo", system-ui, -apple-system, sans-serif;
-  --font-logo: "Archivo", system-ui, -apple-system, sans-serif;
-  --font-heading: "Archivo", system-ui, -apple-system, sans-serif;
-  --font-product: "Archivo", system-ui, -apple-system, sans-serif;
+  /* Typography */
+  --font-brand: "UnifrakturCook", Georgia, serif;
+  --font-body: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 }

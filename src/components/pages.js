@@ -27,7 +27,12 @@ export function getPageDef(rawKey) {
       slug: "about",
       title: `About ${name}`,
       desc: `${name} — ${s.tagline || "Curated Indian streetwear surplus and end-of-line drops."}`,
-      body: `<p>${esc(s.tagline || "Last season’s best. At surplus prices.")}</p>
+      body: `<div class="about-emblem">
+        <img src="/brand/zinabar-icon.png" width="140" height="140" alt="ZINABAR emblem" loading="lazy" decoding="async">
+        <div class="about-emblem-word">Zinabar</div>
+        <div class="hero-emblem-tag">Surplus · Streetwear · India</div>
+      </div>
+      <p>${esc(s.tagline || "Last season’s best. At surplus prices.")}</p>
       <p>${esc(name)} curates end-of-line and overstock streetwear garments across India with transparent server-verified pricing, live stock counts, and ${retDays}-day returns.</p>
       ${details ? `<h3>Business Details</h3><ul>${details}</ul>` : ""}
       <div class="row"><button type="button" class="cta" onclick="goHome('')">Explore Catalog</button><a href="/contact" class="pill-btn" style="text-decoration:none;display:inline-flex;align-items:center" onclick="openPage('contact',event)">Contact Us</a></div>`

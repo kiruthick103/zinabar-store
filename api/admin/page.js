@@ -20,7 +20,7 @@ const SEC_HEADERS = {
 
 const VALID_TABS = new Set(["analytics", "products", "categories", "orders", "customers", "marketing", "inbox", "settings", "checklist"]);
 
-const BRAND_ICON_SVG = `<svg viewBox="0 0 36 36" width="28" height="28" style="display:block;flex:none" aria-hidden="true"><rect x="2" y="2" width="32" height="32" rx="3" fill="#141414" stroke="#FFFFFF" stroke-width="1"/><polygon points="2,20 34,9 34,34 2,34" fill="#C41C26"/><rect x="4" y="4" width="16" height="12" fill="#FFFFFF" transform="rotate(-5 12 10)"/><polygon points="20,3 33,6 31,17 18,14" fill="#141414" stroke="#FFFFFF" stroke-width="0.8"/><path d="M10 10h16l-10 16h11" fill="none" stroke="#141414" stroke-width="5.8" stroke-linecap="square" stroke-linejoin="miter"/><path d="M10 10h16l-10 16h11" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter"/></svg>`;
+const BRAND_ICON_IMG = `<img class="adm-brand-icon" src="/brand/zinabar-icon.svg" width="32" height="32" alt="ZINABAR">`;
 
 function loginHtml({ configured, googleEnabled, passwordEnabled }) {
   return `<!DOCTYPE html>
@@ -28,15 +28,19 @@ function loginHtml({ configured, googleEnabled, passwordEnabled }) {
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>ZINABAR Admin Sign In</title>
+<title>Admin Sign In | ZINABAR</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/brand/zinabar-icon.svg">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#14110F">
 <link rel="stylesheet" href="/fonts.css">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/styles/theme.css">
 <link rel="stylesheet" href="/src/admin/admin.css">
 </head>
 <body class="adm-login-body">
 <main class="adm-login-box">
-  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">${BRAND_ICON_SVG}<h1>ZINABAR Admin</h1></div>
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">${BRAND_ICON_IMG}<h1>Zinabar Admin</h1></div>
   <p style="margin:0 0 12px;color:var(--muted)">Admin-role sign-in required. Redirects to <b>/admin/analytics</b>.</p>
   ${!configured ? `<p class="err">Server authentication is not configured. Set <code>SUPABASE_URL</code>, <code>SUPABASE_ANON_KEY</code>, and <code>ADMIN_EMAIL</code> in Vercel.</p>` : `
     ${googleEnabled ? `<button type="button" id="gBtn" class="google">Sign in with Admin Google Account</button>` : ""}
@@ -63,16 +67,20 @@ function adminHtml(identity, initialTab = "analytics") {
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>ZINABAR Admin | ${esc(safeTab)}</title>
-<link rel="preload" href="/fonts/traditio.woff2" as="font" type="font/woff2" crossorigin>
+<title>${esc(safeTab.charAt(0).toUpperCase() + safeTab.slice(1))} Admin | ZINABAR</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/brand/zinabar-icon.svg">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#14110F">
+<link rel="preload" href="/fonts/unifraktur-cook-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts.css">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/styles/theme.css">
 <link rel="stylesheet" href="/src/admin/admin.css">
 </head>
 <body>
 <header class="adm-hd">
-  <a class="logo" href="/admin/analytics" style="display:inline-flex;align-items:center;gap:8px">${BRAND_ICON_SVG}<span>ZINABAR ADMIN</span></a>
+  <a class="logo" href="/admin/analytics">${BRAND_ICON_IMG}<span>Zinabar Admin</span></a>
   <span class="badge live">ROLE: ${esc(identity?.role || "admin")} · ${esc(identity?.email || "admin")}</span>
   <span class="muted">DB: <b>${esc(storage)}</b></span>
   <a href="/" target="_blank" style="text-decoration:none;border:1px solid var(--line);padding:6px 10px;border-radius:2px">View Store ↗</a>

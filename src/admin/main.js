@@ -97,8 +97,8 @@ function renderTrendChart() {
   const rev = series.map(x => x.revenue);
   const ord = series.map(x => x.orders);
   const css = getComputedStyle(document.documentElement);
-  const accentCol = css.getPropertyValue("--red").trim() || "#D9232E";
-  const inkCol = css.getPropertyValue("--ink").trim() || "#141414";
+  const accentCol = css.getPropertyValue("--red").trim() || "#8E1B1B";
+  const inkCol = css.getPropertyValue("--ink").trim() || "#14110F";
   if (trendChart) trendChart.destroy();
   trendChart = new window.Chart($("chTrend"), {
     type: "line",
@@ -123,9 +123,9 @@ function renderTrendChart() {
 function renderBreakdownCharts(d) {
   if (!window.Chart) return;
   const css = getComputedStyle(document.documentElement);
-  const accentCol = css.getPropertyValue("--red").trim() || "#D9232E";
-  const inkCol = css.getPropertyValue("--ink").trim() || "#141414";
-  const lineCol = css.getPropertyValue("--line").trim() || "#E5E5E5";
+  const accentCol = css.getPropertyValue("--red").trim() || "#8E1B1B";
+  const inkCol = css.getPropertyValue("--ink").trim() || "#14110F";
+  const lineCol = css.getPropertyValue("--line").trim() || "#E6E2DC";
 
   const topEl = $("chTopProds");
   if (topEl) {

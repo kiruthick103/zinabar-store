@@ -1,10 +1,10 @@
 /**
- * Classic white header matching ZINABAR f0b5432:
- * ZINABAR wordmark left, Search box right, Account / Wishlist (0) / Bag (0) buttons,
- * and horizontally scrollable category text links below.
+ * Minimal white header with compact rose-window icon + UnifrakturCook "Zinabar" wordmark lockup,
+ * Search box, Account / Wishlist / Bag controls, and scrollable category text strip.
  */
 import { esc } from "/shared/format.js";
 import { $, findProduct, state } from "../lib/state.js";
+import { logoSvg } from "./logo.js";
 
 export function renderHeaderShell() {
   const catLinks = state.CATS.filter(c => !state.HIDDEN_CATS.includes(c))
@@ -12,13 +12,13 @@ export function renderHeaderShell() {
     .join("");
 
   return `<div class="bar" id="annBar" aria-live="polite">
-  <span id="annText">New surplus drops in limited quantities. Free standard delivery above ₹1,999.</span>
+  <span id="annText">Surplus · Streetwear · India — Free standard delivery above ₹1,999.</span>
 </div>
 <header>
   <div class="hd-inner">
-    <a class="logo" href="/" onclick="goHome('',event)" aria-label="ZINABAR Home">ZINABAR</a>
+    <a class="logo" href="/" onclick="goHome('',event)" aria-label="ZINABAR">${logoSvg()}</a>
     <div class="hd-search" id="hdSearch">
-      <input id="q" type="search" placeholder="Search" aria-label="Search">
+      <input id="q" type="search" placeholder="Search styles..." aria-label="Search products">
     </div>
     <div class="hd-actions">
       <div class="prof-wrap" id="profWrap">

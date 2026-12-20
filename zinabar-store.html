@@ -3,17 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ZINABAR | Last season’s best at surplus prices</title>
-<meta name="description" content="Modern Indian streetwear surplus store. Shop end-of-line &amp; overstock tees, hoodies, cargos, jackets, footwear &amp; more. Free standard delivery above ₹1,999.">
+<title>Home | ZINABAR</title>
+<meta name="description" content="Surplus · Streetwear · India — Curated end-of-line &amp; overstock streetwear drops. Free standard delivery above ₹1,999.">
 <link rel="canonical" href="https://zinabar-store.vercel.app/">
-<meta name="theme-color" content="#141414">
+<meta name="theme-color" content="#14110F">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/brand/zinabar-icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/brand/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ZINABAR">
+<meta property="og:locale" content="en_IN">
+<meta property="og:title" content="Home | ZINABAR">
+<meta property="og:description" content="Surplus · Streetwear · India. Limited quantities, real discounts, free standard delivery above ₹1,999.">
+<meta property="og:url" content="https://zinabar-store.vercel.app/">
+<meta property="og:image" content="https://zinabar-store.vercel.app/brand/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Home | ZINABAR">
+<meta name="twitter:description" content="Surplus · Streetwear · India — Free standard delivery above ₹1,999.">
+<meta name="twitter:image" content="https://zinabar-store.vercel.app/brand/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/unifraktur-cook-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts.css">
 <link rel="stylesheet" href="/src/styles/theme.css">
 <link rel="stylesheet" href="/src/styles/store.css">
 </head>
 <body>
+<div class="zn-loader" id="znLoader" aria-hidden="true">
+  <img src="/brand/zinabar-icon.svg" width="64" height="64" alt="Loading ZINABAR">
+</div>
+
 <a class="skip" href="#home">Skip to content</a>
 
 <div id="headerRoot"></div>
@@ -21,12 +46,8 @@
 <main id="home">
   <div class="hero-wrap">
     <section class="hero" aria-label="Featured surplus drops">
+      <img class="hero-watermark" src="/brand/zinabar-icon.svg" width="640" height="640" alt="" aria-hidden="true" decoding="async">
       <div class="slides" id="heroSlides"></div>
-      <div class="hero-ui">
-        <button type="button" class="hero-arrow" aria-label="Previous slide" onclick="stepSlide(-1)">‹</button>
-        <div id="heroDots" class="row" style="margin:0"></div>
-        <button type="button" class="hero-arrow" aria-label="Next slide" onclick="stepSlide(1)">›</button>
-      </div>
     </section>
   </div>
 
@@ -55,6 +76,8 @@
     </div>
   </section>
 
+  <div class="star-divider" aria-hidden="true">✦</div>
+
   <div class="soft-band">
     <section class="home-sec price-strip" aria-label="Shop by budget">
       <div>
@@ -72,7 +95,7 @@
     <div class="filter-bar-top">
       <h2 id="title" style="margin:0">All styles</h2>
       <div class="filter-controls">
-        <button type="button" onclick="openFilters()">Filter <span id="mobFCount"></span></button>
+        <button type="button" class="btn-outline" onclick="openFilters()">Filter <span id="mobFCount"></span></button>
         <select id="so" aria-label="Sort products">
           <option value="new">Newest</option>
           <option value="low">Price: low to high</option>
@@ -99,7 +122,7 @@
         <div class="filter-field"><label for="fdisc">Discount</label><select id="fdisc"><option value="">Any discount</option><option value="30">30% off or more</option><option value="50">50% off or more</option><option value="60">60% off or more</option></select></div>
         <div class="filter-field"><label class="row" style="margin:0"><input id="fi" type="checkbox" style="min-height:20px"> In stock only</label></div>
         <div class="row" style="margin-top:8px">
-          <button type="button" style="flex:1" onclick="browse({});closeFilters()">Clear all</button>
+          <button type="button" class="btn-outline" style="flex:1" onclick="browse({});closeFilters()">Clear all</button>
           <button type="button" class="cta" style="flex:1" onclick="closeFilters()">Apply</button>
         </div>
       </div>

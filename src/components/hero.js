@@ -1,6 +1,6 @@
 /**
- * Exact classic hero block ("LAST SEASON'S BEST. AT SURPLUS PRICES." on #F6F5F3 with red bottom border),
- * COLLECTIONS circular Korean model photos, promo banners, and quick collection buttons.
+ * Brand-matched hero with faint rose-window watermark (<6% opacity) & lancet emblem,
+ * COLLECTIONS circular photos, promo banners, and compact New arrivals / Deals / Under ₹999 buttons.
  */
 import { CAT_IMG } from "/shared/catalog-meta.js";
 import { asset, esc } from "/shared/format.js";
@@ -13,7 +13,7 @@ export function buildHero(browseFn) {
   const slides = [
     {
       title: "Last season’s best.<br>At surplus prices.",
-      sub: "Premium fashion, priced as surplus.",
+      sub: "Curated streetwear surplus in India. Real inventory updated directly as drops arrive.",
       cta: "Shop now",
       action: () => browseFn({})
     }
@@ -21,7 +21,22 @@ export function buildHero(browseFn) {
   const heroSlides = $("heroSlides");
   if (!heroSlides) return;
   heroSlides.innerHTML = slides.map((s, i) =>
-    `<div class="slide ${i === 0 ? "active" : ""}"><div class="slide-body"><h1>${s.title}</h1><p>${s.sub}</p><button type="button" class="cta" data-slide-cta="${i}">${s.cta}</button></div></div>`
+    `<div class="slide ${i === 0 ? "active" : ""}">
+      <div class="slide-body">
+        <span class="hero-eyebrow">Surplus · Streetwear · India</span>
+        <h1>${s.title}</h1>
+        <p>${s.sub}</p>
+        <div class="row">
+          <button type="button" class="cta" data-slide-cta="${i}">${s.cta}</button>
+          <a class="btn-outline" style="text-decoration:none;display:inline-flex;align-items:center" href="/about" onclick="openPage('about',event)">Our story</a>
+        </div>
+      </div>
+      <div class="hero-emblem" aria-hidden="true">
+        <img src="/brand/zinabar-icon.png" width="148" height="148" alt="ZINABAR rose-window emblem" decoding="async">
+        <div class="hero-emblem-word">Zinabar</div>
+        <div class="hero-emblem-tag">Surplus · Streetwear · India</div>
+      </div>
+    </div>`
   ).join("");
   heroSlides.querySelectorAll("[data-slide-cta]").forEach(btn => {
     btn.onclick = () => slides[+btn.dataset.slideCta]?.action();

@@ -69,6 +69,13 @@ for (const file of ["zinabar-store.html", "robots.txt"]) {
 for (const dir of ["assets", "collections", "data", "shared", "src"]) {
   fs.cpSync(dir, path.join("public", dir), { recursive: true });
 }
+if (fs.existsSync("assets/brand")) {
+  fs.cpSync("assets/brand", path.join("public", "brand"), { recursive: true });
+  for (const rootAsset of ["favicon.ico", "apple-touch-icon.png", "site.webmanifest"]) {
+    const srcPath = path.join("assets/brand", rootAsset);
+    if (fs.existsSync(srcPath)) fs.copyFileSync(srcPath, path.join("public", rootAsset));
+  }
+}
 
 fs.mkdirSync("dist", { recursive: true });
 const manifest = {

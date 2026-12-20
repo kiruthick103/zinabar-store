@@ -1,20 +1,21 @@
 /**
- * Footer component, drop-alert newsletter forms, and settings UI synchronization.
+ * Ink footer with oversized UnifrakturCook wordmark, rose-window icon above tagline,
+ * business details, drop alerts, and real page URLs.
  */
 import { esc, rs } from "/shared/format.js";
 import { isValidEmail } from "/shared/validation.js";
 import { $, offPct, state } from "../lib/state.js";
-import { logoSvg } from "./logo.js";
 
 const matchAud = (p, a) => !a || p.audience === a || (a !== "Kids" && p.audience === "Unisex");
 
 export function renderFooterShell() {
   return `<footer>
   <div class="ft-inner">
+    <div class="ft-wordmark" id="ftBrand" aria-hidden="true">Zinabar</div>
     <div class="ft-top">
-      <div>
-        <span id="ftBrand" style="font-weight:900;font-stretch:125%;font-size:24px;letter-spacing:.02em;color:var(--footer-ink)">ZINABAR</span>
-        <p id="ftTagline" style="color:var(--footer-muted);margin:6px 0 0;font-size:14px">Premium fashion, priced as surplus.</p>
+      <div class="ft-icon-row">
+        <img class="ft-rose" src="/brand/zinabar-icon.svg" width="44" height="44" alt="ZINABAR icon" loading="lazy" decoding="async">
+        <p id="ftTagline" style="color:var(--footer-ink);margin:0;font-size:15px">Surplus · Streetwear · India</p>
       </div>
       <div>
         <label for="nlEmail" style="font-size:14px;font-weight:600;display:block">Drop alerts</label>
@@ -69,28 +70,26 @@ export function renderFooterShell() {
 </footer>`;
 }
 
-export function applySettingsToUi(renderPromoBannersFn) {
+export function applySettingsToUi() {
   const s = state.SETTINGS;
   if ($("ftBrand")) {
-    const nm = s.storeName || "ZINABAR";
-    if (nm.toUpperCase() !== "ZINABAR") $("ftBrand").textContent = nm;
-    else $("ftBrand").setAttribute("aria-label", nm);
+    const nm = s.storeName || "Zinabar";
+    $("ftBrand").textContent = nm.toUpperCase() === "ZINABAR" ? "Zinabar" : nm;
   }
-  if ($("ftTagline")) $("ftTagline").textContent = s.tagline || "Last season’s best. At surplus prices.";
+  if ($("ftTagline")) $("ftTagline").textContent = s.tagline || "Surplus · Streetwear · India";
   if ($("ftFreeMin")) $("ftFreeMin").textContent = rs(s.freeShipMin ?? 1999);
 
   const anns = Array.isArray(s.announcements) && s.announcements.length
     ? s.announcements
-    : (Number(s.freeShipMin) > 0 ? [`Free standard delivery above ${rs(s.freeShipMin)} across India.`] : []);
+    : (Number(s.freeShipMin) > 0 ? [`Surplus · Streetwear · India — Free standard delivery above ${rs(s.freeShipMin)}.`] : []);
   if ($("annBar")) $("annBar").hidden = anns.length === 0;
   if ($("annText") && anns.length) $("annText").textContent = anns[0];
-  renderPromoBannersFn?.();
 
   const socials = [
     ["Instagram", s.instagramUrl],
     ["X / Twitter", s.xUrl],
     ["YouTube", s.youtubeUrl]
-  ].filter(([, url]) => Boolean(url));
+  ].filter(([, url]) => Boolean(String(url || "").trim()));
   if ($("ftSocialAcc")) $("ftSocialAcc").hidden = socials.length === 0;
   if ($("ftSocialLinks")) {
     $("ftSocialLinks").innerHTML = socials.map(([label, url]) =>
@@ -98,14 +97,14 @@ export function applySettingsToUi(renderPromoBannersFn) {
     ).join("");
   }
 
-  const hasNew = state.items.some(p => p.drop || state.items.length > 0);
+  const hasNew = state.items.some(p => p.drop);
   const hasDeals = state.items.some(p => offPct(p) > 0);
   const hasU999 = state.items.some(p => p.price < 999);
   const audLinks = ["Men", "Women", "Kids"].filter(av => state.items.some(p => matchAud(p, av)));
   if ($("ftShopLinks")) {
     $("ftShopLinks").innerHTML = [
-      hasNew ? '<a href="/#quick-collections" onclick="event.preventDefault();toggleQuick(\'new\');scrollToEl(\'quick-collections\')">New arrivals</a>' : "",
-      hasDeals ? '<a href="/#quick-collections" onclick="event.preventDefault();toggleQuick(\'deals\');scrollToEl(\'quick-collections\')">Deals</a>' : "",
+      hasNew ? '<button type="button" onclick="browse({drop:true,sort:\'new\'})">New arrivals</button>' : "",
+      hasDeals ? '<button type="button" onclick="browse({sort:\'off\'})">Deals</button>' : "",
       hasU999 ? '<button type="button" onclick="browse({max:999})">Under ₹999</button>' : "",
       ...audLinks.map(av => `<button type="button" onclick="browse({aud:'${av}'})">${av}</button>`),
       '<button type="button" onclick="browse({})">All styles</button>'

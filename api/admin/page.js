@@ -30,6 +30,7 @@ function loginHtml({ configured, googleEnabled, passwordEnabled }) {
 <meta name="robots" content="noindex,nofollow">
 <title>ZINABAR Admin Sign In</title>
 <link rel="stylesheet" href="/fonts.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/styles/theme.css">
 <link rel="stylesheet" href="/src/admin/admin.css">
 </head>
@@ -65,6 +66,7 @@ function adminHtml(identity, initialTab = "analytics") {
 <title>ZINABAR Admin | ${esc(safeTab)}</title>
 <link rel="preload" href="/fonts/traditio.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/styles/theme.css">
 <link rel="stylesheet" href="/src/admin/admin.css">
 </head>
@@ -159,17 +161,20 @@ function adminHtml(identity, initialTab = "analytics") {
     <div class="cards">
       <section class="card-panel">
         <h2>Top 5 Products</h2>
+        <div class="chart-wrap sm" style="margin-bottom:12px"><canvas id="chTopProds"></canvas></div>
         <div class="table-wrap" style="margin:0">
           <table><thead><tr><th>Product</th><th>Views</th><th>Orders</th><th>Revenue</th></tr></thead><tbody id="anTopProds"></tbody></table>
         </div>
       </section>
       <section class="card-panel">
         <h2>Conversion Funnel</h2>
+        <div class="chart-wrap sm" style="margin-bottom:12px"><canvas id="chFunnel"></canvas></div>
         <div id="anFunnel"></div>
       </section>
       <section class="card-panel">
         <h2>Orders by State</h2>
-        <div class="table-wrap" style="max-height:260px;margin:0">
+        <div class="chart-wrap sm" style="margin-bottom:12px"><canvas id="chStates"></canvas></div>
+        <div class="table-wrap" style="max-height:220px;margin:0">
           <table><thead><tr><th>State</th><th>Orders</th><th>Revenue</th></tr></thead><tbody id="anStates"></tbody></table>
         </div>
       </section>

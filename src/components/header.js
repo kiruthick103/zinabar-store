@@ -1,29 +1,34 @@
 /**
- * Announcement bar, sticky storefront header, search toggle, and profile dropdown menu.
+ * Classic white header matching ZINABAR f0b5432:
+ * ZINABAR wordmark left, Search box right, Account / Wishlist (0) / Bag (0) buttons,
+ * and horizontally scrollable category text links below.
  */
 import { esc } from "/shared/format.js";
 import { $, findProduct, state } from "../lib/state.js";
-import { logoSvg } from "./logo.js";
 
 export function renderHeaderShell() {
+  const catLinks = state.CATS.filter(c => !state.HIDDEN_CATS.includes(c))
+    .map(c => `<a href="#shop" data-cat="${esc(c)}" onclick="event.preventDefault();browse({cat:this.dataset.cat})">${esc(c)}</a>`)
+    .join("");
+
   return `<div class="bar" id="annBar" aria-live="polite">
-  <span id="annText">Free standard delivery above ₹1,999 across India.</span>
+  <span id="annText">New surplus drops in limited quantities. Free standard delivery above ₹1,999.</span>
 </div>
 <header>
   <div class="hd-inner">
-    <a class="logo" href="/" onclick="goHome('',event)" aria-label="ZINABAR Home">${logoSvg()}</a>
+    <a class="logo" href="/" onclick="goHome('',event)" aria-label="ZINABAR Home">ZINABAR</a>
     <div class="hd-search" id="hdSearch">
-      <input id="q" type="search" placeholder="Search tees, cargos, hoodies..." aria-label="Search products">
+      <input id="q" type="search" placeholder="Search" aria-label="Search">
     </div>
     <div class="hd-actions">
-      <button type="button" class="icon-btn" id="mobSearchBtn" aria-label="Toggle search" aria-expanded="false" onclick="toggleMobSearch()">🔍</button>
       <div class="prof-wrap" id="profWrap">
-        <button type="button" class="icon-btn" id="authBtn" onclick="toggleProfMenu()" aria-haspopup="true" aria-expanded="false" aria-label="Account profile">👤</button>
+        <button type="button" id="authBtn" onclick="toggleProfMenu()" aria-haspopup="true" aria-expanded="false">Account</button>
         <div class="prof-menu" id="profMenu" hidden></div>
       </div>
-      <button type="button" class="icon-btn" onclick="showWish()" aria-label="Wishlist">♡ <span class="icon-count" id="wc">0</span></button>
-      <button type="button" class="icon-btn" onclick="openBag({trackCheckout:true})" aria-label="Shopping bag">🛍 <span class="icon-count red-dot" id="bc">0</span></button>
+      <button type="button" onclick="showWish()">Wishlist (<span id="wc">0</span>)</button>
+      <button type="button" class="cta" onclick="openBag({trackCheckout:true})">Bag (<span id="bc">0</span>)</button>
     </div>
+    <nav class="cat-nav" id="catNav" aria-label="Categories">${catLinks}</nav>
   </div>
 </header>`;
 }
@@ -34,9 +39,7 @@ export function renderProfMenu() {
   if (!btn || !menu) return;
   const wishCount = state.wish.filter(findProduct).length;
   if (!state.fbUser) {
-    btn.innerHTML = "👤";
-    btn.title = "Profile & Sign in";
-    btn.onclick = () => toggleProfMenu();
+    btn.textContent = "Account";
     menu.innerHTML = `
       <button type="button" onclick="openAccountTab('details')"><b>Profile &amp; Sign in</b></button>
       <button type="button" onclick="closeProfMenu();signInGoogle({goAccount:true})">Sign in with Google</button>
@@ -45,9 +48,7 @@ export function renderProfMenu() {
   }
   const pic = state.profileData?.photo || state.fbUser.photoURL;
   const first = (state.profileData?.name || state.fbUser.displayName || "Account").split(" ")[0];
-  btn.title = first;
-  btn.innerHTML = `${pic ? `<img class="prof-av" src="${esc(pic)}" alt="${esc(first)} avatar">` : "👤"}`;
-  btn.onclick = () => toggleProfMenu();
+  btn.innerHTML = `${pic ? `<img class="prof-av" src="${esc(pic)}" alt="${esc(first)} avatar">` : ""}${esc(first)}`;
   menu.innerHTML = `
     ${state.isAdminUser ? '<button type="button" onclick="location.href=\'/admin/analytics\'"><b>Admin Analytics ↗</b></button>' : ""}
     <button type="button" onclick="openAccountTab('details')">Profile</button>
@@ -72,12 +73,7 @@ export function closeProfMenu() {
 }
 
 export function toggleMobSearch() {
-  const s = $("hdSearch");
-  const b = $("mobSearchBtn");
-  if (!s || !b) return;
-  const open = s.classList.toggle("open");
-  b.setAttribute("aria-expanded", String(open));
-  if (open) $("q")?.focus();
+  $("q")?.focus();
 }
 
 export function initAnnouncementTicker() {
@@ -92,6 +88,6 @@ export function initAnnouncementTicker() {
       annIdx = (annIdx + 1) % list.length;
       el.textContent = list[annIdx];
       el.style.opacity = "1";
-    }, 200);
-  }, 4200);
+    }, 300);
+  }, 4800);
 }

@@ -13,8 +13,8 @@ export function renderFooterShell() {
   <div class="ft-inner">
     <div class="ft-top">
       <div>
-        <span id="ftBrand" style="display:inline-flex;align-items:center;gap:8px" aria-label="ZINABAR">${logoSvg()}</span>
-        <p id="ftTagline" style="color:var(--footer-muted);margin:6px 0 0;font-size:14px">Last season’s best. At surplus prices.</p>
+        <span id="ftBrand" style="font-weight:900;font-stretch:125%;font-size:24px;letter-spacing:.02em;color:var(--footer-ink)">ZINABAR</span>
+        <p id="ftTagline" style="color:var(--footer-muted);margin:6px 0 0;font-size:14px">Premium fashion, priced as surplus.</p>
       </div>
       <div>
         <label for="nlEmail" style="font-size:14px;font-weight:600;display:block">Drop alerts</label>

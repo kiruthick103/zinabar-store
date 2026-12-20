@@ -14,7 +14,7 @@ const tot = p => Object.values(p.sizes || {}).reduce((a, b) => a + b, 0);
 let items = [], orders = [], reviews = [], subscribers = [], customers = [], coupons = [], banners = [], settings = {}, audit = [];
 let imgs = [], colors = [];
 let currentTab = boot.initialTab || "analytics";
-let analyticsData = null, lineDays = 7, trendChart = null, pollTimer = null, sbClient = null;
+let analyticsData = null, lineDays = 7, trendChart = null, topChart = null, funnelChart = null, stateChart = null, pollTimer = null, sbClient = null;
 
 async function api(url, opts = {}) {
   const res = await fetch(url, opts);
@@ -97,7 +97,7 @@ function renderTrendChart() {
   const rev = series.map(x => x.revenue);
   const ord = series.map(x => x.orders);
   const css = getComputedStyle(document.documentElement);
-  const accentCol = css.getPropertyValue("--red").trim() || "#C41C26";
+  const accentCol = css.getPropertyValue("--red").trim() || "#D9232E";
   const inkCol = css.getPropertyValue("--ink").trim() || "#141414";
   if (trendChart) trendChart.destroy();
   trendChart = new window.Chart($("chTrend"), {
@@ -105,8 +105,8 @@ function renderTrendChart() {
     data: {
       labels,
       datasets: [
-        { label: "Revenue (₹)", data: rev, borderColor: accentCol, tension: 0.25, yAxisID: "y" },
-        { label: "Orders", data: ord, borderColor: inkCol, tension: 0.25, yAxisID: "y1" }
+        { label: "Revenue (₹)", data: rev, borderColor: accentCol, backgroundColor: accentCol, tension: 0.25, yAxisID: "y" },
+        { label: "Orders", data: ord, borderColor: inkCol, backgroundColor: inkCol, tension: 0.25, yAxisID: "y1" }
       ]
     },
     options: {
@@ -118,6 +118,56 @@ function renderTrendChart() {
       }
     }
   });
+}
+
+function renderBreakdownCharts(d) {
+  if (!window.Chart) return;
+  const css = getComputedStyle(document.documentElement);
+  const accentCol = css.getPropertyValue("--red").trim() || "#D9232E";
+  const inkCol = css.getPropertyValue("--ink").trim() || "#141414";
+  const lineCol = css.getPropertyValue("--line").trim() || "#E5E5E5";
+
+  const topEl = $("chTopProds");
+  if (topEl) {
+    if (topChart) topChart.destroy();
+    const tops = (d.topProducts || []).slice(0, 5);
+    topChart = new window.Chart(topEl, {
+      type: "bar",
+      data: {
+        labels: tops.length ? tops.map(p => p.name.slice(0, 18)) : ["No data"],
+        datasets: [{ label: "Revenue (₹)", data: tops.length ? tops.map(p => p.revenue || 0) : [0], backgroundColor: accentCol }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: lineCol } }, x: { grid: { display: false } } } }
+    });
+  }
+
+  const funEl = $("chFunnel");
+  if (funEl) {
+    if (funnelChart) funnelChart.destroy();
+    const funnel = d.funnel || [];
+    funnelChart = new window.Chart(funEl, {
+      type: "bar",
+      data: {
+        labels: funnel.length ? funnel.map(f => f.stage) : ["No data"],
+        datasets: [{ label: "Count", data: funnel.length ? funnel.map(f => f.count || 0) : [0], backgroundColor: inkCol }]
+      },
+      options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, grid: { color: lineCol } }, y: { grid: { display: false } } } }
+    });
+  }
+
+  const stEl = $("chStates");
+  if (stEl) {
+    if (stateChart) stateChart.destroy();
+    const states = (d.stateOrders || []).slice(0, 8);
+    stateChart = new window.Chart(stEl, {
+      type: "bar",
+      data: {
+        labels: states.length ? states.map(s => s.state) : ["No data"],
+        datasets: [{ label: "Orders", data: states.length ? states.map(s => s.orders || 0) : [0], backgroundColor: accentCol }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: lineCol } }, x: { grid: { display: false } } } }
+    });
+  }
 }
 
 function renderFeedRows(feed) {
@@ -138,6 +188,7 @@ async function loadAnalytics() {
     $("akCarts").textContent = k.itemsInCartsNow || 0;
 
     renderTrendChart();
+    renderBreakdownCharts(d);
 
     const logins = d.logins || [];
     if ($("akLoginsCnt")) $("akLoginsCnt").textContent = logins.length;

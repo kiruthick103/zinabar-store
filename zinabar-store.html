@@ -3,30 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ZINABAR | Last season’s best. At surplus prices.</title>
+<title>ZINABAR | Last season’s best at surplus prices</title>
 <meta name="description" content="Modern Indian streetwear surplus store. Shop end-of-line &amp; overstock tees, hoodies, cargos, jackets, footwear &amp; more. Free standard delivery above ₹1,999.">
 <link rel="canonical" href="https://zinabar-store.vercel.app/">
 <meta name="theme-color" content="#141414">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23141414'/%3E%3Cpolygon points='0,36 64,16 64,64 0,64' fill='%23C41C26'/%3E%3Crect x='6' y='6' width='30' height='22' fill='%23FFFFFF' transform='rotate(-4 21 17)'/%3E%3Cpolygon points='38,8 58,12 54,32 34,28' fill='%23141414' stroke='%23FFFFFF' stroke-width='1.5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFFFF' stroke='%23141414' stroke-width='2.5' paint-order='stroke' font-family='system-ui,sans-serif' font-weight='800' font-size='38'%3EZ%3C/text%3E%3C/svg%3E">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="ZINABAR">
-<meta property="og:locale" content="en_IN">
-<meta property="og:title" content="ZINABAR | Last season’s best. At surplus prices.">
-<meta property="og:description" content="Modern Indian streetwear surplus store. Limited quantities, real discounts, free standard delivery above ₹1,999.">
-<meta property="og:url" content="https://zinabar-store.vercel.app/">
-<meta property="og:image" content="https://zinabar-store.vercel.app/collections/hero.jpg">
-<meta property="og:image:width" content="1600">
-<meta property="og:image:height" content="900">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ZINABAR | Last season’s best. At surplus prices.">
-<meta name="twitter:description" content="Indian streetwear surplus &amp; end-of-line drops. Free standard delivery above ₹1,999.">
-<meta name="twitter:image" content="https://zinabar-store.vercel.app/collections/hero.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="/fonts/the-cathedral.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/traditio.woff2" as="font" type="font/woff2" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/fonts.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/styles/theme.css">
 <link rel="stylesheet" href="/src/styles/store.css">
 </head>
@@ -47,7 +30,8 @@
     </section>
   </div>
 
-  <section class="cats-sec" id="categories-section" aria-label="Shop by category">
+  <section class="cats-sec" id="categories-section" aria-label="Collections">
+    <h2>Collections</h2>
     <div class="cat-strip-wrap">
       <button type="button" class="cat-scroll-arrow" aria-label="Scroll categories left" onclick="scrollCats(-1)">‹</button>
       <div class="cat-circles" id="catCircles"></div>
@@ -57,19 +41,32 @@
 
   <section class="home-sec" id="promoBannersSec" hidden style="padding-top:0;padding-bottom:0"></section>
 
-  <section class="home-sec quick-sec" id="quick-collections" aria-label="Featured collections">
+  <section class="home-sec quick-sec" id="quick-collections" aria-label="Featured collections" hidden>
     <div class="quick-row" id="quickBtns"></div>
     <div class="quick-panel" id="quickPanel" hidden>
       <div class="sec-head">
         <h2 id="quickPanelTitle">New arrivals</h2>
         <div class="row" style="margin:0;gap:12px;align-items:center">
           <button type="button" class="link-btn" id="quickViewAllBtn">View in catalog</button>
-          <button type="button" class="pill-btn" style="min-height:36px;padding:4px 12px;font-size:13px" onclick="toggleQuick('')">Close ×</button>
+          <button type="button" class="pill-btn" onclick="toggleQuick('')">Close ×</button>
         </div>
       </div>
       <div class="grid" id="quickPanelGrid"></div>
     </div>
   </section>
+
+  <div class="soft-band">
+    <section class="home-sec price-strip" aria-label="Shop by budget">
+      <div>
+        <h2>Under ₹499</h2>
+        <button type="button" class="cta" onclick="browse({max:499})">Shop under ₹499</button>
+      </div>
+      <div>
+        <h2>Under ₹999</h2>
+        <button type="button" class="cta" onclick="browse({max:999})">Shop under ₹999</button>
+      </div>
+    </section>
+  </div>
 
   <section class="home-sec" id="shop">
     <div class="filter-bar-top">

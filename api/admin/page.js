@@ -193,8 +193,8 @@ function adminHtml(identity, initialTab = "analytics") {
               <div class="field"><label for="pSku">SKU / Style code</label><input id="pSku" placeholder="ZNB-TEE-101"></div>
               <div class="field"><label for="pBrand">Brand / Batch</label><input id="pBrand" value="ZINABAR Surplus"></div>
               <div class="field"><label for="pBadge">Badge</label><input id="pBadge" placeholder="Export Surplus / Limited"></div>
-              <div class="field"><label for="pCat">Category *</label><select id="pCat" onchange="syncProdSubcat()"></select></div>
-              <div class="field"><label for="pSubcat">Sub-category *</label><select id="pSubcat"></select></div>
+              <div class="field"><label for="pCat">Category *</label><div class="row" style="gap:6px;flex-wrap:nowrap"><select id="pCat" style="flex:1" onchange="syncProdSubcat()"></select><button type="button" class="btn sm" onclick="quickAddCategory()" title="Create new category">+ New</button></div></div>
+              <div class="field"><label for="pSubcat">Sub-category *</label><div class="row" style="gap:6px;flex-wrap:nowrap"><select id="pSubcat" style="flex:1"></select><button type="button" class="btn sm" onclick="quickAddSubcategory()" title="Create new sub-category">+ New</button></div></div>
               <div class="field"><label for="pAud">Audience</label><select id="pAud"><option>Unisex</option><option>Men</option><option>Women</option><option>Kids</option></select></div>
             </div>
             <h3>Pricing &amp; Margin (₹)</h3>

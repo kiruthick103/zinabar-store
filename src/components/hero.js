@@ -84,18 +84,27 @@ export function renderQuickCollections(newest = [], browseFn) {
   const panel = $("quickPanel");
   if (!sec || !btns || !panel) return;
   const all = newest.length ? newest : state.items;
-  const dealList = [...all].filter(p => offPct(p) > 0).sort((a, b) => offPct(b) - offPct(a)).slice(0, 4);
-  const newList = all.slice(0, 4);
+  const newList = all.slice(0, 8);
+  const dealList = [...all].filter(p => offPct(p) > 0).sort((a, b) => offPct(b) - offPct(a)).slice(0, 8);
+  const u999List = all.filter(p => Number(p.price) < 999).slice(0, 8);
+  const doBrowse = browseFn || window.browse;
 
-  const railBlocks = [
-    newList.length ? `<div style="margin-bottom:40px"><div class="sec-head"><h2>New arrivals</h2></div><div class="grid">${newList.map(productCard).join("")}</div></div>` : "",
-    dealList.length ? `<div style="margin-bottom:16px"><div class="sec-head"><h2>Biggest discounts</h2></div><div class="grid">${dealList.map(productCard).join("")}</div></div>` : ""
+  const defs = [
+    newList.length ? { key: "new", label: "New arrivals", count: newList.length, list: newList, viewAction: () => { state.activeQuick = ""; doBrowse?.({ sort: "new" }); } } : null,
+    dealList.length ? { key: "deals", label: "Deals", count: dealList.length, list: dealList, viewAction: () => { state.activeQuick = ""; doBrowse?.({ sort: "off" }); } } : null,
+    u999List.length ? { key: "u999", label: "Under ₹999", count: u999List.length, list: u999List, viewAction: () => { state.activeQuick = ""; doBrowse?.({ max: 999 }); } } : null
   ].filter(Boolean);
 
-  sec.hidden = railBlocks.length === 0;
-  btns.innerHTML = railBlocks.length ? `<div style="width:100%">${railBlocks.join("")}</div>` : "";
-  panel.hidden = true;
-  if (browseFn) {
-    window.browse = browseFn;
+  sec.hidden = defs.length === 0;
+  btns.innerHTML = defs.map(d =>
+    `<button type="button" class="quick-btn" aria-expanded="${state.activeQuick === d.key}" onclick="toggleQuick('${d.key}')"><span>${esc(d.label)}</span><span class="quick-cnt">(${d.count})</span></button>`
+  ).join("");
+
+  const activeDef = defs.find(d => d.key === state.activeQuick);
+  panel.hidden = !activeDef;
+  if (activeDef) {
+    $("quickPanelTitle").textContent = activeDef.label;
+    $("quickPanelGrid").innerHTML = activeDef.list.map(productCard).join("");
+    $("quickViewAllBtn").onclick = activeDef.viewAction;
   }
 }

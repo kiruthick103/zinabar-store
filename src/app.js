@@ -1,7 +1,7 @@
 /**
- * ZINABAR storefront bootstrap, client router, catalog loader, and event wiring.
+ * ZINABAR storefront bootstrap, client router (real URLs + 404), dynamic SEO/OG/JSON-LD, and event wiring.
  */
-import { esc } from "/shared/format.js";
+import { asset, esc, rs } from "/shared/format.js";
 import {
   $, bagLines, findProduct, getConsent, migrateLegacyBagKeys,
   setConsent, showConsentBanner, state, trackEvent
@@ -12,27 +12,55 @@ import { buildHero, renderCatTiles, renderPromoBanners, renderQuickCollections, 
 import { browse as browseBase, buildNav, clearFilter as clearFilterBase, closeFilters, openFilters, parseShopPath, renderCatalogGrid } from "./components/filters.js";
 import {
   copyProductLink, currentProductId, panZoom, pickPageColor, pickSize,
-  renderProductDetail, setMainImg, setRevRating, submitReview, toggleZoom
+  renderProductDetail, setMainImg, setRevRating, submitReview, toggleZoom, updateProductSchema
 } from "./components/product-page.js";
 import {
   add, addFromQv, applyCouponCode, checkout, like, openBag, openQuickView,
   pickQvColor, pickQvSize, qty, registerDrawerHooks, renderDrawersShell, rmLine, saveDraft, sum, toast, toggleAddr
 } from "./components/drawers.js";
-import { applySettingsToUi as applyFooterSettings, initFooterAccordions, renderFooterShell, sendInlineDropAlert, sendNewsletter } from "./components/footer.js";
+import { applySettingsToUi, initFooterAccordions, renderFooterShell, sendInlineDropAlert, sendNewsletter } from "./components/footer.js";
 import {
   customerOrderAction, deleteAccountNow, loadProfile, openReturnPrompt,
   registerProfileHooks, renderAccountPage, renderAccountPageOnly, saveAddressForm,
   savePersonalDetails, savePrefsForm, saveProfilePatch, setEditAddr, showInvoice
 } from "./components/profile.js";
-import { getPageDef, sendContact, trackOrderLookup } from "./components/pages.js";
+import { getPageDef, PAGE_SLUGS, sendContact, trackOrderLookup } from "./components/pages.js";
 
 function mountChrome() {
-  const hdRoot = $("headerRoot");
-  const ftRoot = $("footerRoot");
-  const drRoot = $("drawersRoot");
-  if (hdRoot) hdRoot.innerHTML = renderHeaderShell();
-  if (ftRoot) ftRoot.innerHTML = renderFooterShell();
-  if (drRoot) drRoot.innerHTML = renderDrawersShell();
+  if ($("headerRoot")) $("headerRoot").innerHTML = renderHeaderShell();
+  if ($("footerRoot")) $("footerRoot").innerHTML = renderFooterShell();
+  if ($("drawersRoot")) $("drawersRoot").innerHTML = renderDrawersShell();
+}
+
+function updateHeadMeta({ title, description, canonicalPath = location.pathname, ogImage = "/collections/hero.jpg", noindex = false }) {
+  document.title = title;
+  const setMeta = (sel, attr, val) => {
+    const el = document.querySelector(sel);
+    if (el) el.setAttribute(attr, val);
+  };
+  const canon = location.origin + (canonicalPath.startsWith("/") ? canonicalPath : "/" + canonicalPath);
+  const imgUrl = ogImage.startsWith("http") ? ogImage : location.origin + asset(ogImage);
+  setMeta('meta[name="description"]', "content", description);
+  setMeta('link[rel="canonical"]', "href", canon);
+  setMeta('meta[property="og:title"]', "content", title);
+  setMeta('meta[property="og:description"]', "content", description);
+  setMeta('meta[property="og:url"]', "content", canon);
+  setMeta('meta[property="og:image"]', "content", imgUrl);
+  setMeta('meta[name="twitter:title"]', "content", title);
+  setMeta('meta[name="twitter:description"]', "content", description);
+  setMeta('meta[name="twitter:image"]', "content", imgUrl);
+
+  let rob = document.querySelector('meta[name="robots"]');
+  if (noindex) {
+    if (!rob) {
+      rob = document.createElement("meta");
+      rob.name = "robots";
+      document.head.appendChild(rob);
+    }
+    rob.content = "noindex,nofollow";
+  } else if (rob) {
+    rob.remove();
+  }
 }
 
 function browse(f = {}, opts = {}) {
@@ -43,15 +71,13 @@ function clearFilter(key) {
   clearFilterBase(key, render);
 }
 
-function toggleQuick(k) {
-  state.activeQuick = state.activeQuick === k ? "" : k;
-  render();
-}
-
-function openQuick(k) {
-  state.activeQuick = k;
-  render();
-  scrollToEl("quick-collections");
+function openPage(slug, e) {
+  if (e && (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1)) return;
+  if (e) e.preventDefault();
+  const clean = slug === "track" ? "track-order" : slug;
+  if (location.protocol === "file:") location.hash = clean;
+  else { history.pushState({}, "", "/" + clean); route(); }
+  scrollTo(0, 0);
 }
 
 function openProduct(id, e) {
@@ -65,6 +91,7 @@ function openProduct(id, e) {
 function goHome(hash = "", e) {
   if (e && (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1)) return;
   if (e) e.preventDefault();
+  if (hash && PAGE_SLUGS.has(hash)) return openPage(hash, null);
   const target = hash ? `/#${hash}` : "/";
   if (location.protocol === "file:") location.hash = hash;
   else { history.pushState({}, "", target); route(); }
@@ -72,7 +99,7 @@ function goHome(hash = "", e) {
 }
 
 function scrollToEl(id) {
-  if (location.hash || location.pathname.startsWith("/product/") || location.pathname.startsWith("/account") || location.pathname.startsWith("/shop/")) {
+  if (location.hash || location.pathname !== "/") {
     history.pushState("", document.title, "/");
   }
   route();
@@ -106,34 +133,71 @@ function addFromProductPage(id) {
 }
 
 function route() {
+  const path = location.pathname.replace(/\/+$/, "") || "/";
+  const pathSlug = path.startsWith("/") ? path.slice(1) : path;
   const h = location.hash.slice(1);
-  const pathAcc = location.pathname.match(/^\/account(?:\/([^/]+))?/);
+  const storeName = state.SETTINGS.storeName || "ZINABAR";
+
+  const pathAcc = path.match(/^\/account(?:\/([^/]+))?/);
   if (pathAcc) {
     state.accTab = pathAcc[1] || "details";
     state.pCurId = null;
+    updateProductSchema(null);
+    updateHeadMeta({
+      title: `My Account | ${storeName}`,
+      description: `Manage your ${storeName} profile, saved addresses, orders, and wishlist.`,
+      canonicalPath: path,
+      noindex: true
+    });
     renderAccountPage();
     return;
   }
   if (h === "account" || h.startsWith("account-")) {
     state.accTab = h.startsWith("account-") ? h.slice(8) : "details";
     state.pCurId = null;
+    updateProductSchema(null);
     renderAccountPage();
     return;
   }
-  const pg = getPageDef(h);
+
+  const pageKey = PAGE_SLUGS.has(pathSlug) ? pathSlug : (PAGE_SLUGS.has(h) ? h : "");
+  const pg = pageKey ? getPageDef(pageKey) : null;
   const pid = pg ? "" : currentProductId();
   const p = pid ? findProduct(pid) : null;
-  $("home").hidden = Boolean(p || pg || pid);
+
+  const isKnownHomeOrShop = path === "/" || path.startsWith("/shop/");
+  const is404 = !pg && !pid && !isKnownHomeOrShop;
+
+  $("home").hidden = Boolean(p || pg || pid || is404);
   $("product").hidden = !(p || (!pg && pid));
-  $("page").hidden = !pg;
+  $("page").hidden = !(pg || is404);
 
   if (pg) {
     state.pCurId = null;
-    document.title = `${pg.title} | ${state.SETTINGS.storeName || "ZINABAR"}`;
+    updateProductSchema(null);
+    updateHeadMeta({
+      title: `${pg.title} | ${storeName}`,
+      description: pg.desc || `${pg.title} — ${storeName}`,
+      canonicalPath: "/" + pg.slug
+    });
     $("page").innerHTML = `<section class="page"><div class="crumbs"><a href="/" onclick="goHome('',event)">Home</a> / <span>${esc(pg.title)}</span></div><h2>${esc(pg.title)}</h2>${pg.body}</section>`;
     trackEvent("page_view");
     return;
   }
+
+  if (is404) {
+    state.pCurId = null;
+    updateProductSchema(null);
+    updateHeadMeta({
+      title: `Page not found (404) | ${storeName}`,
+      description: `The requested page could not be found on ${storeName}.`,
+      canonicalPath: path,
+      noindex: true
+    });
+    $("page").innerHTML = `<section class="page"><div class="empty"><h2>Page not found</h2><p class="card-meta">We couldn’t find <code>${esc(path)}</code>. Explore our current catalog or return home.</p><div class="row" style="justify-content:center;margin-top:16px"><button type="button" class="cta" onclick="goHome('')">Back to Home</button><a href="/contact" class="pill-btn" style="text-decoration:none;display:inline-flex;align-items:center" onclick="openPage('contact',event)">Contact Support</a></div></div></section>`;
+    return;
+  }
+
   if (!p) {
     state.pCurId = null;
     if (pid) {
@@ -141,29 +205,48 @@ function route() {
         $("product").innerHTML = `<section class="two"><div class="skel skel-img"></div><div><div class="skel skel-line"></div><div class="skel skel-line sm" style="margin-top:12px"></div></div></section>`;
         return;
       }
-      document.title = `Product not found | ${state.SETTINGS.storeName || "ZINABAR"}`;
-      $("product").innerHTML = `<section class="page"><div class="empty"><h3>Product not found</h3><p>This item may have sold out or been removed.</p><button type="button" class="cta" onclick="goHome('')">Browse all styles</button></div></section>`;
+      updateProductSchema(null);
+      updateHeadMeta({
+        title: `Product not found | ${storeName}`,
+        description: `This item is no longer available on ${storeName}.`,
+        canonicalPath: path,
+        noindex: true
+      });
+      $("product").innerHTML = `<section class="page"><div class="empty"><h2>Product not found</h2><p class="card-meta">This item may have sold out or been removed.</p><button type="button" class="cta" onclick="goHome('')">Browse all styles</button></div></section>`;
       return;
     }
-    document.title = `${state.SETTINGS.storeName || "ZINABAR"} | Last season’s best. At surplus prices.`;
+    updateProductSchema(null);
+    updateHeadMeta({
+      title: `${storeName} | ${state.SETTINGS.tagline || "Last season’s best. At surplus prices."}`,
+      description: `Modern Indian streetwear surplus store. Free standard delivery above ${rs(state.SETTINGS.freeShipMin ?? 1999)}.`,
+      canonicalPath: path
+    });
     return;
   }
 
+  updateHeadMeta({
+    title: `${p.name} — ${rs(p.price)} | ${storeName}`,
+    description: p.desc || `${p.name} (${p.cat}) at surplus price ${rs(p.price)} on ${storeName}.`,
+    canonicalPath: `/product/${p.id}`,
+    ogImage: p.imgs?.[0] || "/collections/hero.jpg"
+  });
   renderProductDetail(p);
+}
+
+function toggleQuick(k) {
+  state.activeQuick = state.activeQuick === k ? "" : k;
+  render();
 }
 
 function render() {
   renderCatTiles();
+  renderPromoBanners();
   const newest = [...state.items].sort((a, b) => b.id - a.id);
+  renderQuickCollections(newest, browse);
   renderCatalogGrid(newest);
-  renderQuickCollections(newest, toggleQuick, browse);
   if ($("bc")) $("bc").textContent = bagLines().reduce((acc, l) => acc + l.n, 0);
   if ($("wc")) $("wc").textContent = state.wish.filter(findProduct).length;
   route();
-}
-
-function applySettingsToUi() {
-  applyFooterSettings(renderPromoBanners);
 }
 
 const skelHtml = (n = 4) => Array.from({ length: n }, () => '<div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line"></div><div class="skel skel-line sm"></div></div>').join("");
@@ -239,6 +322,12 @@ if ($("q")) $("q").oninput = () => { if (location.hash) location.hash = ""; rend
 window.addEventListener("hashchange", () => { route(); if (location.hash) scrollTo(0, 0); });
 window.addEventListener("popstate", () => { if (!parseShopPath(browse)) route(); scrollTo(0, 0); });
 document.addEventListener("click", e => { if (!$("profWrap")?.contains(e.target)) closeProfMenu(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    closeFilters();
+    closeProfMenu();
+  }
+});
 $("bagDrawer")?.addEventListener("click", e => { if (e.target === $("bagDrawer")) $("bagDrawer").close(); });
 $("qvDialog")?.addEventListener("click", e => { if (e.target === $("qvDialog")) $("qvDialog").close(); });
 $("box")?.addEventListener("click", e => { if (e.target === $("box")) $("box").close(); });
@@ -250,7 +339,7 @@ else if (getConsent() === "accepted") {
 }
 
 Object.assign(window, {
-  $, browse, toggleQuick, openQuick, scrollToEl, add, addFromProductPage, like, qty, rmLine, openBag, checkout, applyCouponCode,
+  $, browse, toggleQuick, scrollToEl, add, addFromProductPage, like, qty, rmLine, openBag, checkout, applyCouponCode,
   pickSize, pickPageColor, setMainImg, toggleZoom, panZoom,
   showOrders, showWish, openAccountOrLogin, openAccountTab, toggleProfMenu, closeProfMenu,
   signInGoogle: opts => signInGoogle(opts, toast),
@@ -261,7 +350,7 @@ Object.assign(window, {
   setEditAddr, renderAccountPage, saveDraft,
   showInvoice, customerOrderAction, openReturnPrompt,
   openFilters, closeFilters, clearFilter, setSlide, stepSlide,
-  sendContact, sendNewsletter, sendInlineDropAlert, trackOrderLookup, sum, toggleAddr, openProduct, goHome,
+  sendContact, sendNewsletter, sendInlineDropAlert, trackOrderLookup, sum, toggleAddr, openProduct, openPage, goHome,
   copyProductLink, setRevRating, submitReview, setConsent, showConsentBanner
 });
 

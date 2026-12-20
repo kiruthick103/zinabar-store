@@ -448,6 +448,50 @@ function renderCatManager() {
     return "<div style='background:var(--surface);border:1px solid var(--line);padding:12px;margin-bottom:10px'><div class='row' style='justify-content:space-between;margin-bottom:8px'><div><b>" + esc(c) + "</b> " + (hidden ? "<span class='badge low'>Hidden</span>" : "<span class='badge live'>Visible</span>") + "</div><div class='row'><button type='button' class='btn sm' data-cat='" + esc(c) + "' onclick='toggleCatHidden(this.dataset.cat)'>" + (hidden ? "Show" : "Hide") + "</button><input id='addSub-" + ci + "' placeholder='New sub-category' style='padding:4px 8px'><button type='button' class='btn sm' data-cat='" + esc(c) + "' onclick='addSubcat(" + ci + ",this.dataset.cat)'>+ Sub</button></div></div><div class='row'>" + (subs.map((sc, si) => "<span class='badge'>" + esc(sc) + " <button type='button' style='border:0;background:none;padding:0 3px' data-cat='" + esc(c) + "' onclick='SUBCATS[this.dataset.cat].splice(" + si + ",1);renderCatManager()'>×</button></span>").join("") || "<span class='muted'>None</span>") + "</div></div>";
   }).join("");
 }
+async function quickAddCategory() {
+  const name = (prompt("New category name:") || "").trim();
+  if (!name) return;
+  if (!CATS.includes(name)) {
+    CATS.push(name);
+    SUBCATS[name] = SUBCATS[name] || [];
+    try {
+      const d = await api("/api/admin/categories", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cats: CATS, subcats: SUBCATS, hidden: HIDDEN_CATS }) });
+      CATS = d.categories.cats; SUBCATS = d.categories.subcats; HIDDEN_CATS = d.categories.hidden || [];
+      window.SUBCATS = SUBCATS;
+    } catch (err) {
+      $("prodMsg").textContent = "Could not save category: " + err.message;
+      return;
+    }
+  }
+  $("pCat").innerHTML = CATS.map(x => "<option>" + esc(x) + "</option>").join("");
+  $("pCat").value = name;
+  syncProdSubcat();
+  renderCatManager();
+  $("prodMsg").textContent = "Category \"" + name + "\" ready.";
+}
+
+async function quickAddSubcategory() {
+  const cat = $("pCat").value;
+  if (!cat) { alert("Pick a category first."); return; }
+  const sub = (prompt("New sub-category under " + cat + ":") || "").trim();
+  if (!sub) return;
+  (SUBCATS[cat] ||= []);
+  if (!SUBCATS[cat].includes(sub)) {
+    SUBCATS[cat].push(sub);
+    try {
+      const d = await api("/api/admin/categories", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cats: CATS, subcats: SUBCATS, hidden: HIDDEN_CATS }) });
+      CATS = d.categories.cats; SUBCATS = d.categories.subcats; HIDDEN_CATS = d.categories.hidden || [];
+      window.SUBCATS = SUBCATS;
+    } catch (err) {
+      $("prodMsg").textContent = "Could not save sub-category: " + err.message;
+      return;
+    }
+  }
+  syncProdSubcat(sub);
+  renderCatManager();
+  $("prodMsg").textContent = "Sub-category \"" + sub + "\" added under " + cat + ".";
+}
+
 function addCategoryItem() { const c = $("newCatName").value.trim(); if (!c || CATS.includes(c)) return; CATS.push(c); SUBCATS[c] = []; $("newCatName").value = ""; renderCatManager(); $("pCat").innerHTML = CATS.map(x => "<option>" + esc(x) + "</option>").join(""); }
 function addSubcat(ci, c) { const v = $("addSub-" + ci).value.trim(); if (!v) return; (SUBCATS[c] ||= []).push(v); renderCatManager(); }
 function toggleCatHidden(c) { HIDDEN_CATS = HIDDEN_CATS.includes(c) ? HIDDEN_CATS.filter(x => x !== c) : [...HIDDEN_CATS, c]; renderCatManager(); }
@@ -638,7 +682,7 @@ Object.assign(window, {
   syncProdSubcat, updateCalc, addImgUrl, moveImg, makePrimary, rmImg,
   addMeasRow, addSizeRow, presetSizes, addColor, resetProdForm, editProd,
   submitBulkUpload, delProd, dupProd, toggleProdStatus, renderCatalog,
-  addCategoryItem, addSubcat, toggleCatHidden, saveCategoriesServer,
+  addCategoryItem, quickAddCategory, quickAddSubcategory, addSubcat, toggleCatHidden, saveCategoriesServer,
   updateOrderRow, delOrder, createCoupon, toggleCoupon, delCoupon,
   createBanner, toggleBanner, delBanner, delRev, delSub,
   saveSettingsForm, loadInbox, toggleInboxStatus, delInbox,

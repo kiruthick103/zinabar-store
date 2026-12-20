@@ -46,13 +46,3 @@
   font-display: swap;
   unicode-range: U+0020-002F, U+003A-007E, U+2013-201D, U+2026;
 }
-
-:root {
-  --font-logo: "The Cathedral", "Plus Jakarta Sans", Georgia, serif;
-  --font-heading: "Traditio", "Plus Jakarta Sans", Georgia, serif;
-  --font-product: "Bladge", "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-label: "Plain Black Normal", "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-banner: "Iceland Winterstorm", "Plus Jakarta Sans", Georgia, serif;
-  --font-deco: "Gothic Whimsy", "Plus Jakarta Sans", Georgia, serif;
-  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-}

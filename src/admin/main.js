@@ -98,27 +98,28 @@ function renderTrendChart() {
   const ord = series.map(x => x.orders);
   const css = getComputedStyle(document.documentElement);
   const accentCol = css.getPropertyValue("--accent").trim() || "#8E1B1B";
-  const goldCol = css.getPropertyValue("--gold").trim() || "#B8975A";
-  const mutedCol = css.getPropertyValue("--muted").trim() || "#B9B08A";
-  const lineCol = css.getPropertyValue("--line").trim() || "rgba(184,151,90,0.24)";
+  const textCol = css.getPropertyValue("--text").trim() || "#111111";
+  const mutedCol = css.getPropertyValue("--muted").trim() || "#6B6660";
+  const lineCol = css.getPropertyValue("--line").trim() || "#E6E2DC";
+  const numFont = css.getPropertyValue("--font-num").trim() || "Inter, sans-serif";
   if (trendChart) trendChart.destroy();
   trendChart = new window.Chart($("chTrend"), {
     type: "line",
     data: {
       labels,
       datasets: [
-        { label: "Revenue (₹)", data: rev, borderColor: accentCol, tension: 0.25, yAxisID: "y" },
-        { label: "Orders", data: ord, borderColor: goldCol, tension: 0.25, yAxisID: "y1" }
+        { label: "Revenue (₹)", data: rev, borderColor: accentCol, backgroundColor: accentCol, tension: 0.25, yAxisID: "y" },
+        { label: "Orders", data: ord, borderColor: textCol, backgroundColor: textCol, tension: 0.25, yAxisID: "y1" }
       ]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { labels: { color: mutedCol } } },
+      plugins: { legend: { labels: { color: mutedCol, font: { family: numFont } } } },
       scales: {
-        x: { ticks: { color: mutedCol }, grid: { color: lineCol } },
-        y: { type: "linear", position: "left", beginAtZero: true, ticks: { color: mutedCol }, grid: { color: lineCol } },
-        y1: { type: "linear", position: "right", beginAtZero: true, ticks: { color: mutedCol }, grid: { drawOnChartArea: false } }
+        x: { ticks: { color: mutedCol, font: { family: numFont } }, grid: { color: lineCol } },
+        y: { type: "linear", position: "left", beginAtZero: true, ticks: { color: mutedCol, font: { family: numFont } }, grid: { color: lineCol } },
+        y1: { type: "linear", position: "right", beginAtZero: true, ticks: { color: mutedCol, font: { family: numFont } }, grid: { drawOnChartArea: false } }
       }
     }
   });

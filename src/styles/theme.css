@@ -1,62 +1,61 @@
-/* ZINABAR Dark Baroque Theme Tokens — Single Source of Truth */
+/* ZINABAR Editorial White Gothic Theme — Single Source of Truth */
 
 :root {
-  --bg: #12100E;
-  --surface: #1B1714;
-  --card: #1B1714;
-  --strip: #241F1B;
-  --text: #F3EDC8;
-  --ink: #F3EDC8;
-  --muted: #B9B08A;
+  --bg: #FFFFFF;
+  --surface: #F7F5F2;
+  --card: #FFFFFF;
+  --strip: #F7F5F2;
+  --text: #111111;
+  --ink: #111111;
+  --muted: #6B6660;
+  --line: #E6E2DC;
   --accent: #8E1B1B;
   --red: #8E1B1B;
   --gold: #B8975A;
 
-  --line: rgba(184, 151, 90, 0.24);
-  --line-soft: rgba(184, 151, 90, 0.16);
-  --header-bg: rgba(18, 16, 14, 0.92);
-  --subtle-texture: radial-gradient(ellipse at 50% 0%, rgba(184, 151, 90, 0.05) 0%, transparent 65%);
+  --on-accent: #FFFFFF;
+  --on-dark: #FFFFFF;
+  --header-h: 72px;
+  --header-solid: #FFFFFF;
+  --header-trans: rgba(255, 255, 255, 0);
+  --header-blur: rgba(255, 255, 255, 0.94);
 
-  --badge-low-bg: #5B3A18;
-  --badge-sold-bg: rgba(18, 16, 14, 0.88);
-  --success: #8FD1A6;
-  --success-bg: rgba(21, 115, 71, 0.22);
-  --success-line: rgba(143, 209, 166, 0.35);
-  --danger-bg: rgba(142, 27, 27, 0.26);
-  --danger-ink: #F3EDC8;
-  --warn-bg: rgba(142, 27, 27, 0.18);
+  --hero-grad: linear-gradient(90deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.78) 40%, rgba(255, 255, 255, 0.14) 72%, rgba(255, 255, 255, 0) 100%),
+    linear-gradient(0deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.18) 28%, rgba(255, 255, 255, 0) 55%);
+  --split-overlay: rgba(255, 255, 255, 0.88);
+  --overlay-glass: rgba(255, 255, 255, 0.92);
+  --overlay-glass-strong: rgba(255, 255, 255, 0.96);
+  --overlay-dot: rgba(17, 17, 17, 0.25);
+  --backdrop: rgba(17, 17, 17, 0.42);
+  --skel-grad: linear-gradient(90deg, #F7F5F2 25%, #ECE8E2 50%, #F7F5F2 75%);
 
-  --overlay-glass: rgba(18, 16, 14, 0.82);
-  --overlay-glass-strong: rgba(27, 23, 20, 0.94);
-  --overlay-dot: rgba(243, 237, 200, 0.38);
-  --overlay-count: rgba(18, 16, 14, 0.45);
-  --backdrop: rgba(10, 8, 7, 0.72);
-  --hero-grad: linear-gradient(90deg, rgba(18, 16, 14, 0.92) 0%, rgba(18, 16, 14, 0.68) 52%, rgba(18, 16, 14, 0.24) 100%), linear-gradient(180deg, rgba(18, 16, 14, 0.18) 0%, rgba(18, 16, 14, 0.88) 100%);
-  --skel-grad: linear-gradient(90deg, #1B1714 25%, #26201B 50%, #1B1714 75%);
+  --badge-sold-bg: #111111;
+  --badge-low-bg: #8E1B1B;
+  --success: #165C38;
+  --success-bg: #EDF5F0;
+  --success-line: #B8D8C5;
+  --danger-bg: #F9ECEC;
+  --danger-ink: #8E1B1B;
+  --warn-bg: #FBF4EE;
 
-  --track-bg: #2B2520;
-  --swatch-ring: rgba(184, 151, 90, 0.4);
-  --footer-bg: #0D0B0A;
-  --footer-ink: #F3EDC8;
-  --footer-muted: #B9B08A;
-  --footer-dim: #B9B08A;
-  --footer-icon: #B8975A;
-  --footer-line: rgba(184, 151, 90, 0.22);
-  --footer-input-bg: #1B1714;
-  --footer-input-line: rgba(184, 151, 90, 0.35);
-  --consent-muted: #B9B08A;
-  --consent-line: rgba(184, 151, 90, 0.45);
-  --on-accent: #F3EDC8;
+  --track-bg: #E6E2DC;
+  --swatch-ring: #D2CCC3;
+  --footer-bg: #FFFFFF;
+  --footer-ink: #111111;
+  --footer-muted: #6B6660;
+  --footer-line: #E6E2DC;
 
   --shadow: none;
-  --shadow-hover: none;
-  --shadow-sm: none;
-  --shadow-lg: none;
-  --rad: 8px;
-  --rad-lg: 10px;
-  --rad-sm: 6px;
+  --rad: 2px;
+  --rad-sm: 0px;
+  --rad-pill: 999px;
+  --container: 1440px;
 
-  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-logo: "The Cathedral", "Plus Jakarta Sans", Georgia, serif;
-  --font-heading: "Traditio", "Plus Jakarta Sans", Georgia, serif;
+  /* Typography */
+  --font-logo: "The Cathedral", "Traditio", Georgia, serif;
+  --font-heading: "Traditio", "The Cathedral", Georgia, serif;
+  --font-product: "Bladge", "Traditio", Georgia, serif;
+  --font-nav: "Plain Black Normal", "Pirata One", Georgia, serif;
+  --font-body: "Pirata One", "Inter", Georgia, serif;
+  --font-num: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }

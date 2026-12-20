@@ -1,28 +1,30 @@
 /**
- * Footer component with clean page URLs, conditional social/shop links, and drop alerts.
+ * Spacious white editorial footer with oversized gothic wordmark, business contact details,
+ * real page links, conditional social/shop links, and drop alerts.
  */
 import { esc, rs } from "/shared/format.js";
 import { isValidEmail } from "/shared/validation.js";
 import { $, offPct, state } from "../lib/state.js";
-import { logoSvg } from "./logo.js";
 
 const matchAud = (p, a) => !a || p.audience === a || (a !== "Kids" && p.audience === "Unisex");
 
 export function renderFooterShell() {
   return `<footer>
   <div class="ft-inner">
+    <div class="ft-wordmark" id="ftWordmark" aria-hidden="true">Zinabar</div>
+
     <div class="ft-top">
       <div>
-        <span id="ftBrand" style="display:inline-flex;align-items:center;gap:8px" aria-label="ZINABAR">${logoSvg()}</span>
-        <p id="ftTagline" style="color:var(--footer-muted);margin:8px 0 0;font-size:15px">Last season’s best. At surplus prices.</p>
+        <p id="ftTagline" style="color:var(--footer-ink);margin:0 0 8px;font-size:20px">Last season’s best. At surplus prices.</p>
+        <div id="ftContact" class="card-meta" style="line-height:1.6"></div>
       </div>
       <div>
-        <label for="nlEmail" style="font-size:14px;font-weight:600;display:block">Drop alerts</label>
+        <label for="nlEmail" style="font-family:var(--font-heading);font-size:20px;display:block">Drop alerts</label>
         <form class="nl-form" onsubmit="sendNewsletter(event)" novalidate>
           <input id="nlEmail" type="email" required placeholder="Email for weekly drops" aria-label="Email address for drop alerts">
           <button type="submit" class="cta">Notify me</button>
         </form>
-        <p id="nlMsg" style="margin:6px 0 0;font-size:13px;color:var(--consent-muted);min-height:1em" role="status"></p>
+        <p id="nlMsg" style="margin:6px 0 0;font-family:var(--font-num);font-size:13px;color:var(--footer-muted);min-height:1em" role="status"></p>
       </div>
     </div>
 
@@ -62,8 +64,8 @@ export function renderFooterShell() {
     </div>
 
     <div class="ft-base">
-      <span>© ZINABAR India. Prices in ₹.</span>
-      <span>Free delivery above <span id="ftFreeMin">₹1,999</span></span>
+      <span>© <span id="ftCopyName">Zinabar</span> India. Prices in ₹.</span>
+      <span>Free standard delivery above <span id="ftFreeMin">₹1,999</span></span>
     </div>
   </div>
 </footer>`;
@@ -71,13 +73,21 @@ export function renderFooterShell() {
 
 export function applySettingsToUi() {
   const s = state.SETTINGS;
-  if ($("ftBrand")) {
-    const nm = s.storeName || "ZINABAR";
-    if (nm.toUpperCase() !== "ZINABAR") $("ftBrand").textContent = nm;
-    else $("ftBrand").setAttribute("aria-label", nm);
-  }
+  const nm = s.storeName || "Zinabar";
+  if ($("ftWordmark")) $("ftWordmark").textContent = nm.toUpperCase() === "ZINABAR" ? "Zinabar" : nm;
+  if ($("ftCopyName")) $("ftCopyName").textContent = nm;
   if ($("ftTagline")) $("ftTagline").textContent = s.tagline || "Last season’s best. At surplus prices.";
   if ($("ftFreeMin")) $("ftFreeMin").textContent = rs(s.freeShipMin ?? 1999);
+
+  if ($("ftContact")) {
+    const bits = [
+      s.supportEmail ? `<a href="mailto:${esc(s.supportEmail)}">${esc(s.supportEmail)}</a>` : "",
+      s.supportPhone ? `<a href="tel:${esc(String(s.supportPhone).replace(/\s+/g, ""))}">${esc(s.supportPhone)}</a>` : "",
+      s.businessAddress ? esc(s.businessAddress) : "",
+      s.gstin ? `GSTIN: ${esc(s.gstin)}` : ""
+    ].filter(Boolean);
+    $("ftContact").innerHTML = bits.join("<br>");
+  }
 
   const anns = Array.isArray(s.announcements) && s.announcements.length
     ? s.announcements

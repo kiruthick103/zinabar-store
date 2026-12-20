@@ -1,4 +1,5 @@
 import { enforceRateLimit, getAdminIdentity, requireAdmin } from "../../lib/auth.js";
+import { jsonError, jsonOk, readJson, withApiHandler } from "../../lib/http.js";
 import {
   appendAudit,
   deleteProductById,
@@ -29,7 +30,7 @@ function sanitizeProduct(body, existing, validCats, validSubcats) {
   const price = Number(body.price);
   const audience = ["Men", "Women", "Unisex", "Kids"].includes(body.audience) ? body.audience : "Unisex";
   if (name.length < 2) return { error: "Product name is required." };
-  if (!validCats.includes(cat)) return { error: `Select a valid category (got ${cat || "empty"}).`} ;
+  if (!validCats.includes(cat)) return { error: `Select a valid category (got ${cat || "empty"}).` };
   if (!Number.isFinite(mrp) || mrp < 1) return { error: "Enter a valid MRP." };
   if (!Number.isFinite(price) || price < 1 || price > mrp) return { error: "Selling price must be between Rs 1 and MRP." };
   const sizes = {};
@@ -45,7 +46,7 @@ function sanitizeProduct(body, existing, validCats, validSubcats) {
   const rawImgs = Array.isArray(body.imgs) ? body.imgs.slice(0, 6) : (existing?.imgs || []);
   const imgs = rawImgs.filter(u =>
     typeof u === "string" &&
-    (u.startsWith("https://") || u.startsWith("data:image/") || u.startsWith("/"))
+    (u.startsWith("https://") || /^data:image\/(png|jpe?g|webp);base64,/i.test(u) || u.startsWith("/"))
   );
   const colors = sanitizeColors(body.colors ?? existing?.colors);
   const costRaw = Number(body.costPrice);
@@ -87,14 +88,16 @@ function sanitizeProduct(body, existing, validCats, validSubcats) {
   };
 }
 
-export async function GET(request) {
+export const GET = withApiHandler(async request => {
   const denied = requireAdmin(request);
   if (denied) return denied;
+  const rl = await enforceRateLimit(request, "admin-products-read", 90, 60);
+  if (rl) return rl;
   const items = await getItems();
-  return Response.json({ items }, { headers: { "Cache-Control": "no-store" } });
-}
+  return jsonOk({ items });
+});
 
-export async function POST(request) {
+export const POST = withApiHandler(async request => {
   const denied = requireAdmin(request);
   if (denied) return denied;
   const rl = await enforceRateLimit(request, "admin-products", 90, 60);
@@ -102,15 +105,15 @@ export async function POST(request) {
   const admin = getAdminIdentity(request);
   const url = new URL(request.url);
 
-  let body;
-  try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON" }, { status: 400 }); }
+  const { data: body, errorResponse } = await readJson(request);
+  if (errorResponse) return errorResponse;
 
   if (url.searchParams.get("upload") === "1") {
     try {
       const publicUrl = await uploadProductImageInDb(body.dataUrl, body.filename || "product.jpg");
-      return Response.json({ url: publicUrl }, { status: 201, headers: { "Cache-Control": "no-store" } });
+      return jsonOk({ url: publicUrl }, 201);
     } catch (err) {
-      return Response.json({ error: err.message || "Image upload failed" }, { status: 400 });
+      return jsonError(err.message || "Image upload failed", 400);
     }
   }
 
@@ -118,7 +121,7 @@ export async function POST(request) {
     const srcId = Number(url.searchParams.get("duplicate"));
     const items = await getItems();
     const src = items.find(p => p.id == srcId);
-    if (!src) return Response.json({ error: "Source product not found" }, { status: 404 });
+    if (!src) return jsonError("Source product not found", 404);
     const clone = {
       ...src,
       id: undefined,
@@ -128,13 +131,13 @@ export async function POST(request) {
     };
     const saved = await upsertProductInDb(clone);
     await appendAudit(admin?.email, "duplicate_product", String(saved.id), `Duplicated #${srcId} as #${saved.id}`);
-    return Response.json({ product: saved, items: await getItems() }, { status: 201, headers: { "Cache-Control": "no-store" } });
+    return jsonOk({ product: saved, items: await getItems() }, 201);
   }
   const { cats, subcats } = await getCategories();
 
   if (url.searchParams.get("bulk") === "1" && Array.isArray(body.products)) {
     if (!body.products.length || body.products.length > 200) {
-      return Response.json({ error: "Bulk upload accepts 1 to 200 products at a time." }, { status: 400 });
+      return jsonError("Bulk upload accepts 1 to 200 products at a time.", 400);
     }
     const created = [];
     const errors = [];
@@ -144,62 +147,63 @@ export async function POST(request) {
       else created.push(await upsertProductInDb(product));
     }
     if (created.length) await appendAudit(admin?.email, "bulk_upload_products", `${created.length} items`, `Bulk uploaded ${created.length} product(s)`);
-    return Response.json({ createdCount: created.length, errors, items: await getItems() }, { status: created.length ? 201 : 400, headers: { "Cache-Control": "no-store" } });
+    return jsonOk({ createdCount: created.length, errors, items: await getItems() }, created.length ? 201 : 400);
   }
 
   const { product, error } = sanitizeProduct(body, null, cats, subcats);
-  if (error) return Response.json({ error }, { status: 400 });
+  if (error) return jsonError(error, 400);
   const saved = await upsertProductInDb(product);
   await appendAudit(admin?.email, "create_product", String(saved.id), `Added ${saved.name} (${saved.cat} / ${saved.subcat})`);
-  return Response.json({ product: saved, items: await getItems() }, { status: 201, headers: { "Cache-Control": "no-store" } });
-}
+  return jsonOk({ product: saved, items: await getItems() }, 201);
+});
 
-export async function PUT(request) {
+export const PUT = withApiHandler(async request => {
   const denied = requireAdmin(request);
   if (denied) return denied;
   const rl = await enforceRateLimit(request, "admin-products", 90, 60);
   if (rl) return rl;
   const admin = getAdminIdentity(request);
-  let body;
-  try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON" }, { status: 400 }); }
+  const { data: body, errorResponse } = await readJson(request);
+  if (errorResponse) return errorResponse;
+
   const [items, { cats, subcats }] = await Promise.all([getItems(), getCategories()]);
   const existing = items.find(p => p.id == body.id);
-  if (!existing) return Response.json({ error: "Product not found" }, { status: 404 });
+  if (!existing) return jsonError("Product not found", 404);
   const { product, error } = sanitizeProduct(body, existing, cats, subcats);
-  if (error) return Response.json({ error }, { status: 400 });
+  if (error) return jsonError(error, 400);
   const saved = await upsertProductInDb(product);
   await appendAudit(admin?.email, "update_product", String(saved.id), `Updated ${saved.name} (${saved.status})`);
-  return Response.json({ product: saved, items: await getItems() }, { headers: { "Cache-Control": "no-store" } });
-}
+  return jsonOk({ product: saved, items: await getItems() });
+});
 
-export async function PATCH(request) {
+export const PATCH = withApiHandler(async request => {
   const denied = requireAdmin(request);
   if (denied) return denied;
   const rl = await enforceRateLimit(request, "admin-products", 90, 60);
   if (rl) return rl;
   const admin = getAdminIdentity(request);
-  let body;
-  try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON" }, { status: 400 }); }
+  const { data: body, errorResponse } = await readJson(request);
+  if (errorResponse) return errorResponse;
+
   const items = await getItems();
   const existing = items.find(p => p.id == body.id);
-  if (!existing) return Response.json({ error: "Product not found" }, { status: 404 });
+  if (!existing) return jsonError("Product not found", 404);
   const nextStatus = body.status === "published" ? "published" : "draft";
   const saved = await upsertProductInDb({ ...existing, status: nextStatus });
   await appendAudit(admin?.email, "set_product_status", String(saved.id), `${saved.name} -> ${nextStatus}`);
-  return Response.json({ product: saved, items: await getItems() }, { headers: { "Cache-Control": "no-store" } });
-}
+  return jsonOk({ product: saved, items: await getItems() });
+});
 
-export async function DELETE(request) {
+export const DELETE = withApiHandler(async request => {
   const denied = requireAdmin(request);
   if (denied) return denied;
   const rl = await enforceRateLimit(request, "admin-products", 90, 60);
   if (rl) return rl;
   const admin = getAdminIdentity(request);
-  const url = new URL(request.url);
-  const id = url.searchParams.get("id");
-  if (!id) return Response.json({ error: "Missing product id" }, { status: 400 });
+  const id = new URL(request.url).searchParams.get("id");
+  if (!id) return jsonError("Missing product id", 400);
   const ok = await deleteProductById(id);
-  if (!ok) return Response.json({ error: "Product not found" }, { status: 404 });
+  if (!ok) return jsonError("Product not found", 404);
   await appendAudit(admin?.email, "delete_product", id, `Deleted product #${id}`);
-  return Response.json({ items: await getItems() }, { headers: { "Cache-Control": "no-store" } });
-}
+  return jsonOk({ items: await getItems() });
+});

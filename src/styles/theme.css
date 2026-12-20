@@ -1,0 +1,63 @@
+/* ZINABAR Storefront Theme Tokens (single source of truth for colors, typography, spacing, and elevation) */
+
+:root {
+  --bg: #FAF9F6;
+  --card: #FFFFFF;
+  --surface: #FFFFFF;
+  --strip: #F1EFEA;
+  --ink: #141414;
+  --text: #141414;
+  --accent: #C41C26;
+  --red: #C41C26;
+  --gold: #B8975A;
+  --muted: #5E5D59;
+  --line: #E6E4DF;
+  --line-soft: rgba(230, 228, 223, 0.65);
+
+  --header-bg: rgba(250, 249, 246, 0.95);
+  --badge-low-bg: #9A3412;
+  --badge-sold-bg: rgba(20, 20, 20, 0.82);
+  --success: #157347;
+  --success-bg: #E8F5EE;
+  --success-line: #B7DFC7;
+  --danger-bg: #FDECEA;
+  --danger-ink: #B02A37;
+  --warn-bg: #FFF5F5;
+
+  --overlay-glass: rgba(255, 255, 255, 0.9);
+  --overlay-glass-strong: rgba(255, 255, 255, 0.94);
+  --overlay-dot: rgba(255, 255, 255, 0.45);
+  --overlay-count: rgba(255, 255, 255, 0.16);
+  --backdrop: rgba(20, 20, 20, 0.48);
+  --hero-grad: linear-gradient(180deg, rgba(20, 20, 20, 0.08) 0%, rgba(20, 20, 20, 0.45) 55%, rgba(20, 20, 20, 0.82) 100%);
+  --skel-grad: linear-gradient(90deg, #EFEEEC 25%, #F9F8F6 50%, #EFEEEC 75%);
+
+  --track-bg: #DFDDD7;
+  --swatch-ring: #D4D4D4;
+  --footer-bg: #141414;
+  --footer-ink: #FFFFFF;
+  --footer-muted: #CFCDC8;
+  --footer-dim: #B8B6B0;
+  --footer-icon: #9E9C96;
+  --footer-line: #2B2B2B;
+  --footer-input-bg: #222222;
+  --footer-input-line: #3A3A3A;
+  --consent-muted: #E5E5E5;
+  --consent-line: #777777;
+
+  --shadow: 0 2px 12px rgba(20, 20, 20, 0.05);
+  --shadow-hover: 0 8px 22px rgba(20, 20, 20, 0.08);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.09);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.2);
+  --rad: 12px;
+  --rad-lg: 16px;
+  --rad-sm: 8px;
+
+  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-logo: "The Cathedral", "Plus Jakarta Sans", Georgia, serif;
+  --font-heading: "Traditio", "Plus Jakarta Sans", Georgia, serif;
+  --font-product: "Bladge", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-label: "Plain Black Normal", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-banner: "Iceland Winterstorm", "Plus Jakarta Sans", Georgia, serif;
+  --font-deco: "Gothic Whimsy", "Plus Jakarta Sans", Georgia, serif;
+}

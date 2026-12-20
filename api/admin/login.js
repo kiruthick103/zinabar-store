@@ -13,71 +13,67 @@ import {
   verifyPassword,
   verifySupabaseToken
 } from "../../lib/auth.js";
+import { jsonError, jsonOk, readJson, withApiHandler } from "../../lib/http.js";
 import { appendAudit, storageKind } from "../../lib/store.js";
 
-export async function GET(request) {
+export const GET = withApiHandler(async request => {
+  const rl = await enforceRateLimit(request, "admin-session", 60, 60);
+  if (rl) return rl;
   const identity = getAdminIdentity(request);
-  return Response.json(
-    {
-      configured: isAuthConfigured(),
-      authenticated: Boolean(identity),
-      adminEmail: identity?.email || "",
-      role: identity?.role || "guest",
-      googleAdminEnabled: (isSupabaseAuthConfigured() || isFirebaseConfigured()) && isAdminEmailConfigured(),
-      passwordEnabled: isPasswordConfigured(),
-      storage: storageKind()
-    },
-    { headers: { "Cache-Control": "no-store" } }
-  );
-}
+  return jsonOk({
+    configured: isAuthConfigured(),
+    authenticated: Boolean(identity),
+    adminEmail: identity?.email || "",
+    role: identity?.role || "guest",
+    googleAdminEnabled: (isSupabaseAuthConfigured() || isFirebaseConfigured()) && isAdminEmailConfigured(),
+    passwordEnabled: isPasswordConfigured(),
+    storage: storageKind()
+  });
+});
 
-export async function POST(request) {
+export const POST = withApiHandler(async request => {
   const sp = new URL(request.url).searchParams;
   if (sp.get("logout") === "1") {
     const identity = getAdminIdentity(request);
     if (identity) await appendAudit(identity.email, "admin_logout", "", "Signed out of Admin Portal");
-    return Response.json(
-      { ok: true },
-      { status: 200, headers: { "Set-Cookie": clearCookieHeader(request), "Cache-Control": "no-store" } }
-    );
+    return jsonOk({ ok: true }, 200, { "Set-Cookie": clearCookieHeader(request) });
   }
 
   const rl = await enforceRateLimit(request, "admin-login", 15, 60);
   if (rl) return rl;
-  if (!isAuthConfigured()) {
-    return Response.json({ error: "Admin authentication is not configured on the server." }, { status: 503 });
-  }
+  if (!isAuthConfigured()) return jsonError("Admin authentication is not configured on the server.", 503);
 
-  let body;
-  try { body = await request.json(); } catch { return Response.json({ error: "Invalid request" }, { status: 400 }); }
+  const { data: body, errorResponse } = await readJson(request);
+  if (errorResponse) return errorResponse;
 
   let adminId = "";
-  const token = body?.accessToken || body?.idToken;
+  const token = body.accessToken || body.idToken;
   if (token) {
     if ((!isSupabaseAuthConfigured() && !isFirebaseConfigured()) || !isAdminEmailConfigured()) {
-      return Response.json({ error: "Google admin login is not configured." }, { status: 503 });
+      return jsonError("Google admin login is not configured.", 503);
     }
     try {
       const user = await verifySupabaseToken(token);
       if (!user.emailVerified || !isAdminEmail(user.email)) {
-        return Response.json({ error: "This Google account is not authorized for ZINABAR Admin." }, { status: 403 });
+        return jsonError("This Google account is not authorized for ZINABAR Admin.", 403);
       }
       adminId = user.email;
     } catch (err) {
-      return Response.json({ error: `Google verification failed: ${err.message}` }, { status: 401 });
+      return jsonError(`Google verification failed: ${err.message}`, 401);
     }
-  } else if (typeof body?.password === "string") {
-    if (!isPasswordConfigured()) return Response.json({ error: "Password login is disabled." }, { status: 403 });
-    if (!verifyPassword(body.password)) return Response.json({ error: "Invalid admin password." }, { status: 401 });
+  } else if (typeof body.password === "string") {
+    if (!isPasswordConfigured()) return jsonError("Password login is disabled.", 403);
+    if (!verifyPassword(body.password)) return jsonError("Invalid admin password.", 401);
     adminId = "password-admin";
   } else {
-    return Response.json({ error: "Provide Google credentials or admin password." }, { status: 400 });
+    return jsonError("Provide Google credentials or admin password.", 400);
   }
 
   const sessionToken = createSessionToken(adminId);
   await appendAudit(adminId, "admin_login", "", "Authenticated to Admin Portal");
-  return Response.json(
+  return jsonOk(
     { ok: true, admin: adminId, role: "admin", redirect: "/admin/analytics" },
-    { status: 200, headers: { "Set-Cookie": sessionCookieHeader(request, sessionToken), "Cache-Control": "no-store" } }
+    200,
+    { "Set-Cookie": sessionCookieHeader(request, sessionToken) }
   );
-}
+});

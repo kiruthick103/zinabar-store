@@ -269,19 +269,22 @@ create index if not exists idx_order_hist_order_id on public.order_status_histor
 create index if not exists idx_products_cat_subcat on public.products (cat, subcat);
 create index if not exists idx_reviews_product_id on public.reviews (product_id);
 
--- 90-day event retention helper
+-- 90-day event retention + expired rate-limit cleanup helper (called by daily cron)
 create or replace function public.prune_old_events()
 returns integer
 language plpgsql
+security definer
 set search_path = public, pg_temp
 as $$
 declare deleted_count integer;
 begin
   delete from public.events where created_at < now() - interval '90 days';
   get diagnostics deleted_count = row_count;
+  delete from public.rate_limits where reset_at < now();
   return deleted_count;
 end;
 $$;
+revoke execute on function public.prune_old_events() from public, anon, authenticated;
 
 -- Row Level Security on every table
 alter table public.profiles enable row level security;
@@ -401,7 +404,7 @@ drop policy if exists "reviews_select_all" on public.reviews;
 create policy "reviews_select_all" on public.reviews for select to anon, authenticated using (true);
 drop policy if exists "reviews_insert_all" on public.reviews;
 create policy "reviews_insert_all" on public.reviews for insert to anon, authenticated
-  with check (char_length(comment) >= 3 and char_length(author_name) >= 2);
+  with check (char_length(comment) >= 3 and char_length(author_name) >= 2 and verified_buyer = false);
 drop policy if exists "reviews_admin_delete" on public.reviews;
 create policy "reviews_admin_delete" on public.reviews for delete to authenticated
   using (exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin'));
@@ -479,3 +482,66 @@ create table if not exists public.rate_limits (
 alter table public.rate_limits enable row level security;
 drop policy if exists "rate_limits_deny_all" on public.rate_limits;
 create policy "rate_limits_deny_all" on public.rate_limits for all to anon, authenticated using (false) with check (false);
+
+-- 8. Server RPC helpers (distributed rate limiting + atomic stock decrement)
+create or replace function public.check_rate_limit(
+  p_key text,
+  p_max integer,
+  p_window_sec integer
+)
+returns table(allowed boolean, retry_after integer)
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_now timestamptz := now();
+  v_win interval := make_interval(secs => greatest(1, p_window_sec));
+  v_count integer;
+  v_reset timestamptz;
+begin
+  insert into public.rate_limits (bucket_key, req_count, reset_at)
+  values (p_key, 1, v_now + v_win)
+  on conflict (bucket_key) do update
+    set req_count = case when public.rate_limits.reset_at <= v_now then 1 else public.rate_limits.req_count + 1 end,
+        reset_at  = case when public.rate_limits.reset_at <= v_now then v_now + v_win else public.rate_limits.reset_at end
+  returning req_count, reset_at into v_count, v_reset;
+
+  return query select (v_count <= p_max), greatest(1, ceil(extract(epoch from (v_reset - v_now)))::integer);
+end;
+$$;
+revoke execute on function public.check_rate_limit(text, integer, integer) from public, anon, authenticated;
+
+create or replace function public.decrement_variant_stock(
+  p_product_id bigint,
+  p_size text,
+  p_qty integer
+)
+returns integer
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_id bigint;
+  v_stock integer;
+begin
+  if p_qty is null or p_qty < 1 then
+    raise exception 'Invalid quantity';
+  end if;
+  select id, stock into v_id, v_stock
+  from public.variants
+  where product_id = p_product_id and size = p_size
+  order by id asc
+  limit 1
+  for update;
+
+  if v_id is null or v_stock < p_qty then
+    raise exception 'Insufficient stock';
+  end if;
+
+  update public.variants set stock = v_stock - p_qty where id = v_id;
+  return v_stock - p_qty;
+end;
+$$;
+revoke execute on function public.decrement_variant_stock(bigint, text, integer) from public, anon, authenticated;

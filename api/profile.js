@@ -1,5 +1,7 @@
 import { enforceRateLimit, requireCustomer } from "../lib/auth.js";
+import { jsonError, jsonOk, readJson, withApiHandler } from "../lib/http.js";
 import { deleteCustomerData, getProfile, syncAddressesInDb, upsertProfile } from "../lib/store.js";
+import { cleanPhone, isValidPhone, isValidPin } from "../shared/validation.js";
 
 function sanitizeAddress(a, fallbackId) {
   const line1 = String(a?.line1 || "").trim().slice(0, 180);
@@ -7,9 +9,9 @@ function sanitizeAddress(a, fallbackId) {
   const city = String(a?.city || "").trim().slice(0, 60);
   const state = String(a?.state || "").trim().slice(0, 60);
   const name = String(a?.name || "").trim().slice(0, 80);
-  const phone = String(a?.phone || "").replace(/\D/g, "").slice(-10);
+  const phone = cleanPhone(a?.phone);
   const label = String(a?.label || "Home").trim().slice(0, 30);
-  if (line1.length < 4 || !/^\d{6}$/.test(pin) || city.length < 2) return null;
+  if (line1.length < 4 || !isValidPin(pin) || city.length < 2) return null;
   return {
     id: a?.id || fallbackId || undefined,
     label: label || "Home",
@@ -24,7 +26,7 @@ function sanitizeAddress(a, fallbackId) {
   };
 }
 
-export async function GET(request) {
+export const GET = withApiHandler(async request => {
   const rl = await enforceRateLimit(request, "profile-read", 60, 60);
   if (rl) return rl;
   const auth = await requireCustomer(request);
@@ -38,26 +40,29 @@ export async function GET(request) {
     photo: p.photo || auth.user.picture || ""
   }), auth.user.accessToken);
 
-  return Response.json({ profile }, { headers: { "Cache-Control": "no-store" } });
-}
+  return jsonOk({ profile });
+});
 
-export async function PATCH(request) {
+export const PATCH = withApiHandler(async request => {
   const rl = await enforceRateLimit(request, "profile-write", 45, 60);
   if (rl) return rl;
   const auth = await requireCustomer(request);
   if (auth.error) return auth.error;
 
-  let body;
-  try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON" }, { status: 400 }); }
+  const { data: body, errorResponse } = await readJson(request);
+  if (errorResponse) return errorResponse;
 
   if (body.addressAction) {
+    if (!["upsert", "delete", "default"].includes(body.addressAction)) {
+      return jsonError("Invalid address action.", 400);
+    }
     if (body.addressAction === "upsert") {
       const addr = sanitizeAddress(body.address, body.address?.id);
-      if (!addr) return Response.json({ error: "Enter full address, city, and 6-digit PIN code." }, { status: 400 });
+      if (!addr) return jsonError("Enter full address, city, and 6-digit PIN code.", 400);
       body.address = addr;
     }
     const profile = await syncAddressesInDb(auth.user.uid, body.addressAction, body, auth.user.accessToken);
-    return Response.json({ profile }, { headers: { "Cache-Control": "no-store" } });
+    return jsonOk({ profile });
   }
 
   let errorMsg = "";
@@ -71,8 +76,11 @@ export async function PATCH(request) {
     };
     if (typeof body.name === "string") next.name = body.name.trim().slice(0, 80) || auth.user.name;
     if (typeof body.phone === "string") {
-      const clean = body.phone.replace(/\D/g, "").slice(-10);
-      if (body.phone.trim() && !/^\d{10}$/.test(clean)) { errorMsg = "Enter a valid 10-digit mobile number."; return prev; }
+      const clean = cleanPhone(body.phone);
+      if (body.phone.trim() && !isValidPhone(clean)) {
+        errorMsg = "Enter a valid 10-digit mobile number.";
+        return prev;
+      }
       next.phone = clean;
     }
     if (typeof body.photo === "string") {
@@ -98,15 +106,15 @@ export async function PATCH(request) {
     return next;
   }, auth.user.accessToken);
 
-  if (errorMsg) return Response.json({ error: errorMsg }, { status: 400 });
-  return Response.json({ profile }, { headers: { "Cache-Control": "no-store" } });
-}
+  if (errorMsg) return jsonError(errorMsg, 400);
+  return jsonOk({ profile });
+});
 
-export async function DELETE(request) {
+export const DELETE = withApiHandler(async request => {
   const rl = await enforceRateLimit(request, "profile-delete", 10, 300);
   if (rl) return rl;
   const auth = await requireCustomer(request);
   if (auth.error) return auth.error;
   await deleteCustomerData(auth.user.uid, auth.user.email, auth.user.accessToken);
-  return Response.json({ ok: true, deleted: true }, { headers: { "Cache-Control": "no-store" } });
-}
+  return jsonOk({ ok: true, deleted: true });
+});

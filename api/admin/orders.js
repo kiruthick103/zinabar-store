@@ -1,5 +1,6 @@
 import { enforceRateLimit, getAdminIdentity, requireAdmin } from "../../lib/auth.js";
 import { sendOrderLifecycleEmail } from "../../lib/email.js";
+import { jsonError, jsonOk, readJson, withApiHandler } from "../../lib/http.js";
 import { appendAudit, deleteOrderByNo, getOrders, getSettings, updateOrderInDb } from "../../lib/store.js";
 
 const VALID_STATUSES = [
@@ -7,14 +8,16 @@ const VALID_STATUSES = [
   "Cancelled", "Return Requested", "Returned", "Exchange Requested", "Exchanged"
 ];
 
-export async function GET(request) {
+export const GET = withApiHandler(async request => {
   const denied = requireAdmin(request);
   if (denied) return denied;
+  const rl = await enforceRateLimit(request, "admin-orders-read", 60, 60);
+  if (rl) return rl;
   const orders = await getOrders();
-  return Response.json({ orders }, { headers: { "Cache-Control": "no-store" } });
-}
+  return jsonOk({ orders });
+});
 
-export async function POST(request) {
+export const POST = withApiHandler(async request => {
   const denied = requireAdmin(request);
   if (denied) return denied;
   const rl = await enforceRateLimit(request, "admin-orders", 30, 60);
@@ -25,7 +28,7 @@ export async function POST(request) {
     const settings = await getSettings();
     const to = String(settings?.supportEmail || admin?.email || "").trim();
     if (!to || !to.includes("@")) {
-      return Response.json({ error: "Set Support Email in Settings first." }, { status: 400 });
+      return jsonError("Set Support Email in Settings first.", 400);
     }
     const baseOrd = {
       no: 999001,
@@ -51,25 +54,26 @@ export async function POST(request) {
     }
     const anySent = results.some(r => r.sent);
     if (!anySent) {
-      return Response.json({ error: results[0]?.reason || "Could not send emails", results }, { status: 400 });
+      return jsonError(results[0]?.reason || "Could not send emails", 400);
     }
     await appendAudit(admin?.email, "test_order_emails", to, `Sent 4 order status test emails to ${to}`);
-    return Response.json({ ok: true, to, results }, { headers: { "Cache-Control": "no-store" } });
+    return jsonOk({ ok: true, to, results });
   }
-  return Response.json({ error: "Unsupported POST action" }, { status: 400 });
-}
+  return jsonError("Unsupported POST action", 400);
+});
 
-export async function PATCH(request) {
+export const PATCH = withApiHandler(async request => {
   const denied = requireAdmin(request);
   if (denied) return denied;
   const rl = await enforceRateLimit(request, "admin-orders", 60, 60);
   if (rl) return rl;
   const admin = getAdminIdentity(request);
-  let body;
-  try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON" }, { status: 400 }); }
+  const { data: body, errorResponse } = await readJson(request);
+  if (errorResponse) return errorResponse;
+
   const status = body.status !== undefined ? String(body.status) : undefined;
   if (status !== undefined && !VALID_STATUSES.includes(status)) {
-    return Response.json({ error: "Invalid order status" }, { status: 400 });
+    return jsonError("Invalid order status", 400);
   }
 
   const patch = {
@@ -88,7 +92,7 @@ export async function PATCH(request) {
   }
 
   const res = await updateOrderInDb(body.no, patch);
-  if (!res) return Response.json({ error: "Order not found" }, { status: 404 });
+  if (!res) return jsonError("Order not found", 404);
   if (status === "Shipped" || status === "Out for delivery" || status === "Delivered") {
     const kind = status === "Shipped" ? "shipped" : (status === "Out for delivery" ? "out_for_delivery" : "delivered");
     const settings = await getSettings();
@@ -96,20 +100,20 @@ export async function PATCH(request) {
   }
   await appendAudit(admin?.email, "update_order", String(body.no), `Order #${body.no} updated (${status || "details"})`);
   const orders = await getOrders();
-  return Response.json({ order: res.order, orders }, { headers: { "Cache-Control": "no-store" } });
-}
+  return jsonOk({ order: res.order, orders });
+});
 
-export async function DELETE(request) {
+export const DELETE = withApiHandler(async request => {
   const denied = requireAdmin(request);
   if (denied) return denied;
   const rl = await enforceRateLimit(request, "admin-orders", 60, 60);
   if (rl) return rl;
   const admin = getAdminIdentity(request);
   const no = new URL(request.url).searchParams.get("no");
-  if (!no) return Response.json({ error: "Missing order number" }, { status: 400 });
+  if (!no) return jsonError("Missing order number", 400);
   const ok = await deleteOrderByNo(no);
-  if (!ok) return Response.json({ error: "Order not found" }, { status: 404 });
+  if (!ok) return jsonError("Order not found", 404);
   await appendAudit(admin?.email, "delete_order", String(no), `Deleted order #${no}`);
   const orders = await getOrders();
-  return Response.json({ ok: true, orders }, { headers: { "Cache-Control": "no-store" } });
-}
+  return jsonOk({ ok: true, orders });
+});

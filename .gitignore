@@ -1,5 +1,7 @@
 node_modules/
 *.zip
 products/
+dist/
 .env
 .env.*
+!.env.example

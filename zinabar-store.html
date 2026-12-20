@@ -3,31 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Zinabar | Last season’s best. At surplus prices.</title>
+<title>ZINABAR | Last season’s best. At surplus prices.</title>
 <meta name="description" content="Modern Indian streetwear surplus store. Shop end-of-line &amp; overstock tees, hoodies, cargos, jackets, footwear &amp; more. Free standard delivery above ₹1,999.">
 <link rel="canonical" href="https://zinabar-store.vercel.app/">
-<meta name="theme-color" content="#FFFFFF">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23FFFFFF' stroke='%23111111' stroke-width='3'/%3E%3Cpath d='M18 18h28L18 46h28' fill='none' stroke='%238E1B1B' stroke-width='6' stroke-linecap='square'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#141414">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23141414'/%3E%3Cpolygon points='0,36 64,16 64,64 0,64' fill='%23C41C26'/%3E%3Crect x='6' y='6' width='30' height='22' fill='%23FFFFFF' transform='rotate(-4 21 17)'/%3E%3Cpolygon points='38,8 58,12 54,32 34,28' fill='%23141414' stroke='%23FFFFFF' stroke-width='1.5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFFFF' stroke='%23141414' stroke-width='2.5' paint-order='stroke' font-family='system-ui,sans-serif' font-weight='800' font-size='38'%3EZ%3C/text%3E%3C/svg%3E">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Zinabar">
+<meta property="og:site_name" content="ZINABAR">
 <meta property="og:locale" content="en_IN">
-<meta property="og:title" content="Zinabar | Last season’s best. At surplus prices.">
+<meta property="og:title" content="ZINABAR | Last season’s best. At surplus prices.">
 <meta property="og:description" content="Modern Indian streetwear surplus store. Limited quantities, real discounts, free standard delivery above ₹1,999.">
 <meta property="og:url" content="https://zinabar-store.vercel.app/">
 <meta property="og:image" content="https://zinabar-store.vercel.app/collections/hero.jpg">
 <meta property="og:image:width" content="1600">
 <meta property="og:image:height" content="900">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Zinabar | Last season’s best. At surplus prices.">
+<meta name="twitter:title" content="ZINABAR | Last season’s best. At surplus prices.">
 <meta name="twitter:description" content="Indian streetwear surplus &amp; end-of-line drops. Free standard delivery above ₹1,999.">
 <meta name="twitter:image" content="https://zinabar-store.vercel.app/collections/hero.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="/fonts/the-cathedral.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/traditio.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/bladge.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/collections/hero.jpg" as="image" fetchpriority="high">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pirata+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/fonts.css">
 <link rel="stylesheet" href="/src/styles/theme.css">
 <link rel="stylesheet" href="/src/styles/store.css">
@@ -49,22 +48,33 @@
     </section>
   </div>
 
-  <section class="cats-sec reveal" id="categories-section" aria-label="Shop by category">
+  <section class="cats-sec" id="categories-section" aria-label="Shop by category">
     <div class="cat-strip-wrap">
       <button type="button" class="cat-scroll-arrow" aria-label="Scroll categories left" onclick="scrollCats(-1)">‹</button>
       <div class="cat-circles" id="catCircles"></div>
       <button type="button" class="cat-scroll-arrow" aria-label="Scroll categories right" onclick="scrollCats(1)">›</button>
     </div>
-    <div class="marquee" id="marqueeStrip" aria-label="Brand statement"></div>
   </section>
 
-  <div id="editorialSections" style="display:flex;flex-direction:column;gap:clamp(64px,7vw,96px);width:100%"></div>
+  <section class="home-sec quick-sec" id="quick-collections" aria-label="Featured collections" hidden>
+    <div class="quick-row" id="quickBtns"></div>
+    <div class="quick-panel" id="quickPanel" hidden>
+      <div class="sec-head">
+        <h2 id="quickPanelTitle">New arrivals</h2>
+        <div class="row" style="margin:0;gap:12px;align-items:center">
+          <button type="button" class="link-btn" id="quickViewAllBtn">View in catalog</button>
+          <button type="button" class="pill-btn" style="min-height:36px;padding:4px 12px;font-size:13px" onclick="toggleQuick('')">Close ×</button>
+        </div>
+      </div>
+      <div class="grid" id="quickPanelGrid"></div>
+    </div>
+  </section>
 
-  <section class="home-sec reveal" id="shop">
+  <section class="home-sec" id="shop">
     <div class="filter-bar-top">
       <h2 id="title" style="margin:0">All styles</h2>
       <div class="filter-controls">
-        <button type="button" class="btn-outline" onclick="openFilters()">Filter <span id="mobFCount"></span></button>
+        <button type="button" onclick="openFilters()">Filter <span id="mobFCount"></span></button>
         <select id="so" aria-label="Sort products">
           <option value="new">Newest</option>
           <option value="low">Price: low to high</option>
@@ -91,7 +101,7 @@
         <div class="filter-field"><label for="fdisc">Discount</label><select id="fdisc"><option value="">Any discount</option><option value="30">30% off or more</option><option value="50">50% off or more</option><option value="60">60% off or more</option></select></div>
         <div class="filter-field"><label class="row" style="margin:0"><input id="fi" type="checkbox" style="min-height:20px"> In stock only</label></div>
         <div class="row" style="margin-top:8px">
-          <button type="button" class="btn-outline" style="flex:1" onclick="browse({});closeFilters()">Clear all</button>
+          <button type="button" style="flex:1" onclick="browse({});closeFilters()">Clear all</button>
           <button type="button" class="cta" style="flex:1" onclick="closeFilters()">Apply</button>
         </div>
       </div>

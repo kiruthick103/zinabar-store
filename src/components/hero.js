@@ -1,15 +1,15 @@
 /**
- * Full-bleed editorial hero, round category circles (hiding empty categories),
- * brand marquee strip, and conditional editorial sections (split banner, New drops,
- * Under ₹999 strip, Limited drop banner — each hidden when no real products match).
+ * Rounded hero slider, round category circles (with "Coming soon" for empty categories),
+ * and compact quick-collection pill buttons (New arrivals, Deals, Under ₹999).
  */
 import { CAT_IMG } from "/shared/catalog-meta.js";
-import { asset, esc, rs } from "/shared/format.js";
-import { $, state, totalStock } from "../lib/state.js";
+import { asset, esc } from "/shared/format.js";
+import { $, offPct, state } from "../lib/state.js";
 import { productCard } from "./product-card.js";
 
 const CAT_SHORT = { "Oversized Tees": "Tees" };
 let slideIdx = 0;
+let activeQuick = "";
 
 export function buildHero(browseFn) {
   const slides = [
@@ -25,15 +25,14 @@ export function buildHero(browseFn) {
   const heroDots = $("heroDots");
   if (!heroSlides || !heroDots) return;
   heroSlides.innerHTML = slides.map((s, i) =>
-    `<div class="slide ${i === 0 ? "active" : ""}" style="background-image:url('${s.img}')"><div class="slide-inner"><div class="slide-body"><h1>${s.title}</h1><p>${s.sub}</p><button type="button" class="cta" data-slide-cta="${i}">${s.cta}</button></div></div></div>`
+    `<div class="slide ${i === 0 ? "active" : ""}" style="background-image:url('${s.img}')"><div class="slide-body"><h1>${s.title}</h1><p>${s.sub}</p><button type="button" class="cta" data-slide-cta="${i}">${s.cta}</button></div></div>`
   ).join("");
-  heroDots.innerHTML = slides.length > 1
-    ? slides.map((_, i) => `<button type="button" class="dot" aria-label="Slide ${i + 1}" aria-current="${i === 0}" onclick="setSlide(${i})"></button>`).join("")
-    : "";
+  heroDots.innerHTML = slides.map((_, i) =>
+    `<button type="button" class="dot" aria-label="Slide ${i + 1}" aria-current="${i === 0}" onclick="setSlide(${i})"></button>`
+  ).join("");
   heroSlides.querySelectorAll("[data-slide-cta]").forEach(btn => {
     btn.onclick = () => slides[+btn.dataset.slideCta]?.action();
   });
-  document.querySelectorAll(".hero-arrow").forEach(a => { a.hidden = slides.length <= 1; });
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches && slides.length > 1) {
     setInterval(() => stepSlide(1), 6500);
   }
@@ -58,118 +57,69 @@ export function scrollCats(d) {
 }
 
 export function renderCatTiles() {
-  const nonEmptyCats = state.CATS.filter(
-    c => !state.HIDDEN_CATS.includes(c) && state.items.some(p => p.cat === c)
-  );
-  const sec = $("categories-section");
+  const cats = state.CATS.filter(c => !state.HIDDEN_CATS.includes(c));
   const el = $("catCircles");
-  if (el) {
-    if (sec) sec.hidden = nonEmptyCats.length === 0;
-    const activeCat = $("fc")?.value || "";
-    el.innerHTML = nonEmptyCats.map(c => {
-      const label = CAT_SHORT[c] || c;
-      const active = activeCat === c;
-      const realProdImg = state.items.find(p => p.cat === c && p.imgs?.[0])?.imgs?.[0];
-      const imgSrc = asset(realProdImg || CAT_IMG[c] || "collections/hero.jpg");
-      return `<button type="button" class="cat-circle-btn" aria-pressed="${active}" data-cat="${esc(c)}" onclick="browse({cat:this.dataset.cat})">
-        <div class="cat-circle-img">
-          <img loading="lazy" decoding="async" width="192" height="192" src="${esc(imgSrc)}" alt="${esc(c)}">
-        </div>
-        <span>${esc(label)}</span>
-      </button>`;
-    }).join("");
-  }
-  renderMarquee();
+  if (!el) return;
+  const activeCat = $("fc")?.value || "";
+  el.innerHTML = cats.map(c => {
+    const count = state.items.filter(p => p.cat === c).length;
+    const isEmpty = count === 0;
+    const label = CAT_SHORT[c] || c;
+    const active = activeCat === c;
+    const imgSrc = asset(CAT_IMG[c] || "collections/hero.jpg");
+    return `<button type="button" class="cat-circle-btn ${isEmpty ? "is-empty" : ""}" aria-pressed="${active}" data-cat="${esc(c)}" onclick="browse({cat:this.dataset.cat})">
+      <div class="cat-circle-img">
+        <img loading="lazy" decoding="async" width="160" height="160" src="${esc(imgSrc)}" alt="${esc(c)}">
+      </div>
+      <span>${esc(label)}${isEmpty ? '<span class="cat-soon">Coming soon</span>' : ""}</span>
+    </button>`;
+  }).join("");
 }
 
-export function renderMarquee() {
-  const mq = $("marqueeStrip");
-  if (!mq) return;
-  const tagline = state.SETTINGS.tagline || "Last season’s best. At surplus prices.";
-  const storeName = state.SETTINGS.storeName || "Zinabar";
-  const phrases = [
-    tagline,
-    `${storeName} India`,
-    state.SETTINGS.freeShipMin > 0 ? `Free standard delivery above ${rs(state.SETTINGS.freeShipMin)}` : "Curated streetwear surplus"
-  ];
-  const chunk = phrases.map(t => `<span>${esc(t)}</span><span class="marquee-sep" aria-hidden="true">✦</span>`).join("");
-  mq.innerHTML = `<div class="marquee-track">${chunk}${chunk}<span aria-hidden="true" style="display:inline-flex;gap:48px;align-items:center">${chunk}${chunk}</span></div>`;
+export function toggleQuick(key) {
+  activeQuick = activeQuick === key ? "" : key;
+  renderQuickCollections();
 }
 
-export function renderEditorialSections(newest = []) {
-  const root = $("editorialSections");
-  if (!root) return;
-  const all = Array.isArray(newest) && newest.length ? newest : state.items;
-  if (!all.length) {
-    root.innerHTML = "";
-    return;
+export function renderQuickCollections(browseFn) {
+  const sec = $("quick-collections");
+  const btns = $("quickBtns");
+  const panel = $("quickPanel");
+  if (!sec || !btns || !panel) return;
+  const all = [...state.items].sort((a, b) => b.id - a.id);
+  const newList = all.slice(0, 8);
+  const dealList = [...all].filter(p => offPct(p) > 0).sort((a, b) => offPct(b) - offPct(a)).slice(0, 8);
+  const u999List = all.filter(p => Number(p.price) < 999).slice(0, 8);
+  const doBrowse = browseFn || window.browse;
+
+  const quickDefs = [
+    newList.length ? {
+      key: "new", label: "New arrivals", count: newList.length, list: newList,
+      viewAction: () => { toggleQuick(""); doBrowse?.({ sort: "new" }); },
+      icon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 3 2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2Z"/></svg>'
+    } : null,
+    dealList.length ? {
+      key: "deals", label: "Deals", count: dealList.length, list: dealList,
+      viewAction: () => { toggleQuick(""); doBrowse?.({ sort: "off" }); },
+      icon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor" stroke="none"/></svg>'
+    } : null,
+    u999List.length ? {
+      key: "u999", label: "Under ₹999", count: u999List.length, list: u999List,
+      viewAction: () => { toggleQuick(""); doBrowse?.({ max: 999 }); },
+      icon: '<span style="font-weight:700;font-size:14px">₹</span>'
+    } : null
+  ].filter(Boolean);
+
+  sec.hidden = quickDefs.length === 0;
+  btns.innerHTML = quickDefs.map(d =>
+    `<button type="button" class="quick-btn" aria-expanded="${activeQuick === d.key}" onclick="toggleQuick('${d.key}')"><span class="quick-ico">${d.icon}</span><span class="quick-lbl">${esc(d.label)}</span><span class="quick-cnt">${d.count}</span></button>`
+  ).join("");
+
+  const activeDef = quickDefs.find(d => d.key === activeQuick);
+  panel.hidden = !activeDef;
+  if (activeDef) {
+    $("quickPanelTitle").textContent = activeDef.label;
+    $("quickPanelGrid").innerHTML = activeDef.list.map(productCard).join("");
+    $("quickViewAllBtn").onclick = activeDef.viewAction;
   }
-
-  const parts = [];
-
-  // 1. Split banner (image + text) anchored to real catalog inventory
-  const featProd = all.find(p => p.trend && p.imgs?.[0]) || all.find(p => p.imgs?.[0]) || all[0];
-  if (featProd) {
-    const img = asset(featProd.imgs?.[0] || CAT_IMG[featProd.cat] || "collections/hero.jpg");
-    parts.push(`<section class="home-sec reveal" aria-label="Editorial feature">
-      <div class="split-banner">
-        <div class="split-banner-media">
-          <img loading="lazy" decoding="async" width="900" height="700" src="${esc(img)}" alt="${esc(featProd.name)}">
-        </div>
-        <div class="split-banner-body">
-          <h2>End-of-line curation</h2>
-          <p>${esc(featProd.desc || "Every piece in our archive is real surplus stock, inspected and ready to ship across India.")}</p>
-          <a class="cta" style="text-decoration:none;display:inline-flex;align-items:center" href="/product/${featProd.id}" onclick="openProduct(${featProd.id},event)">Explore piece</a>
-        </div>
-      </div>
-    </section>`);
-  }
-
-  // 2. New drops row (large cards) — only shown when real drop products exist
-  const newDrops = all.filter(p => p.drop).slice(0, 6);
-  if (newDrops.length) {
-    parts.push(`<section class="home-sec reveal" aria-label="New drops">
-      <div class="sec-head">
-        <h2>New drops</h2>
-        <button type="button" class="link-btn" onclick="browse({drop:true,sort:'new'})">View all drops</button>
-      </div>
-      <div class="grid large-grid">${newDrops.map(productCard).join("")}</div>
-    </section>`);
-  }
-
-  // 3. Under ₹999 strip — only shown when matching products exist
-  const u999 = all.filter(p => Number(p.price) < 999).slice(0, 4);
-  if (u999.length) {
-    parts.push(`<section class="u999-strip reveal" aria-label="Under ₹999">
-      <div class="container">
-        <div class="sec-head">
-          <h2>Under ₹999</h2>
-          <button type="button" class="link-btn" onclick="browse({max:999})">Shop under ₹999</button>
-        </div>
-        <div class="grid">${u999.map(productCard).join("")}</div>
-      </div>
-    </section>`);
-  }
-
-  // 4. Full-width Limited drop banner — only shown for real low-stock or badged limited items
-  const limited = all.find(p => {
-    const t = totalStock(p);
-    const lim = Number.isFinite(Number(p.lowStockThreshold)) ? Number(p.lowStockThreshold) : 3;
-    const hasBadge = (p.badge || "").toLowerCase().includes("limited");
-    return t > 0 && (hasBadge || t <= lim);
-  });
-  if (limited) {
-    const bg = asset(limited.imgs?.[0] || CAT_IMG[limited.cat] || "collections/hero.jpg");
-    parts.push(`<section class="limited-banner reveal" style="background-image:url('${esc(bg)}')" aria-label="Limited drop">
-      <div class="limited-banner-inner">
-        <div class="limited-banner-body">
-          <h2>Limited drop</h2>
-          <p>Only ${totalStock(limited)} left in stock for ${esc(limited.name)}. Once sold out, this batch will not restock.</p>
-          <a class="cta" style="text-decoration:none;display:inline-flex;align-items:center" href="/product/${limited.id}" onclick="openProduct(${limited.id},event)">View item</a>
-        </div>
-      </div>
-    </section>`);
-  }
-
-  root.innerHTML = parts.join("");
 }

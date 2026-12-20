@@ -20,7 +20,7 @@ const SEC_HEADERS = {
 
 const VALID_TABS = new Set(["analytics", "products", "categories", "orders", "customers", "marketing", "inbox", "settings", "checklist"]);
 
-const BRAND_ICON_SVG = `<svg viewBox="0 0 36 36" width="28" height="28" style="display:block;flex:none" aria-hidden="true"><rect x="2" y="2" width="32" height="32" fill="#FFFFFF" stroke="#111111" stroke-width="1.4"/><path d="M10 10h16L10 26h16" fill="none" stroke="#8E1B1B" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/></svg>`;
+const BRAND_ICON_SVG = `<svg viewBox="0 0 36 36" width="28" height="28" style="display:block;flex:none" aria-hidden="true"><rect x="2" y="2" width="32" height="32" rx="3" fill="#141414" stroke="#FFFFFF" stroke-width="1"/><polygon points="2,20 34,9 34,34 2,34" fill="#C41C26"/><rect x="4" y="4" width="16" height="12" fill="#FFFFFF" transform="rotate(-5 12 10)"/><polygon points="20,3 33,6 31,17 18,14" fill="#141414" stroke="#FFFFFF" stroke-width="0.8"/><path d="M10 10h16l-10 16h11" fill="none" stroke="#141414" stroke-width="5.8" stroke-linecap="square" stroke-linejoin="miter"/><path d="M10 10h16l-10 16h11" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter"/></svg>`;
 
 function loginHtml({ configured, googleEnabled, passwordEnabled }) {
   return `<!DOCTYPE html>
@@ -31,8 +31,7 @@ function loginHtml({ configured, googleEnabled, passwordEnabled }) {
 <title>ZINABAR Admin Sign In</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/fonts.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/styles/theme.css">
 <link rel="stylesheet" href="/src/admin/admin.css">
 </head>
@@ -68,14 +67,13 @@ function adminHtml(identity, initialTab = "analytics") {
 <title>ZINABAR Admin | ${esc(safeTab)}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/fonts.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/styles/theme.css">
 <link rel="stylesheet" href="/src/admin/admin.css">
 </head>
 <body>
 <header class="adm-hd">
-  <a class="logo" href="/admin/analytics" style="display:inline-flex;align-items:center;gap:8px">${BRAND_ICON_SVG}<span>Zinabar Admin</span></a>
+  <a class="logo" href="/admin/analytics" style="display:inline-flex;align-items:center;gap:8px">${BRAND_ICON_SVG}<span>ZINABAR ADMIN</span></a>
   <span class="badge live">ROLE: ${esc(identity?.role || "admin")} · ${esc(identity?.email || "admin")}</span>
   <span class="muted">DB: <b>${esc(storage)}</b></span>
   <a href="/" target="_blank" style="text-decoration:none;border:1px solid var(--line);padding:6px 10px;border-radius:2px">View Store ↗</a>
@@ -164,17 +162,20 @@ function adminHtml(identity, initialTab = "analytics") {
     <div class="cards">
       <section class="card-panel">
         <h2>Top 5 Products</h2>
+        <div class="chart-wrap sm" style="margin-bottom:12px"><canvas id="chTopProds"></canvas></div>
         <div class="table-wrap" style="margin:0">
           <table><thead><tr><th>Product</th><th>Views</th><th>Orders</th><th>Revenue</th></tr></thead><tbody id="anTopProds"></tbody></table>
         </div>
       </section>
       <section class="card-panel">
         <h2>Conversion Funnel</h2>
+        <div class="chart-wrap sm" style="margin-bottom:12px"><canvas id="chFunnel"></canvas></div>
         <div id="anFunnel"></div>
       </section>
       <section class="card-panel">
         <h2>Orders by State</h2>
-        <div class="table-wrap" style="max-height:260px;margin:0">
+        <div class="chart-wrap sm" style="margin-bottom:12px"><canvas id="chStates"></canvas></div>
+        <div class="table-wrap" style="max-height:220px;margin:0">
           <table><thead><tr><th>State</th><th>Orders</th><th>Revenue</th></tr></thead><tbody id="anStates"></tbody></table>
         </div>
       </section>

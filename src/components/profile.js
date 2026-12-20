@@ -50,24 +50,24 @@ export function showInvoice(no) {
   ].filter(Boolean).join("<br>");
   show(`<div id="invPrint">
     <div class="inv-head">
-      <div class="inv-brand">${esc(state.SETTINGS.storeName || "Zinabar")}</div>
+      <div class="inv-brand">${esc(state.SETTINGS.storeName || "ZINABAR")}</div>
       <div class="card-meta" style="text-align:right">Tax Invoice<br>#${o.no}</div>
     </div>
     ${bizMeta ? `<p class="card-meta">${bizMeta}</p>` : ""}
     <p class="card-meta">${esc(o.createdAt ? new Date(o.createdAt).toLocaleString("en-IN") : "")}</p>
-    <p style="font-family:var(--font-num);font-size:14px"><b>Customer:</b> ${esc(o.name)} (${esc(o.phone || "")})<br><b>Ship to:</b> ${esc(o.address || "")}</p>
+    <p style="font-size:14px"><b>Customer:</b> ${esc(o.name)} (${esc(o.phone || "")})<br><b>Ship to:</b> ${esc(o.address || "")}</p>
     <table style="width:100%;font-size:13px;margin:12px 0">
       <tr><th>Item</th><th>Size</th><th>Qty</th><th>Amount</th></tr>
       ${(o.lines || []).map(l => `<tr><td>${esc(l.name)}</td><td>${esc(l.s)}</td><td>${l.n}</td><td>${rs(l.price * l.n)}</td></tr>`).join("")}
     </table>
-    <p style="font-family:var(--font-num);font-size:14px;line-height:1.7">
+    <p style="font-size:14px;line-height:1.7">
       Subtotal: ${rs(o.subtotal ?? o.total)}<br>
       ${o.discountAmount ? `Discount (${esc(o.couponCode)}): -${rs(o.discountAmount)}<br>` : ""}
       Delivery: ${o.deliveryFee ? rs(o.deliveryFee) : "Free"}<br>
       <b>Total Paid / Due: ${rs(o.total)}</b> (${esc(o.pay)})
     </p>
   </div>
-  <div class="row"><button type="button" class="cta" onclick="window.print()">Print invoice</button></div>`);
+  <div class="row"><button type="button" class="cta" onclick="window.print()">Print Invoice</button></div>`);
 }
 
 export async function customerOrderAction(no, action, reason = "") {

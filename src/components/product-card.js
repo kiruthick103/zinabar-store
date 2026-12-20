@@ -1,12 +1,12 @@
 /**
- * Editorial product card: 4:5 image with hover alternate view, Bladge name,
- * Inter price/strike-through/small red discount tag, thin-line heart, and slide-up Quick add.
+ * Classic white rounded product card: 4:5 image, red discount pill, heart button,
+ * floating Quick view pill, Bladge product title, and readable price.
  */
 import { CAT_IMG } from "/shared/catalog-meta.js";
 import { asset, esc, rs, titleCase } from "/shared/format.js";
 import { offPct, productHref, state, totalStock } from "../lib/state.js";
 
-const HEART_SVG = saved => `<svg viewBox="0 0 24 24" width="18" height="18" fill="${saved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7-4.6-9-8.8C1.5 8.5 3.6 5 7 5c2 0 3.7 1.1 5 2.8C13.3 6.1 15 5 17 5c3.4 0 5.5 3.5 4 6.7-2 4.2-9 8.8-9 8.8Z"/></svg>`;
+const HEART_SVG = saved => `<svg viewBox="0 0 24 24" width="18" height="18" fill="${saved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7-4.6-9-8.8C1.5 8.5 3.6 5 7 5c2 0 3.7 1.1 5 2.8C13.3 6.1 15 5 17 5c3.4 0 5.5 3.5 4 6.7-2 4.2-9 8.8-9 8.8Z"/></svg>`;
 
 export function imgTag(src, cls, alt, fb) {
   return `<img class="${cls}" loading="lazy" decoding="async" width="700" height="875" src="${esc(src)}" alt="${esc(alt)}" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='${esc(fb)}'}">`;
@@ -31,11 +31,11 @@ export function productCard(p) {
         ${isLow ? `<span class="badge low">Low stock</span>` : ""}
       </div>
       <button type="button" class="wish-btn" onclick="like(${p.id})" aria-pressed="${saved}" aria-label="${saved ? "Remove from wishlist" : "Save to wishlist"}">${HEART_SVG(saved)}</button>
-      <a class="pic" href="${href}" onclick="openProduct(${p.id},event)" aria-label="Open ${esc(titleCase(p.name))} page">
-        ${imgTag(img1, "img-1", titleCase(p.name), fb)}
-        ${imgTag(img2, "img-2", `${titleCase(p.name)} alternate view`, fb)}
+      <a class="pic" href="${href}" onclick="openProduct(${p.id},event)" aria-label="Open ${esc(p.name)} page">
+        ${imgTag(img1, "img-1", p.name, fb)}
+        ${imgTag(img2, "img-2", `${p.name} alternate view`, fb)}
       </a>
-      <button type="button" class="qv-btn" onclick="event.stopPropagation();openQuickView(${p.id})">${soldOut ? "View" : "Quick add"}</button>
+      <button type="button" class="qv-btn" onclick="event.stopPropagation();openQuickView(${p.id})">${soldOut ? "View" : "Quick view"}</button>
     </div>
     <div class="card-body">
       <a class="card-title" href="${href}" onclick="openProduct(${p.id},event)">${esc(titleCase(p.name))}</a>

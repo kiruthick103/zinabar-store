@@ -1,30 +1,30 @@
 /**
- * Spacious white editorial footer with oversized gothic wordmark, business contact details,
- * real page links, conditional social/shop links, and drop alerts.
+ * Classic dark compact footer with ZINABAR collage logo, drop alerts, real page URLs,
+ * and conditional social/shop links.
  */
 import { esc, rs } from "/shared/format.js";
 import { isValidEmail } from "/shared/validation.js";
 import { $, offPct, state } from "../lib/state.js";
+import { logoSvg } from "./logo.js";
 
 const matchAud = (p, a) => !a || p.audience === a || (a !== "Kids" && p.audience === "Unisex");
 
 export function renderFooterShell() {
   return `<footer>
   <div class="ft-inner">
-    <div class="ft-wordmark" id="ftWordmark" aria-hidden="true">Zinabar</div>
-
     <div class="ft-top">
       <div>
-        <p id="ftTagline" style="color:var(--footer-ink);margin:0 0 8px;font-size:20px">Last season’s best. At surplus prices.</p>
-        <div id="ftContact" class="card-meta" style="line-height:1.6"></div>
+        <span id="ftBrand" style="display:inline-flex;align-items:center;gap:8px" aria-label="ZINABAR">${logoSvg()}</span>
+        <p id="ftTagline" style="color:var(--footer-muted);margin:8px 0 0;font-size:14px">Last season’s best. At surplus prices.</p>
+        <div id="ftContact" style="color:var(--footer-base);font-size:13px;margin-top:8px;line-height:1.5"></div>
       </div>
       <div>
-        <label for="nlEmail" style="font-family:var(--font-heading);font-size:20px;display:block">Drop alerts</label>
+        <label for="nlEmail" style="font-size:14px;font-weight:600;display:block">Drop alerts</label>
         <form class="nl-form" onsubmit="sendNewsletter(event)" novalidate>
           <input id="nlEmail" type="email" required placeholder="Email for weekly drops" aria-label="Email address for drop alerts">
           <button type="submit" class="cta">Notify me</button>
         </form>
-        <p id="nlMsg" style="margin:6px 0 0;font-family:var(--font-num);font-size:13px;color:var(--footer-muted);min-height:1em" role="status"></p>
+        <p id="nlMsg" style="margin:6px 0 0;font-size:13px;color:var(--consent-muted);min-height:1em" role="status"></p>
       </div>
     </div>
 
@@ -64,7 +64,7 @@ export function renderFooterShell() {
     </div>
 
     <div class="ft-base">
-      <span>© <span id="ftCopyName">Zinabar</span> India. Prices in ₹.</span>
+      <span>© <span id="ftCopyName">ZINABAR</span> India. Prices in ₹.</span>
       <span>Free standard delivery above <span id="ftFreeMin">₹1,999</span></span>
     </div>
   </div>
@@ -73,20 +73,22 @@ export function renderFooterShell() {
 
 export function applySettingsToUi() {
   const s = state.SETTINGS;
-  const nm = s.storeName || "Zinabar";
-  if ($("ftWordmark")) $("ftWordmark").textContent = nm.toUpperCase() === "ZINABAR" ? "Zinabar" : nm;
+  const nm = s.storeName || "ZINABAR";
+  if ($("ftBrand")) {
+    if (nm.toUpperCase() !== "ZINABAR") $("ftBrand").textContent = nm;
+    else $("ftBrand").setAttribute("aria-label", nm);
+  }
   if ($("ftCopyName")) $("ftCopyName").textContent = nm;
   if ($("ftTagline")) $("ftTagline").textContent = s.tagline || "Last season’s best. At surplus prices.";
   if ($("ftFreeMin")) $("ftFreeMin").textContent = rs(s.freeShipMin ?? 1999);
 
   if ($("ftContact")) {
     const bits = [
-      s.supportEmail ? `<a href="mailto:${esc(s.supportEmail)}">${esc(s.supportEmail)}</a>` : "",
-      s.supportPhone ? `<a href="tel:${esc(String(s.supportPhone).replace(/\s+/g, ""))}">${esc(s.supportPhone)}</a>` : "",
-      s.businessAddress ? esc(s.businessAddress) : "",
+      s.supportEmail ? `<a href="mailto:${esc(s.supportEmail)}" style="color:inherit">${esc(s.supportEmail)}</a>` : "",
+      s.supportPhone ? `<a href="tel:${esc(String(s.supportPhone).replace(/\s+/g, ""))}" style="color:inherit">${esc(s.supportPhone)}</a>` : "",
       s.gstin ? `GSTIN: ${esc(s.gstin)}` : ""
     ].filter(Boolean);
-    $("ftContact").innerHTML = bits.join("<br>");
+    $("ftContact").innerHTML = bits.join(" · ");
   }
 
   const anns = Array.isArray(s.announcements) && s.announcements.length
@@ -107,14 +109,14 @@ export function applySettingsToUi() {
     ).join("");
   }
 
-  const hasNew = state.items.some(p => p.drop);
+  const hasNew = state.items.length > 0;
   const hasDeals = state.items.some(p => offPct(p) > 0);
   const hasU999 = state.items.some(p => p.price < 999);
   const audLinks = ["Men", "Women", "Kids"].filter(av => state.items.some(p => matchAud(p, av)));
   if ($("ftShopLinks")) {
     $("ftShopLinks").innerHTML = [
-      hasNew ? '<button type="button" onclick="browse({drop:true,sort:\'new\'})">New drops</button>' : "",
-      hasDeals ? '<button type="button" onclick="browse({sort:\'off\'})">Deals</button>' : "",
+      hasNew ? '<a href="#quick-collections" onclick="event.preventDefault();toggleQuick(\'new\');scrollToEl(\'quick-collections\')">New arrivals</a>' : "",
+      hasDeals ? '<a href="#quick-collections" onclick="event.preventDefault();toggleQuick(\'deals\');scrollToEl(\'quick-collections\')">Deals</a>' : "",
       hasU999 ? '<button type="button" onclick="browse({max:999})">Under ₹999</button>' : "",
       ...audLinks.map(av => `<button type="button" onclick="browse({aud:'${av}'})">${av}</button>`),
       '<button type="button" onclick="browse({})">All styles</button>'

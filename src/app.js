@@ -8,10 +8,10 @@ import {
 } from "./lib/state.js";
 import { initAuth, signInEmail, signInGoogle, signOutGoogle, signUpEmail } from "./lib/auth.js";
 import {
-  closeNavDrawer, closeProfMenu, initAnnouncementTicker, renderHeaderShell,
-  renderProfMenu, syncNavDrawer, toggleMobSearch, toggleNavDrawer, toggleProfMenu, updateHeaderScrollState
+  closeProfMenu, initAnnouncementTicker, renderHeaderShell,
+  renderProfMenu, toggleMobSearch, toggleProfMenu
 } from "./components/header.js";
-import { buildHero, renderCatTiles, renderEditorialSections, scrollCats, setSlide, stepSlide } from "./components/hero.js";
+import { buildHero, renderCatTiles, renderQuickCollections, scrollCats, setSlide, stepSlide, toggleQuick } from "./components/hero.js";
 import { browse as browseBase, buildNav, clearFilter as clearFilterBase, closeFilters, openFilters, parseShopPath, renderCatalogGrid } from "./components/filters.js";
 import {
   copyProductLink, currentProductId, panZoom, pickPageColor, pickSize,
@@ -224,11 +224,9 @@ function route() {
       description: `Modern Indian streetwear surplus store. Free standard delivery above ${rs(state.SETTINGS.freeShipMin ?? 1999)}.`,
       canonicalPath: path
     });
-    updateHeaderScrollState();
     return;
   }
 
-  updateHeaderScrollState();
   updateHeadMeta({
     title: `${p.name} — ${rs(p.price)} | ${storeName}`,
     description: p.desc || `${p.name} (${p.cat}) at surplus price ${rs(p.price)} on ${storeName}.`,
@@ -238,38 +236,14 @@ function route() {
   renderProductDetail(p);
 }
 
-let revealObs;
-function observeReveals() {
-  const els = document.querySelectorAll(".reveal:not(.is-visible)");
-  if (!els.length) return;
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
-    els.forEach(el => el.classList.add("is-visible"));
-    return;
-  }
-  if (!revealObs) {
-    revealObs = new IntersectionObserver(entries => {
-      for (const ent of entries) {
-        if (ent.isIntersecting) {
-          ent.target.classList.add("is-visible");
-          revealObs.unobserve(ent.target);
-        }
-      }
-    }, { threshold: 0.08, rootMargin: "0px 0px -32px 0px" });
-  }
-  els.forEach(el => revealObs.observe(el));
-}
-
 function render() {
   renderCatTiles();
-  syncNavDrawer();
+  renderQuickCollections(browse);
   const newest = [...state.items].sort((a, b) => b.id - a.id);
-  renderEditorialSections(newest);
   renderCatalogGrid(newest);
   if ($("bc")) $("bc").textContent = bagLines().reduce((acc, l) => acc + l.n, 0);
   if ($("wc")) $("wc").textContent = state.wish.filter(findProduct).length;
   route();
-  updateHeaderScrollState();
-  observeReveals();
 }
 
 const skelHtml = (n = 4) => Array.from({ length: n }, () => '<div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line"></div><div class="skel skel-line sm"></div></div>').join("");
@@ -348,11 +322,9 @@ document.addEventListener("click", e => { if (!$("profWrap")?.contains(e.target)
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
     closeFilters();
-    closeNavDrawer();
     closeProfMenu();
   }
 });
-window.addEventListener("scroll", updateHeaderScrollState, { passive: true });
 $("bagDrawer")?.addEventListener("click", e => { if (e.target === $("bagDrawer")) $("bagDrawer").close(); });
 $("qvDialog")?.addEventListener("click", e => { if (e.target === $("qvDialog")) $("qvDialog").close(); });
 $("box")?.addEventListener("click", e => { if (e.target === $("box")) $("box").close(); });
@@ -370,7 +342,7 @@ Object.assign(window, {
   signInGoogle: opts => signInGoogle(opts, toast),
   signOutGoogle: () => signOutGoogle(hooks),
   signInEmail, signUpEmail,
-  openQuickView, pickQvColor, pickQvSize, addFromQv, toggleMobSearch, toggleNavDrawer, closeNavDrawer, scrollCats,
+  openQuickView, pickQvColor, pickQvSize, addFromQv, toggleMobSearch, toggleQuick, scrollCats,
   savePersonalDetails, saveAddressForm, savePrefsForm, saveProfilePatch, deleteAccountNow,
   setEditAddr, renderAccountPage, saveDraft,
   showInvoice, customerOrderAction, openReturnPrompt,
@@ -381,11 +353,9 @@ Object.assign(window, {
 
 applySettingsToUi();
 renderCatTiles();
-syncNavDrawer();
+renderQuickCollections(browse);
 renderProfMenu();
 parseShopPath(browse);
 route();
-updateHeaderScrollState();
-observeReveals();
 initAuth(hooks);
 bootCatalog();

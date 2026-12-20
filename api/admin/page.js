@@ -20,7 +20,7 @@ const SEC_HEADERS = {
 
 const VALID_TABS = new Set(["analytics", "products", "categories", "orders", "customers", "marketing", "inbox", "settings", "checklist"]);
 
-const BRAND_ICON_SVG = `<svg viewBox="0 0 36 36" width="28" height="28" style="display:block;flex:none" aria-hidden="true"><rect x="2" y="2" width="32" height="32" rx="3" fill="#141414" stroke="#FFFFFF" stroke-width="1"/><polygon points="2,20 34,9 34,34 2,34" fill="#C41C26"/><rect x="4" y="4" width="16" height="12" fill="#FFFFFF" transform="rotate(-5 12 10)"/><polygon points="20,3 33,6 31,17 18,14" fill="#141414" stroke="#FFFFFF" stroke-width="0.8"/><path d="M10 10h16l-10 16h11" fill="none" stroke="#141414" stroke-width="5.8" stroke-linecap="square" stroke-linejoin="miter"/><path d="M10 10h16l-10 16h11" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter"/></svg>`;
+const BRAND_ICON_SVG = `<svg viewBox="0 0 36 36" width="28" height="28" style="display:block;flex:none" aria-hidden="true"><rect x="2" y="2" width="32" height="32" rx="4" fill="#1B1714" stroke="#B8975A" stroke-width="1.2"/><polygon points="2,22 34,11 34,34 2,34" fill="#8E1B1B"/><path d="M10 11h16l-10 14h11" fill="none" stroke="#F3EDC8" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/></svg>`;
 
 function loginHtml({ configured, googleEnabled, passwordEnabled }) {
   return `<!DOCTYPE html>
@@ -29,7 +29,9 @@ function loginHtml({ configured, googleEnabled, passwordEnabled }) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ZINABAR Admin Sign In</title>
-<link rel="stylesheet" href="/fonts.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/styles/theme.css">
 <link rel="stylesheet" href="/src/admin/admin.css">
 </head>
@@ -63,8 +65,9 @@ function adminHtml(identity, initialTab = "analytics") {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ZINABAR Admin | ${esc(safeTab)}</title>
-<link rel="preload" href="/fonts/traditio.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/fonts.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/styles/theme.css">
 <link rel="stylesheet" href="/src/admin/admin.css">
 </head>

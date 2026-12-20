@@ -23,7 +23,7 @@ export function renderDrawersShell() {
 <dialog id="qvDialog" aria-label="Quick view"><div id="qvBody"></div></dialog>
 
 <div id="consentBar" class="consent-bar" hidden role="region" aria-label="Cookie and analytics consent">
-  <p><b>Privacy:</b> We use cookies &amp; anonymous analytics only if you accept. <a href="/#privacy" style="color:var(--footer-ink)" onclick="goHome('privacy',event)">Privacy policy</a>.</p>
+  <p><b>Privacy:</b> We use cookies &amp; anonymous analytics only if you accept. <a href="/privacy" style="color:var(--gold)" onclick="openPage('privacy',event)">Privacy policy</a>.</p>
   <div class="row" style="margin:0">
     <button type="button" class="consent-btn-alt" onclick="setConsent('essential')">Essential only</button>
     <button type="button" class="cta" onclick="setConsent('accepted')">Accept analytics</button>
@@ -268,7 +268,7 @@ export function openBag(opts = {}) {
         <div class="field"><label for="cpInput">Promo / Coupon code</label><div class="row" style="margin:0"><input id="cpInput" style="flex:1" placeholder="Enter coupon code" value="${esc(state.appliedCoupon?.code || "")}"><button type="button" onclick="applyCouponCode()">Apply</button></div><div class="card-meta" id="cpMsg"></div></div>
         <div class="field"><label for="co-pay">Payment</label><select id="co-pay" name="pay">${state.SETTINGS.codEnabled !== false ? `<option value="cod" ${state.bagDraft.pay === "cod" ? "selected" : ""}>Cash on delivery or pickup</option>` : ""}${state.ONLINE_PAY_ENABLED ? `<option value="online" ${state.bagDraft.pay === "online" ? "selected" : ""}>${state.PAYMENT_MODE === "live" ? "Pay online (UPI, Cards, NetBanking)" : "Pay online (Razorpay Test Mode)"}</option>` : (!state.SETTINGS.codEnabled ? '<option value="">No payment method active</option>' : "")}</select></div>
         <p id="sum"></p>
-        <button type="submit" class="cta" style="width:100%">Place order</button>
+        <button type="submit" id="coSubmitBtn" class="cta" style="width:100%">Place order</button>
         <p id="msg" class="red" role="status"></p>
       </form>`;
     }
@@ -313,35 +313,47 @@ export async function checkout(e) {
   if (!ok) { $("msg").textContent = "Please fix the highlighted fields."; firstBad?.focus(); return; }
   $("msg").textContent = "";
 
+  const submitBtn = $("coSubmitBtn");
+  const setBusy = (busy, label = "Place order") => {
+    if (submitBtn) { submitBtn.disabled = busy; submitBtn.textContent = label; }
+  };
+
   const place = async (pay, rzpMeta = {}) => {
-    const idToken = await state.fbUser.getIdToken();
-    const defAddr = (state.profileData?.addresses || []).find(a => a.isDefault);
-    const res = await fetch("/api/orders", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
-      body: JSON.stringify({
-        name: nm, phone: ph, email: em, shipIndex: i, address: ad, pay,
-        city: defAddr?.city || "", state: defAddr?.state || "",
-        couponCode: state.appliedCoupon?.code || "",
-        sid: state.sid,
-        analyticsConsent: getConsent() === "accepted",
-        razorpayPaymentId: rzpMeta.razorpay_payment_id || "",
-        razorpayOrderId: rzpMeta.razorpay_order_id || "",
-        razorpaySignature: rzpMeta.razorpay_signature || "",
-        lines: l.map(x => ({ id: x.p.id, s: x.s, c: x.c, n: x.n }))
-      })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) { $("msg").textContent = data.error || "Could not place order."; return; }
-    if (Array.isArray(data.items)) state.items = data.items;
-    state.orders.unshift(data.order);
-    state.bag = {};
-    state.appliedCoupon = null;
-    state.bagDraft = { ship: "0", nm: "", ph: "", em: "", ad: "", pay: "cod" };
-    saveState();
-    hooks.render?.();
-    scheduleProfileSync();
-    $("bagBody").innerHTML = `<h3>Order confirmed</h3><p>Order <b>#${data.order.no}</b> · ${esc(pay)}<br>Total: <b>${rs(data.order.total)}</b></p><button type="button" class="cta" onclick="bagDrawer.close();openAccountTab('orders')">Track in Orders</button>`;
+    setBusy(true, "Placing order...");
+    try {
+      const idToken = await state.fbUser.getIdToken();
+      const defAddr = (state.profileData?.addresses || []).find(a => a.isDefault);
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
+        body: JSON.stringify({
+          name: nm, phone: ph, email: em, shipIndex: i, address: ad, pay,
+          city: defAddr?.city || "", state: defAddr?.state || "",
+          couponCode: state.appliedCoupon?.code || "",
+          sid: state.sid,
+          analyticsConsent: getConsent() === "accepted",
+          razorpayPaymentId: rzpMeta.razorpay_payment_id || "",
+          razorpayOrderId: rzpMeta.razorpay_order_id || "",
+          razorpaySignature: rzpMeta.razorpay_signature || "",
+          lines: l.map(x => ({ id: x.p.id, s: x.s, c: x.c, n: x.n }))
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { $("msg").textContent = data.error || "Could not place order."; return; }
+      if (Array.isArray(data.items)) state.items = data.items;
+      state.orders.unshift(data.order);
+      state.bag = {};
+      state.appliedCoupon = null;
+      state.bagDraft = { ship: "0", nm: "", ph: "", em: "", ad: "", pay: "cod" };
+      saveState();
+      hooks.render?.();
+      scheduleProfileSync();
+      $("bagBody").innerHTML = `<h3>Order confirmed</h3><p>Order <b>#${data.order.no}</b> · ${esc(pay)}<br>Total: <b>${rs(data.order.total)}</b></p><button type="button" class="cta" onclick="bagDrawer.close();openAccountTab('orders')">Track in Orders</button>`;
+    } catch {
+      $("msg").textContent = "Network error placing order.";
+    } finally {
+      setBusy(false);
+    }
   };
 
   if (f.pay.value === "cod") return place("Cash on delivery or pickup");
@@ -351,6 +363,7 @@ export async function checkout(e) {
     return;
   }
 
+  setBusy(true, "Preparing payment...");
   const idToken = await state.fbUser.getIdToken();
   let rzpOrderId = "";
   let rzpAmount = amt * 100;
@@ -367,16 +380,19 @@ export async function checkout(e) {
     const d = await rOrd.json().catch(() => ({}));
     if (!rOrd.ok || !d.orderId) {
       $("msg").textContent = d.error || "Could not initialize online payment. Please try again.";
+      setBusy(false);
       return;
     }
     rzpOrderId = d.orderId;
     if (d.amount) rzpAmount = Number(d.amount);
   } catch {
     $("msg").textContent = "Network error starting online payment. Please try again.";
+    setBusy(false);
     return;
   }
+  setBusy(false);
 
-  const themeAccent = getComputedStyle(document.documentElement).getPropertyValue("--red").trim();
+  const themeAccent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
   $("bagDrawer")?.close();
   new window.Razorpay({
     key: state.RAZORPAY_KEY_ID,

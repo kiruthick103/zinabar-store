@@ -1,9 +1,14 @@
 /**
- * Announcement bar, sticky storefront header, search toggle, and profile dropdown menu.
+ * Slim announcement bar, sticky header with thin-line SVG icons, search toggle, and profile dropdown.
  */
 import { esc } from "/shared/format.js";
 import { $, findProduct, state } from "../lib/state.js";
 import { logoSvg } from "./logo.js";
+
+const ICON_SEARCH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
+const ICON_USER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.6 3.6-6 8-6s8 2.4 8 6"/></svg>`;
+const ICON_HEART = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7-4.6-9-8.8C1.5 8.5 3.6 5 7 5c2 0 3.7 1.1 5 2.8C13.3 6.1 15 5 17 5c3.4 0 5.5 3.5 4 6.7-2 4.2-9 8.8-9 8.8Z"/></svg>`;
+const ICON_BAG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>`;
 
 export function renderHeaderShell() {
   return `<div class="bar" id="annBar" aria-live="polite">
@@ -16,13 +21,13 @@ export function renderHeaderShell() {
       <input id="q" type="search" placeholder="Search tees, cargos, hoodies..." aria-label="Search products">
     </div>
     <div class="hd-actions">
-      <button type="button" class="icon-btn" id="mobSearchBtn" aria-label="Toggle search" aria-expanded="false" onclick="toggleMobSearch()">🔍</button>
+      <button type="button" class="icon-btn" id="mobSearchBtn" aria-label="Toggle search" aria-expanded="false" onclick="toggleMobSearch()">${ICON_SEARCH}</button>
       <div class="prof-wrap" id="profWrap">
-        <button type="button" class="icon-btn" id="authBtn" onclick="toggleProfMenu()" aria-haspopup="true" aria-expanded="false" aria-label="Account profile">👤</button>
+        <button type="button" class="icon-btn" id="authBtn" onclick="toggleProfMenu()" aria-haspopup="true" aria-expanded="false" aria-label="Account profile">${ICON_USER}</button>
         <div class="prof-menu" id="profMenu" hidden></div>
       </div>
-      <button type="button" class="icon-btn" onclick="showWish()" aria-label="Wishlist">♡ <span class="icon-count" id="wc">0</span></button>
-      <button type="button" class="icon-btn" onclick="openBag({trackCheckout:true})" aria-label="Shopping bag">🛍 <span class="icon-count red-dot" id="bc">0</span></button>
+      <button type="button" class="icon-btn" onclick="showWish()" aria-label="Wishlist">${ICON_HEART} <span class="icon-count" id="wc">0</span></button>
+      <button type="button" class="icon-btn" onclick="openBag({trackCheckout:true})" aria-label="Shopping bag">${ICON_BAG} <span class="icon-count red-dot" id="bc">0</span></button>
     </div>
   </div>
 </header>`;
@@ -34,7 +39,7 @@ export function renderProfMenu() {
   if (!btn || !menu) return;
   const wishCount = state.wish.filter(findProduct).length;
   if (!state.fbUser) {
-    btn.innerHTML = "👤";
+    btn.innerHTML = ICON_USER;
     btn.title = "Profile & Sign in";
     btn.onclick = () => toggleProfMenu();
     menu.innerHTML = `
@@ -46,7 +51,7 @@ export function renderProfMenu() {
   const pic = state.profileData?.photo || state.fbUser.photoURL;
   const first = (state.profileData?.name || state.fbUser.displayName || "Account").split(" ")[0];
   btn.title = first;
-  btn.innerHTML = `${pic ? `<img class="prof-av" src="${esc(pic)}" alt="${esc(first)} avatar">` : "👤"}`;
+  btn.innerHTML = `${pic ? `<img class="prof-av" src="${esc(pic)}" alt="${esc(first)} avatar">` : ICON_USER}`;
   btn.onclick = () => toggleProfMenu();
   menu.innerHTML = `
     ${state.isAdminUser ? '<button type="button" onclick="location.href=\'/admin/analytics\'"><b>Admin Analytics ↗</b></button>' : ""}
@@ -92,6 +97,6 @@ export function initAnnouncementTicker() {
       annIdx = (annIdx + 1) % list.length;
       el.textContent = list[annIdx];
       el.style.opacity = "1";
-    }, 200);
-  }, 4200);
+    }, 300);
+  }, 4800);
 }

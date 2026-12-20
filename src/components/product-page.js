@@ -1,12 +1,11 @@
 /**
- * Product detail page: zoomable gallery, size/color picker, size guide, specs, and customer reviews.
+ * Product detail page: zoomable gallery, size/color picker, size guide, delivery estimate,
+ * return rule, Product JSON-LD schema markup, and customer reviews.
  */
 import { CAT_IMG } from "/shared/catalog-meta.js";
 import { asset, esc, rs, titleCase } from "/shared/format.js";
 import { $, findProduct, firstColor, firstSize, offPct, state, totalStock, trackEvent } from "../lib/state.js";
 import { productCard } from "./product-card.js";
-
-const RETURNS_LINK = 'See our <a href="/#returns" onclick="goHome(\'returns\',event)">Return Policy</a> for full details.';
 
 export function currentProductId() {
   const pm = location.pathname.match(/^\/product\/([^/]+)/);
@@ -95,10 +94,63 @@ function sizeGuideHtml(pOrCat) {
   return `<table><tr><th>Size</th><th>S</th><th>M</th><th>L</th><th>XL</th></tr><tr><th>Chest (in)</th><td>38–40</td><td>40–42</td><td>42–44</td><td>44–46</td></tr></table><p>Oversized surplus cuts are intentionally relaxed.</p>`;
 }
 
+export function updateProductSchema(p, reviews = []) {
+  let script = document.getElementById("ldJson");
+  if (!script) {
+    script = document.createElement("script");
+    script.id = "ldJson";
+    script.type = "application/ld+json";
+    document.head.appendChild(script);
+  }
+  if (!p) {
+    script.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: state.SETTINGS.storeName || "ZINABAR",
+      url: location.origin + "/"
+    });
+    return;
+  }
+  const soldOut = totalStock(p) === 0;
+  const imgUrls = (p.imgs || []).map(u => {
+    const a = asset(u);
+    return a.startsWith("http") ? a : location.origin + a;
+  });
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: p.name,
+    description: p.desc || `${p.cat} surplus drop from ${state.SETTINGS.storeName || "ZINABAR"}`,
+    sku: p.sku || String(p.id),
+    brand: { "@type": "Brand", name: p.brand || state.SETTINGS.storeName || "ZINABAR" },
+    image: imgUrls.length ? imgUrls : [location.origin + "/collections/hero.jpg"],
+    offers: {
+      "@type": "Offer",
+      url: location.origin + "/product/" + p.id,
+      priceCurrency: "INR",
+      price: String(p.price),
+      availability: soldOut ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+      itemCondition: "https://schema.org/NewCondition"
+    }
+  };
+  if (reviews.length) {
+    const avg = Math.round((reviews.reduce((a, r) => a + Number(r.rating || 0), 0) / reviews.length) * 10) / 10;
+    schema.aggregateRating = {
+      "@type": "AggregateRating",
+      ratingValue: String(avg),
+      reviewCount: String(reviews.length)
+    };
+  }
+  script.textContent = JSON.stringify(schema);
+}
+
 export function renderProductReviews(pid) {
   const boxEl = $("revSection");
   if (!boxEl) return;
   const list = state.productReviewsCache[String(pid)] || [];
+  const p = findProduct(pid);
+  if (p) updateProductSchema(p, list);
+
   const sum = list.length
     ? { count: list.length, average: Math.round((list.reduce((a, r) => a + r.rating, 0) / list.length) * 10) / 10 }
     : { count: 0, average: 0 };
@@ -128,10 +180,10 @@ export function renderProductReviews(pid) {
     <h2>Customer Reviews</h2>
     <div class="rev-grid">
       <div>
-        ${sum.count ? `<div style="font-size:28px;font-weight:900">★ ${sum.average} <span style="font-size:15px;font-weight:400;color:var(--muted)">out of 5 (${sum.count} review${sum.count === 1 ? "" : "s"})</span></div><div class="rev-bars">${bars}</div>` : ""}
+        ${sum.count ? `<div style="font-size:26px;font-weight:600">★ ${sum.average} <span style="font-size:15px;font-weight:400;color:var(--muted)">out of 5 (${sum.count} review${sum.count === 1 ? "" : "s"})</span></div><div class="rev-bars">${bars}</div>` : ""}
         ${revItems}
       </div>
-      <div class="soft" style="padding:20px;border-radius:var(--rad-sm)">
+      <div class="rev-form-box">
         <h3>Write a Review</h3>
         <form onsubmit="submitReview(event,${pid})" novalidate>
           <div class="field"><label>Rating</label><div class="star-pick" role="group" aria-label="Star rating">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="star-btn ${n <= state.revRating ? "on" : ""}" onclick="setRevRating(${n})" aria-label="${n} stars">★</button>`).join("")}</div></div>
@@ -139,8 +191,8 @@ export function renderProductReviews(pid) {
           <div class="field"><label for="rv-fit">How did it fit?</label><select id="rv-fit" name="fit"><option value="">Prefer not to say</option><option>Runs small</option><option>True to size</option><option>Runs large</option></select></div>
           <div class="field"><label for="rv-ti">Headline</label><input id="rv-ti" name="title" placeholder="e.g. Heavy cotton, great boxy cut"></div>
           <div class="field"><label for="rv-cm">Review</label><textarea id="rv-cm" name="comment" rows="3" required placeholder="Share details on fabric, colour, and sizing..."></textarea></div>
-          <button type="submit" class="cta" style="width:100%">Submit review</button>
-          <p id="rvMsg" class="red" role="status"></p>
+          <button type="submit" id="rvSubmitBtn" class="cta" style="width:100%">Submit review</button>
+          <p id="rvMsg" class="err" role="status"></p>
         </form>
       </div>
     </div>
@@ -161,10 +213,12 @@ export async function loadProductReviews(pid) {
 export async function submitReview(e, pid) {
   e.preventDefault();
   const f = e.target.elements;
+  const btn = $("rvSubmitBtn");
   const authorName = f.authorName.value.trim();
   const comment = f.comment.value.trim();
   if (authorName.length < 2) { $("rvMsg").textContent = "Enter your name (at least 2 characters)."; return; }
   if (comment.length < 5) { $("rvMsg").textContent = "Write at least 5 characters."; return; }
+  if (btn) btn.disabled = true;
   $("rvMsg").textContent = "Posting review...";
   const headers = { "Content-Type": "application/json" };
   if (state.fbUser) {
@@ -182,11 +236,12 @@ export async function submitReview(e, pid) {
     renderProductReviews(pid);
   } catch {
     $("rvMsg").textContent = "Network error posting review.";
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 
 export function renderProductDetail(p) {
-  document.title = `${p.name} — ${rs(p.price)} | ZINABAR`;
   if (state.pCurId !== p.id) {
     state.pCurId = p.id;
     state.pImgIdx = 0;
@@ -203,9 +258,14 @@ export function renderProductDetail(p) {
   const sameCat = state.items.filter(x => x.id !== p.id && x.cat === p.cat);
   const sameAud = state.items.filter(x => x.id !== p.id && x.cat !== p.cat && (x.audience === p.audience || x.audience === "Unisex"));
   const rel = [...sameCat, ...sameAud].slice(0, 4);
-  const soldOut = totalStock(p) === 0;
+  const qtyTotal = totalStock(p);
+  const soldOut = qtyTotal === 0;
   const saveRs = Math.max(0, p.mrp - p.price);
   const imgs = (p.imgs && p.imgs.length ? p.imgs : [fb]).map(asset);
+  const retDays = Number(state.SETTINGS.returnWindowDays || 7);
+  const freeMin = Number(state.SETTINGS.freeShipMin ?? 1999);
+  const stdShip = state.SHIP[0] || ["Standard delivery, 4 to 6 days", 79];
+
   const szHtml = Object.entries(p.sizes || {}).map(([s, n]) =>
     `<button type="button" class="sz-btn" role="radio" data-sz="${esc(s)}" aria-checked="${s === state.pSize}" ${n > 0 ? "" : "disabled"} onclick="pickSize(${p.id},this.dataset.sz)">${esc(s)}</button>`
   ).join("");
@@ -229,19 +289,19 @@ export function renderProductDetail(p) {
           ${p.subcat ? ` / <button type="button" data-cat="${esc(p.cat)}" data-sub="${esc(p.subcat)}" onclick="browse({cat:this.dataset.cat,sub:this.dataset.sub})">${esc(p.subcat)}</button>` : ""}
           / <span>${esc(p.name)}</span>
         </div>
-        <button type="button" onclick="copyProductLink()" style="padding:5px 10px;min-height:32px;font-size:12px">Copy link</button>
+        <button type="button" onclick="copyProductLink()" style="padding:5px 12px;min-height:34px;font-size:13px">Copy link</button>
       </div>
       <div id="shareMsg" class="card-meta" aria-live="polite"></div>
       <div class="row" style="margin:4px 0">
         ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ""}
-        ${(!soldOut && totalStock(p) <= (p.lowStockThreshold ?? 3)) ? `<span class="badge low">Low stock</span>` : ""}
+        ${(!soldOut && qtyTotal <= (p.lowStockThreshold ?? 3)) ? `<span class="badge low">Low stock (${qtyTotal} left)</span>` : ""}
       </div>
-      <h2>${esc(titleCase(p.name))}</h2>
+      <div class="p-title-plain">${esc(titleCase(p.name))}</div>
       <div class="card-meta" id="pRatingHead" style="margin-bottom:8px"></div>
-      <div class="card-price"><b>${rs(p.price)}</b><s>${rs(p.mrp)}</s>${offPct(p) > 0 ? `<span class="red">${offPct(p)}% off (Save ${rs(saveRs)})</span>` : ""}</div>
-      <div class="card-meta">${esc(p.taxNote || "Inclusive of all taxes")} · <span class="red" id="pStock">${soldOut ? "Sold out" : (!soldOut && totalStock(p) <= (p.lowStockThreshold ?? 3) ? "Low stock" : "In stock")}</span></div>
-      ${colHtml ? `<div class="card-meta" style="margin-top:10px">Colour: <b id="pColName">${esc(state.pColor)}</b></div><div class="swatches">${colHtml}</div>` : ""}
-      <div class="card-meta" style="margin-top:10px">Select size</div>
+      <div class="card-price" style="font-size:18px"><b>${rs(p.price)}</b><s>${rs(p.mrp)}</s>${offPct(p) > 0 ? `<span class="card-disc">${offPct(p)}% off (Save ${rs(saveRs)})</span>` : ""}</div>
+      <div class="card-meta">${esc(p.taxNote || "Inclusive of all taxes")} · <span class="card-disc" id="pStock">${soldOut ? "Sold out" : `${qtyTotal} in stock`}</span></div>
+      ${colHtml ? `<div class="card-meta" style="margin-top:12px">Colour: <b id="pColName">${esc(state.pColor)}</b></div><div class="swatches">${colHtml}</div>` : ""}
+      <div class="card-meta" style="margin-top:12px">Select size</div>
       <div class="sz-grid" role="radiogroup" aria-label="Select size">${szHtml}</div>
       <input type="hidden" id="ps" value="${esc(state.pSize)}">
       <div class="row">
@@ -254,16 +314,18 @@ export function renderProductDetail(p) {
         ${p.fit ? `<div><b>Fit</b>${esc(p.fit)}</div>` : ""}
         ${p.fabric ? `<div><b>Fabric</b>${esc(p.fabric)}</div>` : ""}
         ${p.sku ? `<div><b>SKU</b>${esc(p.sku)}</div>` : ""}
+        <div><b>Estimated Delivery</b>${esc(stdShip[0])} (${p.price >= freeMin ? "Free" : rs(stdShip[1])})</div>
+        <div><b>Returns</b>${retDays}-day return &amp; exchange</div>
       </div>
       <div class="p-meta">
         <details open><summary>Fabric &amp; care</summary><p>${esc(p.fabric || "Not listed yet.")}</p>${p.care ? `<p>${esc(p.care)}</p>` : ""}</details>
-        <details><summary>Size guide</summary>${sizeGuideHtml(p)}</details>
-        <details><summary>Delivery (Free standard above ${rs(state.SETTINGS.freeShipMin || 1999)})</summary>${state.SHIP.map(x => `<p>${x[0]}: ${x[1] ? rs(x[1]) : "Free"}</p>`).join("")}</details>
-        <details><summary>Returns &amp; exchanges</summary><p>${RETURNS_LINK}</p></details>
+        <details><summary>Size guide &amp; measurements</summary>${sizeGuideHtml(p)}</details>
+        <details><summary>Delivery (Free standard above ${rs(freeMin)})</summary>${state.SHIP.map(x => `<p>${esc(x[0])}: ${x[1] ? rs(x[1]) : "Free"}</p>`).join("")}</details>
+        <details><summary>Returns &amp; exchanges (${retDays} days)</summary><p>Eligible within ${retDays} days of delivery for unused items with tags intact. See <a href="/returns" onclick="openPage('returns',event)">Return Policy</a>.</p></details>
       </div>
     </div>
   </section>
   <section id="revSection"></section>
-  ${rel.length ? `<section class="soft"><h2>You may also like</h2><div class="grid">${rel.map(productCard).join("")}</div></section>` : ""}`;
+  ${rel.length ? `<section style="margin-top:40px"><h2>You may also like</h2><div class="grid">${rel.map(productCard).join("")}</div></section>` : ""}`;
   renderProductReviews(p.id);
 }

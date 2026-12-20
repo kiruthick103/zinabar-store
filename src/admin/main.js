@@ -97,8 +97,10 @@ function renderTrendChart() {
   const rev = series.map(x => x.revenue);
   const ord = series.map(x => x.orders);
   const css = getComputedStyle(document.documentElement);
-  const accentCol = css.getPropertyValue("--red").trim() || "#C41C26";
-  const inkCol = css.getPropertyValue("--ink").trim() || "#141414";
+  const accentCol = css.getPropertyValue("--accent").trim() || "#8E1B1B";
+  const goldCol = css.getPropertyValue("--gold").trim() || "#B8975A";
+  const mutedCol = css.getPropertyValue("--muted").trim() || "#B9B08A";
+  const lineCol = css.getPropertyValue("--line").trim() || "rgba(184,151,90,0.24)";
   if (trendChart) trendChart.destroy();
   trendChart = new window.Chart($("chTrend"), {
     type: "line",
@@ -106,15 +108,17 @@ function renderTrendChart() {
       labels,
       datasets: [
         { label: "Revenue (₹)", data: rev, borderColor: accentCol, tension: 0.25, yAxisID: "y" },
-        { label: "Orders", data: ord, borderColor: inkCol, tension: 0.25, yAxisID: "y1" }
+        { label: "Orders", data: ord, borderColor: goldCol, tension: 0.25, yAxisID: "y1" }
       ]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: mutedCol } } },
       scales: {
-        y: { type: "linear", position: "left", beginAtZero: true },
-        y1: { type: "linear", position: "right", beginAtZero: true, grid: { drawOnChartArea: false } }
+        x: { ticks: { color: mutedCol }, grid: { color: lineCol } },
+        y: { type: "linear", position: "left", beginAtZero: true, ticks: { color: mutedCol }, grid: { color: lineCol } },
+        y1: { type: "linear", position: "right", beginAtZero: true, ticks: { color: mutedCol }, grid: { drawOnChartArea: false } }
       }
     }
   });

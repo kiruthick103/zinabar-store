@@ -18,7 +18,8 @@ export const GET = withApiHandler(async request => {
   if (sp.get("sitemap") === "1") {
     const origin = new URL(request.url).origin;
     const today = new Date().toISOString().slice(0, 10);
-    const urls = [{ loc: `${origin}/`, lastmod: today }];
+    const staticPaths = ["/", "/about", "/contact", "/faq", "/track-order", "/shipping", "/returns", "/privacy", "/terms"];
+    const urls = staticPaths.map(p => ({ loc: `${origin}${p}`, lastmod: today }));
     const activeCats = [...new Set(items.map(p => p.cat))];
     for (const c of activeCats) {
       urls.push({ loc: `${origin}/shop/${slugify(c)}`, lastmod: today });

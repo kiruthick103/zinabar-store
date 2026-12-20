@@ -205,21 +205,19 @@ export function renderCatalogGrid(newest) {
     (chipDefs.length ? '<button type="button" onclick="browse({})">Clear all</button>' : "");
 
   const catItems = c ? state.items.filter(p => p.cat === c) : state.items;
+  if (!state.catalogLoaded) {
+    return;
+  }
   if (!list.length && (state.items.length === 0 || catItems.length === 0)) {
-    const heading = c ? `${c} — New drop coming soon` : "New drop coming soon";
+    const heading = c ? `${c} — Coming soon` : "New drop arriving soon";
     $("grid").innerHTML = `<div class="empty">
       <h3>${esc(heading)}</h3>
-      <p>No live products in this section yet. Join Drop Alerts to get notified as soon as pieces are published.</p>
-      <form class="nl-form" style="max-width:400px;margin:12px auto 0" onsubmit="sendInlineDropAlert(event)" novalidate>
-        <input type="email" name="email" required placeholder="Enter your email for drop alerts" aria-label="Email for drop alerts">
-        <button type="submit" class="cta">Notify me</button>
-      </form>
-      <p id="emptyNlMsg" class="card-meta" style="margin-top:8px" role="status"></p>
-      ${state.items.length > 0 ? '<button type="button" class="pill-btn" style="margin-top:10px" onclick="browse({})">Browse all styles</button>' : ""}
+      <p class="card-meta">No published pieces in this collection yet. Check back soon or join Drop Alerts below.</p>
+      ${state.items.length > 0 ? '<button type="button" class="pill-btn" style="margin-top:8px" onclick="browse({})">Browse all styles</button>' : ""}
     </div>`;
   } else {
     $("grid").innerHTML = list.map(productCard).join("") ||
-      `<div class="empty"><h3>No matching styles</h3><p>Nothing matches your selected filters. Reset filters to explore all ${state.items.length} styles.</p><button type="button" class="cta" onclick="browse({})">Clear all filters</button></div>`;
+      `<div class="empty"><h3>No matching styles</h3><p class="card-meta">Try adjusting or clearing your filters.</p><button type="button" class="cta" onclick="browse({})">Clear filters</button></div>`;
   }
 
   const fcBox = document.querySelector(".filter-controls");

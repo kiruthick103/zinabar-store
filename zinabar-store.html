@@ -6,8 +6,8 @@
 <title>ZINABAR | Last season’s best. At surplus prices.</title>
 <meta name="description" content="Modern Indian streetwear surplus store. Shop end-of-line &amp; overstock tees, hoodies, cargos, jackets, footwear &amp; more. Free standard delivery above ₹1,999.">
 <link rel="canonical" href="https://zinabar-store.vercel.app/">
-<meta name="theme-color" content="#141414">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23141414'/%3E%3Cpolygon points='0,36 64,16 64,64 0,64' fill='%23C41C26'/%3E%3Crect x='6' y='6' width='30' height='22' fill='%23FFFFFF' transform='rotate(-4 21 17)'/%3E%3Cpolygon points='38,8 58,12 54,32 34,28' fill='%23141414' stroke='%23FFFFFF' stroke-width='1.5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFFFF' stroke='%23141414' stroke-width='2.5' paint-order='stroke' font-family='system-ui,sans-serif' font-weight='800' font-size='38'%3EZ%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#12100E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2312100E' stroke='%23B8975A' stroke-width='2'/%3E%3Cpolygon points='0,36 64,16 64,64 0,64' fill='%238E1B1B'/%3E%3Cpath d='M20 20h24L20 44h24' fill='none' stroke='%23F3EDC8' stroke-width='6' stroke-linecap='square'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ZINABAR">
 <meta property="og:locale" content="en_IN">
@@ -25,6 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="/fonts/the-cathedral.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/traditio.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/collections/hero.jpg" as="image" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/fonts.css">
 <link rel="stylesheet" href="/src/styles/theme.css">
@@ -52,22 +53,6 @@
       <button type="button" class="cat-scroll-arrow" aria-label="Scroll categories left" onclick="scrollCats(-1)">‹</button>
       <div class="cat-circles" id="catCircles"></div>
       <button type="button" class="cat-scroll-arrow" aria-label="Scroll categories right" onclick="scrollCats(1)">›</button>
-    </div>
-  </section>
-
-  <section class="home-sec" id="promoBannersSec" hidden style="padding-top:0;padding-bottom:0"></section>
-
-  <section class="home-sec quick-sec" id="quick-collections" aria-label="Featured collections">
-    <div class="quick-row" id="quickBtns"></div>
-    <div class="quick-panel" id="quickPanel" hidden>
-      <div class="sec-head">
-        <h2 id="quickPanelTitle">New arrivals</h2>
-        <div class="row" style="margin:0;gap:12px;align-items:center">
-          <button type="button" class="link-btn" id="quickViewAllBtn">View in catalog</button>
-          <button type="button" class="pill-btn" style="min-height:36px;padding:4px 12px;font-size:13px" onclick="toggleQuick('')">Close ×</button>
-        </div>
-      </div>
-      <div class="grid" id="quickPanelGrid"></div>
     </div>
   </section>
 

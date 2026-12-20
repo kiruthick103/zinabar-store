@@ -1,5 +1,5 @@
 /**
- * Footer component, drop-alert newsletter forms, and settings UI synchronization.
+ * Footer component with clean page URLs, conditional social/shop links, and drop alerts.
  */
 import { esc, rs } from "/shared/format.js";
 import { isValidEmail } from "/shared/validation.js";
@@ -14,7 +14,7 @@ export function renderFooterShell() {
     <div class="ft-top">
       <div>
         <span id="ftBrand" style="display:inline-flex;align-items:center;gap:8px" aria-label="ZINABAR">${logoSvg()}</span>
-        <p id="ftTagline" style="color:var(--footer-muted);margin:6px 0 0;font-size:14px">Last season’s best. At surplus prices.</p>
+        <p id="ftTagline" style="color:var(--footer-muted);margin:8px 0 0;font-size:15px">Last season’s best. At surplus prices.</p>
       </div>
       <div>
         <label for="nlEmail" style="font-size:14px;font-weight:600;display:block">Drop alerts</label>
@@ -37,19 +37,20 @@ export function renderFooterShell() {
       <details class="ft-acc">
         <summary>Support</summary>
         <div class="ft-links">
-          <a href="/#contact" onclick="goHome('contact',event)">Contact</a>
-          <a href="/#faq" onclick="goHome('faq',event)">FAQ</a>
-          <a href="/#track" onclick="goHome('track',event)">Track order</a>
-          <a href="/#shipping" onclick="goHome('shipping',event)">Shipping</a>
-          <a href="/#returns" onclick="goHome('returns',event)">Returns</a>
+          <a href="/about" onclick="openPage('about',event)">About</a>
+          <a href="/contact" onclick="openPage('contact',event)">Contact</a>
+          <a href="/faq" onclick="openPage('faq',event)">FAQ</a>
+          <a href="/track-order" onclick="openPage('track-order',event)">Track order</a>
+          <a href="/shipping" onclick="openPage('shipping',event)">Shipping</a>
+          <a href="/returns" onclick="openPage('returns',event)">Returns</a>
         </div>
       </details>
 
       <details class="ft-acc">
         <summary>Legal</summary>
         <div class="ft-links">
-          <a href="/#privacy" onclick="goHome('privacy',event)">Privacy policy</a>
-          <a href="/#terms" onclick="goHome('terms',event)">Terms of service</a>
+          <a href="/privacy" onclick="openPage('privacy',event)">Privacy policy</a>
+          <a href="/terms" onclick="openPage('terms',event)">Terms of service</a>
           <button type="button" onclick="showConsentBanner()">Cookie preferences</button>
         </div>
       </details>
@@ -68,7 +69,7 @@ export function renderFooterShell() {
 </footer>`;
 }
 
-export function applySettingsToUi(renderPromoBannersFn) {
+export function applySettingsToUi() {
   const s = state.SETTINGS;
   if ($("ftBrand")) {
     const nm = s.storeName || "ZINABAR";
@@ -83,13 +84,12 @@ export function applySettingsToUi(renderPromoBannersFn) {
     : (Number(s.freeShipMin) > 0 ? [`Free standard delivery above ${rs(s.freeShipMin)} across India.`] : []);
   if ($("annBar")) $("annBar").hidden = anns.length === 0;
   if ($("annText") && anns.length) $("annText").textContent = anns[0];
-  renderPromoBannersFn?.();
 
   const socials = [
     ["Instagram", s.instagramUrl],
     ["X / Twitter", s.xUrl],
     ["YouTube", s.youtubeUrl]
-  ].filter(([, url]) => Boolean(url));
+  ].filter(([, url]) => Boolean(String(url || "").trim()));
   if ($("ftSocialAcc")) $("ftSocialAcc").hidden = socials.length === 0;
   if ($("ftSocialLinks")) {
     $("ftSocialLinks").innerHTML = socials.map(([label, url]) =>
@@ -97,14 +97,14 @@ export function applySettingsToUi(renderPromoBannersFn) {
     ).join("");
   }
 
-  const hasNew = state.items.some(p => p.drop || state.items.length > 0);
+  const hasNew = state.items.some(p => p.drop);
   const hasDeals = state.items.some(p => offPct(p) > 0);
   const hasU999 = state.items.some(p => p.price < 999);
   const audLinks = ["Men", "Women", "Kids"].filter(av => state.items.some(p => matchAud(p, av)));
   if ($("ftShopLinks")) {
     $("ftShopLinks").innerHTML = [
-      hasNew ? '<a href="/#quick-collections" onclick="event.preventDefault();toggleQuick(\'new\');scrollToEl(\'quick-collections\')">New arrivals</a>' : "",
-      hasDeals ? '<a href="/#quick-collections" onclick="event.preventDefault();toggleQuick(\'deals\');scrollToEl(\'quick-collections\')">Deals</a>' : "",
+      hasNew ? '<button type="button" onclick="browse({drop:true,sort:\'new\'})">New drops</button>' : "",
+      hasDeals ? '<button type="button" onclick="browse({sort:\'off\'})">Deals</button>' : "",
       hasU999 ? '<button type="button" onclick="browse({max:999})">Under ₹999</button>' : "",
       ...audLinks.map(av => `<button type="button" onclick="browse({aud:'${av}'})">${av}</button>`),
       '<button type="button" onclick="browse({})">All styles</button>'

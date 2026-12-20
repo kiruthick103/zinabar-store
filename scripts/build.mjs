@@ -60,10 +60,20 @@ if (errors.length) {
   process.exit(1);
 }
 
-// 6. Emit production manifest in dist/ (gitignored)
+// 6. Populate public/ output directory with strictly public static assets (excluding api/, lib/, supabase/, backup/, scripts/)
+fs.rmSync("public", { recursive: true, force: true });
+fs.mkdirSync("public", { recursive: true });
+for (const file of ["zinabar-store.html", "robots.txt"]) {
+  fs.copyFileSync(file, path.join("public", file));
+}
+for (const dir of ["assets", "collections", "data", "shared", "src"]) {
+  fs.cpSync(dir, path.join("public", dir), { recursive: true });
+}
+
 fs.mkdirSync("dist", { recursive: true });
 const manifest = {
   builtAt: new Date().toISOString(),
+  outputDir: "public",
   entryHtml: "zinabar-store.html",
   rewritesCount: (vercel.rewrites || []).length,
   headersCount: (vercel.headers || []).length,

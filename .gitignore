@@ -2,6 +2,7 @@ node_modules/
 *.zip
 products/
 dist/
+public/
 .env
 .env.*
 !.env.example

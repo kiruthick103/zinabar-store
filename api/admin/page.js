@@ -38,7 +38,8 @@ function loginHtml({ configured, googleEnabled, passwordEnabled }) {
 </head>
 <body class="adm-login-body">
 <main class="adm-login-box">
-  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">${BRAND_ICON_SVG}<h1>ZINABAR Admin</h1></div>
+  <div style="text-align:center;margin-bottom:14px"><img src="/brand/zinabar-logo.png" height="108" alt="ZINABAR — Surplus · Streetwear · India" style="height:108px;width:auto;display:block;margin:0 auto"></div>
+  <h1 style="text-align:center;margin:0 0 8px">Admin Sign In</h1>
   <p style="margin:0 0 12px;color:var(--muted)">Admin-role sign-in required. Redirects to <b>/admin/analytics</b>.</p>
   ${!configured ? `<p class="err">Server authentication is not configured. Set <code>SUPABASE_URL</code>, <code>SUPABASE_ANON_KEY</code>, and <code>ADMIN_EMAIL</code> in Vercel.</p>` : `
     ${googleEnabled ? `<button type="button" id="gBtn" class="google">Sign in with Admin Google Account</button>` : ""}

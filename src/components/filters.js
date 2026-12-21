@@ -214,13 +214,14 @@ export function renderCatalogGrid(newest) {
   if (!list.length && (state.items.length === 0 || catItems.length === 0)) {
     const heading = c ? `${c} — Coming soon` : "New drop arriving soon";
     $("grid").innerHTML = `<div class="empty">
+      <img src="/brand/zinabar-icon.png" width="48" height="48" alt="ZINABAR" style="border-radius:10px;display:block;margin:0 auto 12px" loading="lazy">
       <h3>${esc(heading)}</h3>
       <p class="card-meta">No published pieces in this collection yet. Check back soon or join Drop Alerts below.</p>
       ${state.items.length > 0 ? '<button type="button" class="pill-btn" style="margin-top:8px" onclick="browse({})">Browse all styles</button>' : ""}
     </div>`;
   } else {
     $("grid").innerHTML = list.map(productCard).join("") ||
-      `<div class="empty"><h3>No matching styles</h3><p class="card-meta">Try adjusting or clearing your filters.</p><button type="button" class="cta" onclick="browse({})">Clear filters</button></div>`;
+      `<div class="empty"><img src="/brand/zinabar-icon.png" width="48" height="48" alt="ZINABAR" style="border-radius:10px;display:block;margin:0 auto 12px" loading="lazy"><h3>No matching styles</h3><p class="card-meta">Try adjusting or clearing your filters.</p><button type="button" class="cta" onclick="browse({})">Clear filters</button></div>`;
   }
 
   const fcBox = document.querySelector(".filter-controls");

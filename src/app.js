@@ -194,7 +194,7 @@ function route() {
       canonicalPath: path,
       noindex: true
     });
-    $("page").innerHTML = `<section class="page"><div class="empty"><h2>Page not found</h2><p class="card-meta">We couldn’t find <code>${esc(path)}</code>. Explore our current catalog or return home.</p><div class="row" style="justify-content:center;margin-top:16px"><button type="button" class="cta" onclick="goHome('')">Back to Home</button><a href="/contact" class="pill-btn" style="text-decoration:none;display:inline-flex;align-items:center" onclick="openPage('contact',event)">Contact Support</a></div></div></section>`;
+    $("page").innerHTML = `<section class="page"><div class="empty"><img src="/brand/zinabar-icon.png" width="48" height="48" alt="ZINABAR" style="border-radius:10px;display:block;margin:0 auto 12px" loading="lazy"><h2>Page not found</h2><p class="card-meta">We couldn’t find <code>${esc(path)}</code>. Explore our current catalog or return home.</p><div class="row" style="justify-content:center;margin-top:16px"><button type="button" class="cta" onclick="goHome('')">Back to Home</button><a href="/contact" class="pill-btn" style="text-decoration:none;display:inline-flex;align-items:center" onclick="openPage('contact',event)">Contact Support</a></div></div></section>`;
     return;
   }
 
@@ -212,7 +212,7 @@ function route() {
         canonicalPath: path,
         noindex: true
       });
-      $("product").innerHTML = `<section class="page"><div class="empty"><h2>Product not found</h2><p class="card-meta">This item may have sold out or been removed.</p><button type="button" class="cta" onclick="goHome('')">Browse all styles</button></div></section>`;
+      $("product").innerHTML = `<section class="page"><div class="empty"><img src="/brand/zinabar-icon.png" width="48" height="48" alt="ZINABAR" style="border-radius:10px;display:block;margin:0 auto 12px" loading="lazy"><h2>Product not found</h2><p class="card-meta">This item may have sold out or been removed.</p><button type="button" class="cta" onclick="goHome('')">Browse all styles</button></div></section>`;
       return;
     }
     updateProductSchema(null);
@@ -288,7 +288,7 @@ async function bootCatalog() {
       buildNav();
       applySettingsToUi();
     }
-  } catch {}
+  } catch { }
   state.catalogLoaded = true;
   parseShopPath(browse);
   render();

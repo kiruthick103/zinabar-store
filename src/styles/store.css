@@ -319,11 +319,25 @@ main#home {
 }
 
 .slide.active {
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 28px;
 }
 
 .slide-body {
-  max-width: 980px;
+  max-width: 720px;
+  flex: 1 1 320px;
+}
+
+.hero-emblem-img {
+  width: clamp(160px, 22vw, 260px);
+  height: auto;
+  display: block;
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: 8px;
 }
 
 .slide-body h1 {

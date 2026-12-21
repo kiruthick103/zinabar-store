@@ -184,6 +184,11 @@ function adminHtml(identity, initialTab = "analytics") {
           <table><thead><tr><th>State</th><th>Orders</th><th>Revenue</th></tr></thead><tbody id="anStates"></tbody></table>
         </div>
       </section>
+      <section class="card-panel">
+        <h2>Intro Page Funnel</h2>
+        <div class="chart-wrap sm" style="margin-bottom:12px"><canvas id="chIntroFunnel"></canvas></div>
+        <div id="anIntroFunnel"></div>
+      </section>
     </div>
   </section>
 

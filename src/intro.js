@@ -1,16 +1,32 @@
 /**
  * ZINABAR editorial intro page controller.
- * Loads admin-editable intro settings & live published products from /api/products,
- * hides empty mood tiles, wires drop alert newsletter, and tracks consent-gated events.
+ * - Lookbook renders ONLY when >= 3 real photos exist (hidden otherwise).
+ * - Shop by mood hides tiles with 0 published products.
+ * - Trust strip, footer contact & social icons come strictly from admin settings.
+ * - Drop signup supports double opt-in & clear error/success messages.
+ * - Analytics fires ONLY after cookie consent is accepted.
  */
 import { DEFAULT_INTRO } from "/shared/catalog-meta.js";
-import { asset, esc } from "/shared/format.js";
+import { asset, esc, rs } from "/shared/format.js";
 import { isValidEmail } from "/shared/validation.js";
 
 const $ = id => document.getElementById(id);
 
+const SOCIAL_ICONS = {
+  instagram: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>`,
+  x: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>`,
+  youtube: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z" fill="currentColor" stroke="none"/></svg>`
+};
+
 function getConsent() {
   try { return localStorage.getItem("zn_consent") || ""; } catch { return ""; }
+}
+
+function setConsent(val) {
+  try { localStorage.setItem("zn_consent", val); } catch {}
+  const bar = $("introConsent");
+  if (bar) bar.hidden = true;
+  if (val === "accepted") trackIntro("intro_view");
 }
 
 function getSid() {
@@ -26,18 +42,18 @@ function getSid() {
   }
 }
 
-function trackIntro(type) {
+function trackIntro(type, extra = {}) {
   if (getConsent() !== "accepted") return;
   try {
     const payload = JSON.stringify({
       type,
       sid: getSid(),
       page: "/",
-      consent: true
+      consent: true,
+      ...extra
     });
     if (navigator.sendBeacon) {
-      const blob = new Blob([payload], { type: "application/json" });
-      navigator.sendBeacon("/api/track", blob);
+      navigator.sendBeacon("/api/track", new Blob([payload], { type: "application/json" }));
     } else {
       fetch("/api/track", {
         method: "POST",
@@ -49,44 +65,104 @@ function trackIntro(type) {
   } catch {}
 }
 
-function markIntroSeen() {
-  if (getConsent() === "declined") return;
-  try {
-    localStorage.setItem("zn_intro_seen", "1");
-    document.cookie = "zn_intro_seen=1; path=/; max-age=2592000; SameSite=Lax";
-  } catch {}
+function bindConsentUi() {
+  const bar = $("introConsent");
+  const prefBtn = $("cookiePrefBtn");
+  if (prefBtn && bar) {
+    prefBtn.addEventListener("click", () => { bar.hidden = false; });
+  }
+  $("consentAccept")?.addEventListener("click", () => setConsent("accepted"));
+  $("consentEssential")?.addEventListener("click", () => setConsent("essential"));
+  if (!getConsent() && bar) bar.hidden = false;
 }
 
-function bindEnterLinks() {
-  ["introEnterTop", "introEnterBottom", "introSkip"].forEach(id => {
-    const el = $(id);
-    if (!el) return;
-    el.addEventListener("click", () => {
-      markIntroSeen();
-      if (id !== "introSkip") trackIntro("intro_enter");
-    });
+function bindActionTracking() {
+  ["introEnterTop", "introEnterBottom"].forEach(id => {
+    $(id)?.addEventListener("click", () => trackIntro("intro_enter"));
   });
+  $("introSkip")?.addEventListener("click", () => trackIntro("intro_skip"));
+}
+
+function renderTrustStrip(settings = {}) {
+  const sec = $("trustStrip");
+  const host = $("trustItems");
+  if (!sec || !host) return;
+  const items = [];
+  if (Number.isFinite(Number(settings.freeShipMin)) && Number(settings.freeShipMin) > 0) {
+    items.push(`Free delivery above ${rs(Number(settings.freeShipMin))}`);
+  }
+  if (Number.isFinite(Number(settings.returnWindowDays)) && Number(settings.returnWindowDays) > 0) {
+    items.push(`${Math.round(Number(settings.returnWindowDays))}-day easy returns`);
+  }
+  if (settings.codEnabled === true) {
+    items.push("Cash on Delivery available");
+  } else if (settings.codEnabled === false) {
+    items.push("Prepaid online checkout");
+  }
+  if (!items.length) {
+    sec.hidden = true;
+    return;
+  }
+  sec.hidden = false;
+  host.innerHTML = items.map(txt =>
+    `<span class="trust-item"><span class="trust-dot" aria-hidden="true">✦</span><span>${esc(txt)}</span></span>`
+  ).join("");
+}
+
+function renderFooterMeta(settings = {}) {
+  const cRow = $("ftContactRow");
+  if (cRow) {
+    const parts = [];
+    if (settings.supportPhone?.trim()) {
+      const ph = settings.supportPhone.trim();
+      parts.push(`<a href="tel:${esc(ph.replace(/\s+/g, ""))}">${esc(ph)}</a>`);
+    }
+    if (settings.supportEmail?.trim()) {
+      const em = settings.supportEmail.trim();
+      parts.push(`<a href="mailto:${esc(em)}">${esc(em)}</a>`);
+    }
+    cRow.hidden = parts.length === 0;
+    cRow.innerHTML = parts.join("");
+  }
+
+  const sRow = $("ftSocialRow");
+  if (sRow) {
+    const links = [
+      ["Instagram", settings.instagramUrl, SOCIAL_ICONS.instagram],
+      ["X / Twitter", settings.xUrl, SOCIAL_ICONS.x],
+      ["YouTube", settings.youtubeUrl, SOCIAL_ICONS.youtube]
+    ].filter(([, url]) => Boolean(url && String(url).trim()));
+    sRow.hidden = links.length === 0;
+    sRow.innerHTML = links.map(([label, url, svg]) =>
+      `<a href="${esc(String(url).trim())}" target="_blank" rel="noopener noreferrer" aria-label="${esc(label)}">${svg}</a>`
+    ).join("");
+  }
 }
 
 function renderLookbook(list) {
+  const sec = $("lookbook");
   const grid = $("lookbookGrid");
-  if (!grid) return;
-  const items = Array.isArray(list) && list.length ? list.slice(0, 5) : DEFAULT_INTRO.lookbook;
-  grid.innerHTML = items.map((item, idx) => {
-    const link = String(item?.link || "/shop").trim() || "/shop";
+  if (!sec || !grid) return;
+  const withPhotos = (Array.isArray(list) ? list : [])
+    .filter(item => item && String(item.image || "").trim().length > 0)
+    .slice(0, 5);
+
+  if (withPhotos.length < 3) {
+    sec.hidden = true;
+    grid.innerHTML = "";
+    return;
+  }
+
+  sec.hidden = false;
+  grid.innerHTML = withPhotos.map((item, idx) => {
+    const link = String(item.link || "/shop").trim() || "/shop";
     const safeLink = link.startsWith("/") || /^https?:\/\//i.test(link) ? link : "/shop";
-    const caption = String(item?.caption || "Explore drop").trim();
-    const img = String(item?.image || "").trim();
-    const safeImg = img ? (img.startsWith("http") || img.startsWith("/") ? img : asset(img)) : "";
+    const caption = String(item.caption || "Explore drop").trim();
+    const img = String(item.image).trim();
+    const safeImg = img.startsWith("http") || img.startsWith("/") ? img : asset(img);
     return `<a class="arch-card reveal" style="transition-delay:${Math.min(idx, 4) * 70}ms" href="${esc(safeLink)}">
       <div class="arch-frame">
-        ${safeImg
-          ? `<img src="${esc(safeImg)}" alt="${esc(caption)}" loading="lazy" decoding="async">`
-          : `<div class="arch-placeholder">
-              <img src="/brand/zinabar-icon.png" width="44" height="44" alt="" loading="lazy">
-              <span>Editorial photo</span>
-            </div>`
-        }
+        <img src="${esc(safeImg)}" alt="${esc(caption)}" width="450" height="600" loading="lazy" decoding="async">
       </div>
       <h3 class="arch-caption">${esc(caption)}</h3>
       <span class="arch-cta">Explore →</span>
@@ -126,10 +202,10 @@ function renderMoods(products) {
 
   sec.hidden = false;
   grid.innerHTML = active.map(m => `
-    <a class="mood-tile reveal" href="${esc(m.href)}">
+    <a class="mood-tile reveal" href="${esc(m.href)}" data-mood="${esc(m.label)}">
       <div class="mood-arch">
         ${m.img
-          ? `<img src="${esc(m.img)}" alt="${esc(m.label)} surplus collection" loading="lazy" decoding="async">`
+          ? `<img src="${esc(m.img)}" alt="${esc(m.label)} surplus collection" width="148" height="184" loading="lazy" decoding="async">`
           : `<img src="/brand/zinabar-icon.png" width="48" height="48" alt="" loading="lazy" style="width:48px;height:48px;opacity:0.25">`
         }
       </div>
@@ -137,14 +213,18 @@ function renderMoods(products) {
       <span class="mood-count">${m.count} ${m.count === 1 ? "piece" : "pieces"}</span>
     </a>
   `).join("");
+
+  grid.querySelectorAll("[data-mood]").forEach(tile => {
+    tile.addEventListener("click", () => {
+      trackIntro("intro_mood_click", { cat: tile.dataset.mood || "" });
+    });
+  });
 }
 
 function applyIntroSettings(intro) {
   const cfg = { ...DEFAULT_INTRO, ...(intro || {}) };
   if ($("introHeadline") && cfg.headline) $("introHeadline").textContent = cfg.headline;
   if ($("introSubline") && cfg.subline) $("introSubline").textContent = cfg.subline;
-  if ($("introEnterTop") && cfg.ctaLabel) $("introEnterTop").textContent = cfg.ctaLabel;
-  if ($("introEnterBottom") && cfg.ctaLabel) $("introEnterBottom").textContent = cfg.ctaLabel;
   if ($("introSkip") && cfg.skipLabel) $("introSkip").textContent = cfg.skipLabel;
   if ($("introManifesto1") && cfg.manifesto1) $("introManifesto1").textContent = cfg.manifesto1;
   if ($("introManifesto2") && cfg.manifesto2) $("introManifesto2").textContent = cfg.manifesto2;
@@ -170,37 +250,6 @@ function initReveals() {
   els.forEach(el => io.observe(el));
 }
 
-function bindDropForm() {
-  const form = $("dropForm");
-  if (!form) return;
-  form.addEventListener("submit", async e => {
-    e.preventDefault();
-    const msg = $("dropMsg");
-    const email = ($("dropEmail")?.value || "").trim();
-    if (!isValidEmail(email)) {
-      if (msg) msg.textContent = "Please enter a valid email address.";
-      return;
-    }
-    if (msg) msg.textContent = "Submitting…";
-    try {
-      const res = await fetch("/api/newsletter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok) {
-        if (msg) msg.textContent = data.message || "You're on the list for drop alerts.";
-        form.reset();
-        return;
-      }
-      if (msg) msg.textContent = data.error || "Could not subscribe right now.";
-    } catch {
-      if (msg) msg.textContent = "Network error. Please try again.";
-    }
-  });
-}
-
 function initScrollMotion() {
   const bar = $("introScrollProg");
   if (!bar || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -221,10 +270,61 @@ function initScrollMotion() {
   update();
 }
 
+function bindDropForm() {
+  const form = $("dropForm");
+  if (!form) return;
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const msg = $("dropMsg");
+    const btn = $("dropSubmitBtn");
+    const email = ($("dropEmail")?.value || "").trim();
+    if (!isValidEmail(email)) {
+      if (msg) {
+        msg.classList.remove("ok");
+        msg.textContent = "Please enter a valid email address.";
+      }
+      return;
+    }
+    if (btn) btn.disabled = true;
+    if (msg) {
+      msg.classList.remove("ok");
+      msg.textContent = "Sending confirmation…";
+    }
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, doubleOptIn: true })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        trackIntro("intro_drop_signup");
+        if (msg) {
+          msg.classList.add("ok");
+          msg.textContent = data.message || "Check your inbox to confirm your drop alert signup.";
+        }
+        form.reset();
+        return;
+      }
+      if (msg) {
+        msg.classList.remove("ok");
+        msg.textContent = data.error || "Could not subscribe right now.";
+      }
+    } catch {
+      if (msg) {
+        msg.classList.remove("ok");
+        msg.textContent = "Network error. Please try again.";
+      }
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
+}
+
 async function boot() {
-  bindEnterLinks();
+  bindConsentUi();
+  bindActionTracking();
   bindDropForm();
-  renderLookbook(DEFAULT_INTRO.lookbook);
   initReveals();
   initScrollMotion();
   trackIntro("intro_view");
@@ -233,13 +333,10 @@ async function boot() {
     const res = await fetch("/api/products");
     if (!res.ok) return;
     const data = await res.json();
-    const intro = data?.settings?.intro;
-    const sp = new URLSearchParams(location.search);
-    if (intro && intro.enabled === false && sp.get("intro") !== "1") {
-      location.replace("/shop");
-      return;
-    }
-    applyIntroSettings(intro);
+    const settings = data?.settings || {};
+    applyIntroSettings(settings.intro);
+    renderTrustStrip(settings);
+    renderFooterMeta(settings);
     renderMoods(Array.isArray(data.items) ? data.items : []);
     initReveals();
   } catch {}

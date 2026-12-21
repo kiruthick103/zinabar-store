@@ -3,7 +3,8 @@ import { geoFromRequest, jsonError, jsonOk, parseDevice, readJson, withApiHandle
 import { getSimpleAnalytics, recordEvent } from "../lib/store.js";
 
 const VALID_TYPES = new Set([
-  "heartbeat", "intro_view", "intro_enter", "page_view", "product_view", "add_to_cart", "remove_from_cart", "wishlist", "begin_checkout", "purchase", "login", "logout"
+  "heartbeat", "intro_view", "intro_enter", "intro_skip", "intro_mood_click", "intro_drop_signup",
+  "page_view", "product_view", "add_to_cart", "remove_from_cart", "wishlist", "begin_checkout", "purchase", "login", "logout"
 ]);
 
 export const POST = withApiHandler(async request => {

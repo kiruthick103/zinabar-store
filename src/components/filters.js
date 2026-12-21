@@ -93,12 +93,15 @@ export function parseShopPath(browseFn) {
     }
   }
   const sp = new URLSearchParams(location.search);
-  if (sp.get("cat") || sp.get("sub") || sp.get("aud") || sp.get("q")) {
+  const rawSort = sp.get("sort") || "";
+  const mappedSort = rawSort === "newest" ? "new" : (["new", "low", "high", "off"].includes(rawSort) ? rawSort : "");
+  if (sp.get("cat") || sp.get("sub") || sp.get("aud") || sp.get("q") || mappedSort) {
     browseFn({
       cat: sp.get("cat") || "",
       sub: sp.get("sub") || "",
       aud: sp.get("aud") || "",
-      q: sp.get("q") || ""
+      q: sp.get("q") || "",
+      ...(mappedSort ? { sort: mappedSort } : {})
     }, { skipUrl: true, noScroll: false });
     return true;
   }

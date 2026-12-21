@@ -4,31 +4,59 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ZINABAR | Surplus Streetwear Editorial</title>
-<meta name="description" content="Last season's best. At surplus prices. Curated Indian streetwear surplus from ZINABAR.">
+<title>ZINABAR | Surplus Streetwear India</title>
+<meta name="description" content="Shop curated surplus streetwear in India from ZINABAR. Oversized tees, hoodies, cargos &amp; limited drops at honest surplus prices.">
 <link rel="canonical" href="https://zinabar-store.vercel.app/">
 <meta name="theme-color" content="#14110F">
-<meta property="og:title" content="ZINABAR | Surplus Streetwear Editorial">
-<meta property="og:description" content="Last season's best. At surplus prices. Curated Indian streetwear surplus from ZINABAR.">
+<meta property="og:title" content="ZINABAR | Surplus Streetwear India">
+<meta property="og:description" content="Shop curated surplus streetwear in India from ZINABAR. Oversized tees, hoodies, cargos &amp; limited drops at honest surplus prices.">
 <meta property="og:url" content="https://zinabar-store.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://zinabar-store.vercel.app/brand/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ZINABAR — Surplus · Streetwear · India emblem logo">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ZINABAR | Surplus Streetwear Editorial">
-<meta name="twitter:description" content="Last season's best. At surplus prices. Curated Indian streetwear surplus from ZINABAR.">
+<meta name="twitter:title" content="ZINABAR | Surplus Streetwear India">
+<meta name="twitter:description" content="Shop curated surplus streetwear in India from ZINABAR. Oversized tees, hoodies, cargos &amp; limited drops at honest surplus prices.">
 <meta name="twitter:image" content="https://zinabar-store.vercel.app/brand/og-image.png">
+<meta name="twitter:image:alt" content="ZINABAR — Surplus · Streetwear · India emblem logo">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/brand/favicon-16x16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/fonts/unifraktur-cook-bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/pirata-one.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="/brand/zinabar-icon.png" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/styles/intro.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://zinabar-store.vercel.app/#organization",
+      "name": "ZINABAR",
+      "url": "https://zinabar-store.vercel.app/",
+      "logo": "https://zinabar-store.vercel.app/brand/zinabar-logo.png"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://zinabar-store.vercel.app/#website",
+      "name": "ZINABAR",
+      "url": "https://zinabar-store.vercel.app/",
+      "publisher": { "@id": "https://zinabar-store.vercel.app/#organization" },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://zinabar-store.vercel.app/shop?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    }
+  ]
+}
+</script>
 <script src="/src/intro-redirect.js"></script>
 </head>
 
@@ -37,34 +65,39 @@
   <a class="skip-link" href="#opening">Skip to content</a>
 
   <main>
-    <!-- 1. Opening screen (100vh) -->
+    <!-- 1. Opening screen (100svh — main CTA always visible on mobile) -->
     <section class="intro-opening" id="opening" aria-label="ZINABAR introduction">
       <div class="rose-watermark" aria-hidden="true"></div>
       <div class="opening-inner">
         <div class="emblem-stage">
           <img
-            src="/brand/zinabar-icon.png"
-            width="136"
-            height="136"
-            alt="ZINABAR rose window emblem"
-            class="opening-emblem"
+            src="/brand/zinabar-logo.png"
+            width="260"
+            height="343"
+            alt="ZINABAR — Surplus · Streetwear · India gothic Z emblem"
+            class="opening-logo"
             fetchpriority="high"
             decoding="async"
           >
         </div>
-        <h1 class="opening-wordmark" id="introHeadline">Zinabar</h1>
+        <h1 class="opening-wordmark sr-only" id="introHeadline">Zinabar</h1>
         <p class="opening-subline" id="introSubline">Last season's best. At surplus prices.</p>
         <div class="opening-actions">
-          <a href="/shop" class="btn-enter" id="introEnterTop">Enter the store</a>
+          <a href="/shop?sort=newest" class="btn-enter" id="introEnterTop">Shop the latest drop</a>
           <a href="/shop" class="btn-skip" id="introSkip">Skip to shop</a>
         </div>
       </div>
-      <a href="#manifesto" class="scroll-cue" aria-label="Scroll to manifesto">
+      <a href="#trustStrip" class="scroll-cue" aria-label="Scroll down">
         <span aria-hidden="true">✦</span>
       </a>
     </section>
 
-    <!-- 2. Manifesto strip -->
+    <!-- 2. Trust strip (populated strictly from admin business settings) -->
+    <section class="intro-trust" id="trustStrip" aria-label="Store assurances" hidden>
+      <div class="trust-inner" id="trustItems"></div>
+    </section>
+
+    <!-- 3. Manifesto strip -->
     <section class="intro-manifesto" id="manifesto" aria-label="Brand manifesto">
       <div class="gold-rule" aria-hidden="true">
         <span class="rule-line"></span>
@@ -82,14 +115,14 @@
       </div>
     </section>
 
-    <!-- 3. Lookbook -->
-    <section class="intro-section" id="lookbook" aria-labelledby="lookbookHeading">
+    <!-- 4. Lookbook (hidden completely unless at least 3 real photos exist) -->
+    <section class="intro-section" id="lookbook" aria-labelledby="lookbookHeading" hidden>
       <div class="sec-kicker" aria-hidden="true">✦</div>
       <h2 class="sec-heading" id="lookbookHeading">The Lookbook</h2>
       <div class="lookbook-grid" id="lookbookGrid"></div>
     </section>
 
-    <!-- 4. Shop by mood (hidden automatically when 0 published products match) -->
+    <!-- 5. Shop by mood (hidden automatically for any tile with 0 published products) -->
     <section class="intro-section intro-mood-sec" id="moodSection" aria-labelledby="moodHeading" hidden>
       <div class="gold-rule narrow" aria-hidden="true">
         <span class="rule-line"></span>
@@ -100,7 +133,7 @@
       <div class="mood-grid" id="moodGrid"></div>
     </section>
 
-    <!-- 5. Drop teaser -->
+    <!-- 6. Drop teaser (double opt-in + unsubscribe link in every alert) -->
     <section class="intro-drop" id="dropTeaser" aria-labelledby="dropHeading">
       <div class="drop-card reveal">
         <div class="sec-kicker" aria-hidden="true">✦</div>
@@ -116,20 +149,20 @@
             autocomplete="email"
             required
           >
-          <button type="submit" class="btn-enter">Notify me</button>
+          <button type="submit" class="btn-enter" id="dropSubmitBtn">Notify me</button>
         </form>
-        <p class="drop-consent">By subscribing, you agree to receive occasional drop alerts and accept our <a href="/privacy">Privacy policy</a>. Unsubscribe anytime.</p>
+        <p class="drop-consent">Double opt-in: we'll email a confirmation link. Every alert includes a one-click unsubscribe link. See our <a href="/privacy">Privacy policy</a>.</p>
         <p class="drop-msg" id="dropMsg" role="status" aria-live="polite"></p>
       </div>
     </section>
 
-    <!-- 6. Closing screen -->
+    <!-- 7. Closing screen -->
     <section class="intro-closing" id="closing" aria-label="Enter ZINABAR store">
       <div class="closing-inner reveal">
         <img
           src="/brand/zinabar-logo.png"
-          width="220"
-          height="290"
+          width="200"
+          height="264"
           alt="ZINABAR — Surplus · Streetwear · India"
           class="closing-logo"
           loading="lazy"
@@ -140,22 +173,35 @@
           <span class="star-orn">✦</span>
           <span class="rule-line"></span>
         </div>
-        <a href="/shop" class="btn-enter" id="introEnterBottom">Enter the store</a>
+        <a href="/shop?sort=newest" class="btn-enter" id="introEnterBottom">Shop the latest drop</a>
       </div>
     </section>
   </main>
 
   <footer class="intro-footer">
-    <a href="/shop">Store</a>
-    <span aria-hidden="true">·</span>
-    <a href="/about">About</a>
-    <span aria-hidden="true">·</span>
-    <a href="/contact">Contact</a>
-    <span aria-hidden="true">·</span>
-    <a href="/privacy">Privacy</a>
-    <span aria-hidden="true">·</span>
-    <a href="/terms">Terms</a>
+    <div class="ft-links-row">
+      <a href="/shop">Store</a>
+      <a href="/about">About</a>
+      <a href="/faq">FAQ</a>
+      <a href="/shipping">Shipping</a>
+      <a href="/returns">Returns</a>
+      <a href="/track-order">Track order</a>
+      <a href="/contact">Contact</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <button type="button" class="ft-pref-btn" id="cookiePrefBtn">Cookie preferences</button>
+    </div>
+    <div class="ft-contact-row" id="ftContactRow" hidden></div>
+    <div class="ft-social-row" id="ftSocialRow" hidden></div>
   </footer>
+
+  <div class="intro-consent" id="introConsent" role="region" aria-label="Cookie and analytics preferences" hidden>
+    <p>We use essential storage to run the site and optional analytics only if you accept. <a href="/privacy">Privacy policy</a></p>
+    <div class="intro-consent-actions">
+      <button type="button" class="consent-alt" id="consentEssential">Essential only</button>
+      <button type="button" class="consent-accept" id="consentAccept">Accept analytics</button>
+    </div>
+  </div>
 
   <script type="module" src="/src/intro.js"></script>
 </body>

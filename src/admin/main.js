@@ -14,7 +14,7 @@ const tot = p => Object.values(p.sizes || {}).reduce((a, b) => a + b, 0);
 let items = [], orders = [], reviews = [], subscribers = [], customers = [], coupons = [], banners = [], settings = {}, audit = [];
 let imgs = [], colors = [];
 let currentTab = boot.initialTab || "analytics";
-let analyticsData = null, lineDays = 7, trendChart = null, topChart = null, funnelChart = null, stateChart = null, pollTimer = null, sbClient = null;
+let analyticsData = null, lineDays = 7, trendChart = null, topChart = null, funnelChart = null, stateChart = null, introFunnelChart = null, pollTimer = null, sbClient = null;
 
 async function api(url, opts = {}) {
   const res = await fetch(url, opts);
@@ -72,6 +72,11 @@ function exportAnalyticsCsv() {
 }
 
 const EV_VERBS = {
+  intro_view: "viewed intro",
+  intro_enter: "clicked latest drop on",
+  intro_skip: "skipped intro on",
+  intro_mood_click: "clicked mood tile on",
+  intro_drop_signup: "signed up for drops on",
   login: "logged in on",
   logout: "logged out on",
   page_view: "visited",
@@ -170,6 +175,20 @@ function renderBreakdownCharts(d) {
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: lineCol } }, x: { grid: { display: false } } } }
     });
   }
+
+  const ifEl = $("chIntroFunnel");
+  if (ifEl) {
+    if (introFunnelChart) introFunnelChart.destroy();
+    const ifun = d.introFunnel || [];
+    introFunnelChart = new window.Chart(ifEl, {
+      type: "bar",
+      data: {
+        labels: ifun.length ? ifun.map(f => f.stage) : ["No data"],
+        datasets: [{ label: "Sessions", data: ifun.length ? ifun.map(f => f.count || 0) : [0], backgroundColor: accentCol }]
+      },
+      options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: lineCol } }, y: { grid: { display: false } } } }
+    });
+  }
 }
 
 function renderFeedRows(feed) {
@@ -228,6 +247,15 @@ async function loadAnalytics() {
       const w = Math.round((f.count / maxF) * 100);
       return "<div class='funnel-row'><b>" + esc(f.stage) + "</b><div class='funnel-bar'><div class='funnel-fill' style='width:" + w + "%'></div></div><span>" + f.count + "</span></div>";
     }).join("");
+
+    const ifun = d.introFunnel || [];
+    const maxIf = Math.max(1, ...ifun.map(f => f.count));
+    if ($("anIntroFunnel")) {
+      $("anIntroFunnel").innerHTML = ifun.map(f => {
+        const w = Math.round((f.count / maxIf) * 100);
+        return "<div class='funnel-row'><b>" + esc(f.stage) + "</b><div class='funnel-bar'><div class='funnel-fill' style='width:" + w + "%'></div></div><span>" + f.count + "</span></div>";
+      }).join("");
+    }
 
     $("anStates").innerHTML = (d.stateOrders || []).map(s =>
       "<tr><td><b>" + esc(s.state) + "</b></td><td>" + s.orders + "</td><td>" + rs(s.revenue) + "</td></tr>"

@@ -1,7 +1,7 @@
 import { enforceRateLimit, isAdminEmailConfigured, isFirebaseConfigured, isPasswordConfigured } from "../lib/auth.js";
-import { sendContactInquiryEmail } from "../lib/email.js";
+import { createNewsletterToken, sendContactInquiryEmail, sendDropConfirmEmail, verifyNewsletterToken } from "../lib/email.js";
 import { jsonError, jsonOk, readJson, withApiHandler } from "../lib/http.js";
-import { addSubscriber, createContactMessage, getBanners, getCategories, getCoupons, getItems, getSettings, shipOptionsFromSettings } from "../lib/store.js";
+import { addSubscriber, createContactMessage, getBanners, getCategories, getCoupons, getItems, getSettings, removeSubscriber, shipOptionsFromSettings } from "../lib/store.js";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "../lib/supabase.js";
 import { computeCouponDiscount, isValidEmail } from "../shared/validation.js";
 
@@ -23,6 +23,24 @@ async function checkSupabaseGoogleEnabled() {
 }
 
 export const GET = withApiHandler(async request => {
+  const sp = new URL(request.url).searchParams;
+  if (sp.get("newsletter") === "1" && (sp.get("confirm") || sp.get("unsubscribe"))) {
+    const htmlPage = (title, msg) => new Response(
+      `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | ZINABAR</title></head><body style="font-family:system-ui,sans-serif;background:#F4EEE1;color:#14110F;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px"><main style="max-width:460px;background:#fff;border:1px solid #E6E2DC;padding:32px;text-align:center"><img src="/brand/zinabar-logo.png" height="88" alt="ZINABAR" style="height:88px;width:auto;margin:0 auto 14px;display:block"><h1 style="margin:0 0 10px;font-size:24px">${title}</h1><p style="color:#5C554C;line-height:1.5">${msg}</p><a href="/shop" style="display:inline-block;margin-top:16px;background:#14110F;color:#fff;padding:12px 22px;text-decoration:none;font-weight:600">Go to shop</a></main></body></html>`,
+      { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } }
+    );
+    if (sp.get("confirm")) {
+      const em = verifyNewsletterToken(sp.get("confirm"), "confirm");
+      if (!em) return htmlPage("Link invalid", "This confirmation link is invalid or expired.");
+      await addSubscriber(em);
+      return htmlPage("Subscription confirmed", "You're confirmed for ZINABAR drop alerts. Every email includes a one-click unsubscribe link.");
+    }
+    const unsubEm = verifyNewsletterToken(sp.get("unsubscribe"), "unsubscribe");
+    if (!unsubEm) return htmlPage("Link invalid", "This unsubscribe link is invalid.");
+    await removeSubscriber(unsubEm);
+    return htmlPage("Unsubscribed", "You've been removed from ZINABAR drop alerts.");
+  }
+
   const rl = await enforceRateLimit(request, "config-read", 120, 60);
   if (rl) return rl;
 
@@ -115,6 +133,28 @@ export const POST = withApiHandler(async request => {
 
   const email = String(body.email || "").trim().toLowerCase();
   if (!isValidEmail(email)) return jsonError("Enter a valid email address.", 400);
+  const resendConfigured = Boolean((process.env.RESEND_API_KEY || "").trim());
+  if (body.doubleOptIn && resendConfigured) {
+    const origin = new URL(request.url).origin;
+    const confirmTok = createNewsletterToken(email, "confirm");
+    const unsubTok = createNewsletterToken(email, "unsubscribe");
+    const settings = await getSettings();
+    const sent = await sendDropConfirmEmail({
+      email,
+      confirmUrl: `${origin}/api/newsletter?confirm=${encodeURIComponent(confirmTok)}`,
+      unsubscribeUrl: `${origin}/api/newsletter?unsubscribe=${encodeURIComponent(unsubTok)}`,
+      settings
+    });
+    if (sent.sent) {
+      return jsonOk({ ok: true, doubleOptIn: true, message: "Check your inbox to confirm your drop alert signup." });
+    }
+  }
   await addSubscriber(email);
-  return jsonOk({ ok: true, message: "Subscribed for upcoming ZINABAR surplus drops." });
+  return jsonOk({
+    ok: true,
+    doubleOptIn: false,
+    message: resendConfigured
+      ? "Subscribed for upcoming ZINABAR surplus drops."
+      : "Subscribed for drop alerts. Confirmation emails will activate once RESEND_API_KEY is added."
+  });
 });

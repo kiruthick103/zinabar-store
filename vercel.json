@@ -136,6 +136,10 @@
       "destination": "/api/config?action=contact"
     },
     {
+      "source": "/api/chat",
+      "destination": "/api/profile?chat=1"
+    },
+    {
       "source": "/api/admin/inbox",
       "destination": "/api/admin/subscribers?res=inbox"
     },

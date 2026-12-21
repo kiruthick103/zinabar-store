@@ -53,6 +53,7 @@ export function renderProfMenu() {
     ${state.isAdminUser ? '<button type="button" onclick="location.href=\'/admin/analytics\'"><b>Admin Analytics ↗</b></button>' : ""}
     <button type="button" onclick="openAccountTab('details')">Profile</button>
     <button type="button" onclick="openAccountTab('orders')">Orders (${state.orders.length})</button>
+    <button type="button" onclick="openAccountTab('chat')">Chat with Owner</button>
     <button type="button" onclick="openAccountTab('wishlist')">Wishlist (${wishCount})</button>
     <button type="button" onclick="closeProfMenu();signOutGoogle()">Logout</button>`;
 }

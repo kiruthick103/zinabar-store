@@ -46,6 +46,9 @@ function switchTab(name, push = true) {
     loadInbox();
   } else if (name === "intro") {
     loadIntroEditor();
+  } else if (name === "chat") {
+    loadAdminChats();
+    pollTimer = setInterval(loadAdminChats, 5000);
   } else if (name === "settings") {
     loadSettingsAndAudit();
   } else if (name === "checklist") {
@@ -774,6 +777,92 @@ async function saveSettingsForm(e) {
   } catch (err) { $("stMsg").textContent = err.message; }
 }
 
+// ---- CUSTOMER <-> ADMIN CHAT ----
+let activeChatUid = "";
+let adminChatThreads = [];
+
+function renderAdminChatMessages(thread) {
+  const host = $("admChatMessages");
+  const title = $("admChatTitle");
+  const inp = $("admChatInput");
+  const btn = $("admChatSendBtn");
+  if (!host) return;
+  if (!thread) {
+    if (title) title.textContent = "Select a conversation";
+    if (inp) inp.disabled = true;
+    if (btn) btn.disabled = true;
+    host.innerHTML = "<p class='muted' style='margin:auto'>Choose a customer thread on the left to read and reply.</p>";
+    return;
+  }
+  if (title) title.textContent = thread.customerName + (thread.customerEmail ? " (" + thread.customerEmail + ")" : "");
+  if (inp) inp.disabled = false;
+  if (btn) btn.disabled = false;
+  const msgs = thread.messages || [];
+  host.innerHTML = msgs.map(m => {
+    const isAdmin = m.sender === "admin";
+    return "<div style='align-self:" + (isAdmin ? "flex-end" : "flex-start") + ";max-width:82%'>" +
+      "<div class='muted' style='font-size:11px;margin-bottom:2px;text-align:" + (isAdmin ? "right" : "left") + "'>" + esc(isAdmin ? "You (Owner)" : (m.senderName || "Customer")) + " · " + (m.ts ? new Date(m.ts).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "") + "</div>" +
+      "<div style='padding:8px 12px;border:1px solid var(--line);background:" + (isAdmin ? "var(--ink)" : "var(--card)") + ";color:" + (isAdmin ? "var(--on-dark)" : "var(--ink)") + ";white-space:pre-wrap;word-break:break-word'>" + esc(m.text) + "</div>" +
+      "</div>";
+  }).join("") || "<p class='muted'>No messages yet.</p>";
+  host.scrollTop = host.scrollHeight;
+}
+
+function renderAdminChatThreads() {
+  const host = $("admChatThreads");
+  const unreadTotal = adminChatThreads.reduce((acc, t) => acc + (t.unreadByAdmin || 0), 0);
+  if ($("chatBadge")) $("chatBadge").textContent = unreadTotal > 0 ? unreadTotal : "";
+  if (!host) return;
+  host.innerHTML = adminChatThreads.map(t => {
+    const last = t.messages?.[t.messages.length - 1];
+    const active = t.uid === activeChatUid;
+    return "<button type='button' style='text-align:left;padding:10px;border:1px solid " + (active ? "var(--ink)" : "var(--line)") + ";background:" + (active ? "var(--surface)" : "var(--card)") + ";cursor:pointer' data-uid='" + esc(t.uid) + "' onclick='openAdminChat(this.dataset.uid)'>" +
+      "<div class='row' style='justify-content:space-between;margin:0'><b>" + esc(t.customerName) + "</b>" + (t.unreadByAdmin > 0 ? "<span class='badge low'>" + t.unreadByAdmin + " new</span>" : "") + "</div>" +
+      "<div class='muted' style='font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" + esc(last ? last.text : "") + "</div>" +
+      "</button>";
+  }).join("") || "<p class='muted'>No customer chats yet.</p>";
+}
+
+async function loadAdminChats() {
+  try {
+    const qs = activeChatUid ? "&uid=" + encodeURIComponent(activeChatUid) : "";
+    const d = await api("/api/chat?admin=1" + qs);
+    adminChatThreads = d.threads || [];
+    renderAdminChatThreads();
+    if (activeChatUid && d.thread) renderAdminChatMessages(d.thread);
+    else if (!activeChatUid) renderAdminChatMessages(null);
+  } catch {}
+}
+
+async function openAdminChat(uid) {
+  activeChatUid = uid;
+  await loadAdminChats();
+}
+
+async function sendAdminChatReply(e) {
+  e.preventDefault();
+  if (!activeChatUid) return;
+  const inp = $("admChatInput");
+  const msg = $("admChatMsg");
+  const text = (inp?.value || "").trim();
+  if (!text) return;
+  if (msg) msg.textContent = "Sending reply...";
+  try {
+    const d = await api("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ asAdmin: true, uid: activeChatUid, text })
+    });
+    adminChatThreads = d.threads || adminChatThreads;
+    if (inp) inp.value = "";
+    if (msg) msg.textContent = "";
+    renderAdminChatThreads();
+    renderAdminChatMessages(d.thread);
+  } catch (err) {
+    if (msg) msg.textContent = err.message;
+  }
+}
+
 async function loadInbox() {
   try {
     const d = await api("/api/admin/inbox");
@@ -842,7 +931,7 @@ Object.assign(window, {
   addCategoryItem, quickAddCategory, quickAddSubcategory, addSubcat, toggleCatHidden, saveCategoriesServer,
   updateOrderRow, delOrder, createCoupon, toggleCoupon, delCoupon,
   createBanner, toggleBanner, delBanner, delRev, delSub,
-  saveSettingsForm, loadIntroEditor, saveIntroForm, addLookbookRow, rmLookbookRow, setLookbookField, uploadLookbookImg, loadInbox, toggleInboxStatus, delInbox,
+  saveSettingsForm, loadIntroEditor, saveIntroForm, addLookbookRow, rmLookbookRow, setLookbookField, uploadLookbookImg, loadAdminChats, openAdminChat, sendAdminChatReply, loadInbox, toggleInboxStatus, delInbox,
   sendTestOrderEmails, loadChecklist, SUBCATS
 });
 
@@ -862,7 +951,7 @@ async function init() {
       window.SUBCATS = SUBCATS;
       $("pCat").innerHTML = CATS.map(c => "<option>" + esc(c) + "</option>").join(""); syncProdSubcat();
     }
-    renderCatalog(); renderOrders(); renderMarketing(); loadInbox(); loadChecklist(); switchTab(currentTab, false);
+    renderCatalog(); renderOrders(); renderMarketing(); loadAdminChats(); loadInbox(); loadChecklist(); switchTab(currentTab, false);
   } catch {}
 }
 init();

@@ -20,9 +20,9 @@ import {
 } from "./components/drawers.js";
 import { applySettingsToUi, initFooterAccordions, renderFooterShell, sendInlineDropAlert, sendNewsletter } from "./components/footer.js";
 import {
-  customerOrderAction, deleteAccountNow, loadProfile, openReturnPrompt,
+  customerOrderAction, deleteAccountNow, loadCustomerChat, loadProfile, openReturnPrompt,
   registerProfileHooks, renderAccountPage, renderAccountPageOnly, saveAddressForm,
-  savePersonalDetails, savePrefsForm, saveProfilePatch, setEditAddr, showInvoice
+  savePersonalDetails, savePrefsForm, saveProfilePatch, sendCustomerChat, setEditAddr, showInvoice
 } from "./components/profile.js";
 import { getPageDef, PAGE_SLUGS, sendContact, trackOrderLookup } from "./components/pages.js";
 
@@ -401,6 +401,7 @@ Object.assign(window, {
   signInEmail, signUpEmail,
   openQuickView, pickQvColor, pickQvSize, addFromQv, toggleMobSearch, scrollCats,
   savePersonalDetails, saveAddressForm, savePrefsForm, saveProfilePatch, deleteAccountNow,
+  loadCustomerChat, sendCustomerChat,
   setEditAddr, renderAccountPage, saveDraft,
   showInvoice, customerOrderAction, openReturnPrompt,
   openFilters, closeFilters, clearFilter, setSlide, stepSlide,

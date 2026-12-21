@@ -217,7 +217,78 @@ export function renderAccountPageOnly() {
   if (ordArea) ordArea.innerHTML = state.orders.map(o => orderCardHtml(o, true)).join("") || '<p class="card-meta">No orders placed yet.</p>';
 }
 
+let chatPollTimer = null;
+let chatMessagesCache = [];
+
+function renderChatMessagesHtml(messages = []) {
+  if (!messages.length) {
+    return `<p class="card-meta" style="text-align:center;margin:28px 0">No messages yet. Say hello to the ZINABAR owner — ask about sizing, orders, returns, or upcoming drops.</p>`;
+  }
+  return messages.map(m => {
+    const mine = m.sender === "customer";
+    return `<div class="chat-msg ${mine ? "mine" : "owner"}">
+      <div class="chat-meta">${esc(mine ? "You" : (m.senderName || "ZINABAR Owner"))} · ${m.ts ? new Date(m.ts).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : ""}</div>
+      <div class="chat-bubble">${esc(m.text)}</div>
+    </div>`;
+  }).join("");
+}
+
+export async function loadCustomerChat() {
+  if (!state.fbUser) return;
+  try {
+    const idToken = await state.fbUser.getIdToken();
+    const res = await fetch("/api/chat", { headers: { Authorization: `Bearer ${idToken}` } });
+    if (!res.ok) return;
+    const d = await res.json();
+    chatMessagesCache = d.thread?.messages || [];
+    const box = $("accChatList");
+    if (box) {
+      const wasAtBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+      box.innerHTML = renderChatMessagesHtml(chatMessagesCache);
+      if (wasAtBottom) box.scrollTop = box.scrollHeight;
+    }
+  } catch {}
+}
+
+export async function sendCustomerChat(e) {
+  e.preventDefault();
+  if (!state.fbUser) return;
+  const input = $("accChatInput");
+  const msg = $("accChatStatus");
+  const btn = $("accChatSendBtn");
+  const text = (input?.value || "").trim();
+  if (!text) return;
+  if (btn) btn.disabled = true;
+  if (msg) msg.textContent = "Sending…";
+  try {
+    const idToken = await state.fbUser.getIdToken();
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
+      body: JSON.stringify({ text })
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (msg) msg.textContent = d.error || "Could not send message.";
+      return;
+    }
+    chatMessagesCache = d.thread?.messages || [];
+    if (input) input.value = "";
+    if (msg) msg.textContent = "";
+    const box = $("accChatList");
+    if (box) {
+      box.innerHTML = renderChatMessagesHtml(chatMessagesCache);
+      box.scrollTop = box.scrollHeight;
+    }
+  } catch {
+    if (msg) msg.textContent = "Network error.";
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
 export async function renderAccountPage() {
+  clearInterval(chatPollTimer);
   $("home").hidden = true;
   $("product").hidden = true;
   $("page").hidden = false;
@@ -229,6 +300,7 @@ export async function renderAccountPage() {
     ["details", "Personal details"],
     ["addresses", "Addresses"],
     ["orders", "Orders"],
+    ["chat", "Chat with owner"],
     ["wishlist", "Wishlist & saved bag"],
     ["prefs", "Notifications"],
     ["delete", "Delete account"]
@@ -297,6 +369,17 @@ export async function renderAccountPage() {
       </form>`;
   } else if (state.accTab === "orders") {
     tabBody = `<h3>Orders (${state.orders.length})</h3><div id="accOrdList">` + (state.orders.map(o => orderCardHtml(o, true)).join("") || '<p class="card-meta">No orders placed yet.</p>') + `</div>`;
+  } else if (state.accTab === "chat") {
+    tabBody = `<h3>Chat with ZINABAR Owner</h3>
+      <p class="card-meta" style="margin-top:0">Direct message with the store owner about sizing, delivery, returns, or custom requests.</p>
+      <div class="chat-shell">
+        <div class="chat-list" id="accChatList" role="log" aria-live="polite">${renderChatMessagesHtml(chatMessagesCache)}</div>
+        <form class="chat-form" onsubmit="sendCustomerChat(event)">
+          <input id="accChatInput" type="text" maxlength="1000" placeholder="Write a message to the owner…" aria-label="Message to store owner" required>
+          <button type="submit" class="cta" id="accChatSendBtn">Send</button>
+        </form>
+        <p id="accChatStatus" class="card-meta" role="status" style="margin:6px 0 0"></p>
+      </div>`;
   } else if (state.accTab === "wishlist") {
     const wishItems = state.wish.map(findProduct).filter(Boolean);
     const lines = bagLines();
@@ -336,4 +419,10 @@ export async function renderAccountPage() {
     <div class="acc-tabs" role="tablist">${tabs.map(([id, label]) => `<button type="button" role="tab" aria-selected="${state.accTab === id}" class="acc-tab ${state.accTab === id ? "on" : ""}" onclick="openAccountTab('${id}')">${label}</button>`).join("")}</div>
     ${tabBody}
   </section>`;
+  if (state.fbUser && state.accTab === "chat") {
+    await loadCustomerChat();
+    const box = $("accChatList");
+    if (box) box.scrollTop = box.scrollHeight;
+    chatPollTimer = setInterval(loadCustomerChat, 5000);
+  }
 }

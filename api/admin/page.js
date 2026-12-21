@@ -18,7 +18,7 @@ const SEC_HEADERS = {
   "X-Content-Type-Options": "nosniff"
 };
 
-const VALID_TABS = new Set(["analytics", "products", "categories", "orders", "customers", "marketing", "intro", "inbox", "settings", "checklist"]);
+const VALID_TABS = new Set(["analytics", "products", "categories", "orders", "customers", "marketing", "intro", "chat", "inbox", "settings", "checklist"]);
 
 const BRAND_ICON_SVG = `<img src="/brand/zinabar-icon.png" width="28" height="28" alt="ZINABAR" style="display:block;border-radius:6px;flex:none">`;
 
@@ -92,6 +92,7 @@ function adminHtml(identity, initialTab = "analytics") {
   <button type="button" class="tab" data-tab="customers" onclick="switchTab('customers')">Customers</button>
   <button type="button" class="tab" data-tab="marketing" onclick="switchTab('marketing')">Coupons, Banners &amp; Reviews</button>
   <button type="button" class="tab" data-tab="intro" onclick="switchTab('intro')">Intro Page</button>
+  <button type="button" class="tab" data-tab="chat" onclick="switchTab('chat')">Chat <span id="chatBadge" class="badge"></span></button>
   <button type="button" class="tab" data-tab="inbox" onclick="switchTab('inbox')">Inbox <span id="inbBadge" class="badge"></span></button>
   <button type="button" class="tab" data-tab="settings" onclick="switchTab('settings')">Settings &amp; Audit</button>
   <button type="button" class="tab" data-tab="checklist" onclick="switchTab('checklist')">Launch Checklist <span id="chkBadge" class="badge"></span></button>
@@ -423,6 +424,27 @@ function adminHtml(identity, initialTab = "analytics") {
         <div class="table-wrap" style="max-height:580px">
           <table><thead><tr><th>Timestamp</th><th>Admin</th><th>Action</th><th>Target</th><th>Summary</th></tr></thead><tbody id="auditBody"></tbody></table>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-chat" hidden>
+    <div class="cards" style="grid-template-columns:minmax(260px,340px) minmax(0,1fr)">
+      <div class="box">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <h2 style="margin:0">Customer Threads</h2>
+          <button type="button" class="btn sm" onclick="loadAdminChats()">Refresh</button>
+        </div>
+        <div id="admChatThreads" style="display:flex;flex-direction:column;gap:8px;max-height:520px;overflow-y:auto"></div>
+      </div>
+      <div class="box">
+        <h2 id="admChatTitle" style="margin-top:0">Select a conversation</h2>
+        <div id="admChatMessages" style="display:flex;flex-direction:column;gap:8px;min-height:260px;max-height:420px;overflow-y:auto;padding:10px;background:var(--surface);border:1px solid var(--line)"></div>
+        <form onsubmit="sendAdminChatReply(event)" class="row" style="margin-top:10px;flex-wrap:nowrap">
+          <input id="admChatInput" style="flex:1" maxlength="1000" placeholder="Write a reply to the customer…" disabled>
+          <button type="submit" class="btn" id="admChatSendBtn" disabled>Send Reply</button>
+        </form>
+        <p id="admChatMsg" class="muted" style="margin:6px 0 0"></p>
       </div>
     </div>
   </section>

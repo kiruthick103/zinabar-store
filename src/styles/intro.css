@@ -75,6 +75,21 @@ a {
   top: 12px;
 }
 
+/* ---------- Scroll progress bar ---------- */
+.intro-scroll-prog {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold) 0%, var(--red) 100%);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  z-index: 60;
+  pointer-events: none;
+  will-change: transform;
+}
+
 /* ---------- 1. Opening screen ---------- */
 .intro-opening {
   position: relative;
@@ -100,6 +115,8 @@ a {
   opacity: 0.045;
   pointer-events: none;
   border-radius: 50%;
+  will-change: transform;
+  animation: znSlowSpin 90s linear infinite;
 }
 
 .opening-inner {
@@ -290,6 +307,8 @@ a {
   padding: 80px 20px;
   max-width: 1200px;
   margin: 0 auto;
+  content-visibility: auto;
+  contain-intrinsic-size: 520px;
 }
 
 .lookbook-grid {
@@ -310,6 +329,11 @@ a {
   flex-direction: column;
   text-decoration: none;
   color: var(--ink);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.arch-card:hover {
+  transform: translateY(-4px);
 }
 
 .arch-frame {
@@ -572,10 +596,26 @@ a {
   }
 }
 
+@keyframes znSlowSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* Respect reduced motion (e.g. when previewed via /?intro=1) */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .intro-scroll-prog {
+    display: none;
+  }
+  .rose-watermark {
+    animation: none !important;
+    transform: none !important;
   }
   .opening-emblem,
   .opening-wordmark,
@@ -586,7 +626,8 @@ a {
     animation: none !important;
     transition: none !important;
   }
-  .arch-frame img {
+  .arch-frame img,
+  .arch-card {
     transition: none !important;
   }
 }

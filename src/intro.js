@@ -72,13 +72,13 @@ function renderLookbook(list) {
   const grid = $("lookbookGrid");
   if (!grid) return;
   const items = Array.isArray(list) && list.length ? list.slice(0, 5) : DEFAULT_INTRO.lookbook;
-  grid.innerHTML = items.map(item => {
+  grid.innerHTML = items.map((item, idx) => {
     const link = String(item?.link || "/shop").trim() || "/shop";
     const safeLink = link.startsWith("/") || /^https?:\/\//i.test(link) ? link : "/shop";
     const caption = String(item?.caption || "Explore drop").trim();
     const img = String(item?.image || "").trim();
     const safeImg = img ? (img.startsWith("http") || img.startsWith("/") ? img : asset(img)) : "";
-    return `<a class="arch-card reveal" href="${esc(safeLink)}">
+    return `<a class="arch-card reveal" style="transition-delay:${Math.min(idx, 4) * 70}ms" href="${esc(safeLink)}">
       <div class="arch-frame">
         ${safeImg
           ? `<img src="${esc(safeImg)}" alt="${esc(caption)}" loading="lazy" decoding="async">`
@@ -201,11 +201,32 @@ function bindDropForm() {
   });
 }
 
+function initScrollMotion() {
+  const bar = $("introScrollProg");
+  if (!bar || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let ticking = false;
+  const update = () => {
+    const doc = document.documentElement;
+    const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+    const ratio = Math.min(1, Math.max(0, window.scrollY / max));
+    bar.style.transform = `scaleX(${ratio})`;
+    ticking = false;
+  };
+  window.addEventListener("scroll", () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  }, { passive: true });
+  update();
+}
+
 async function boot() {
   bindEnterLinks();
   bindDropForm();
   renderLookbook(DEFAULT_INTRO.lookbook);
   initReveals();
+  initScrollMotion();
   trackIntro("intro_view");
 
   try {

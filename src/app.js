@@ -238,6 +238,58 @@ function toggleQuick(k) {
   render();
 }
 
+let revealIo = null;
+
+function observeMotionElements() {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const targets = document.querySelectorAll(".cats-sec, .price-strip, .quick-sec, #grid .card, #quickPanelGrid .card");
+  if (reduced || !("IntersectionObserver" in window)) {
+    targets.forEach(el => {
+      el.classList.remove("zn-reveal");
+      el.classList.add("in");
+    });
+    return;
+  }
+  if (!revealIo) {
+    revealIo = new IntersectionObserver(entries => {
+      for (const en of entries) {
+        if (en.isIntersecting) {
+          en.target.classList.add("in");
+          revealIo.unobserve(en.target);
+        }
+      }
+    }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
+  }
+  targets.forEach((el, idx) => {
+    if (el.classList.contains("in")) return;
+    if (el.classList.contains("card")) {
+      el.style.transitionDelay = `${Math.min(idx % 4, 3) * 45}ms`;
+    }
+    el.classList.add("zn-reveal");
+    revealIo.observe(el);
+  });
+}
+
+function initScrollProgress() {
+  const bar = $("znScrollProg");
+  if (!bar || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let ticking = false;
+  const update = () => {
+    const doc = document.documentElement;
+    const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+    const ratio = Math.min(1, Math.max(0, window.scrollY / max));
+    bar.style.transform = `scaleX(${ratio})`;
+    ticking = false;
+  };
+  window.addEventListener("scroll", () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  }, { passive: true });
+  update();
+}
+
 function render() {
   renderCatTiles();
   renderPromoBanners();
@@ -247,6 +299,7 @@ function render() {
   if ($("bc")) $("bc").textContent = bagLines().reduce((acc, l) => acc + l.n, 0);
   if ($("wc")) $("wc").textContent = state.wish.filter(findProduct).length;
   route();
+  observeMotionElements();
 }
 
 const skelHtml = (n = 4) => Array.from({ length: n }, () => '<div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line"></div><div class="skel skel-line sm"></div></div>').join("");
@@ -313,6 +366,7 @@ buildNav();
 buildHero(browse);
 initAnnouncementTicker();
 initFooterAccordions();
+initScrollProgress();
 
 ["fc", "fsub", "fa", "fs", "fcol", "fm", "fmin", "fmax", "fdisc", "so", "fi"].forEach(id => {
   if ($(id)) $(id).onchange = renderFiltered;

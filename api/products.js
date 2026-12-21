@@ -1,5 +1,5 @@
 import { enforceRateLimit } from "../lib/auth.js";
-import { jsonOk, withApiHandler } from "../lib/http.js";
+import { withApiHandler } from "../lib/http.js";
 import { getBanners, getCategories, getItems, getSettings } from "../lib/store.js";
 import { escXml, slugify } from "../shared/format.js";
 
@@ -37,12 +37,21 @@ ${urls.map(u => `  <url><loc>${escXml(u.loc)}</loc><lastmod>${u.lastmod}</lastmo
     });
   }
 
-  return jsonOk({
-    items,
-    cats: categories.cats,
-    subcats: categories.subcats,
-    hidden: categories.hidden || [],
-    banners: banners.filter(b => b.active !== false),
-    settings
-  });
+  return new Response(
+    JSON.stringify({
+      items,
+      cats: categories.cats,
+      subcats: categories.subcats,
+      hidden: categories.hidden || [],
+      banners: banners.filter(b => b.active !== false),
+      settings
+    }),
+    {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "public, s-maxage=15, stale-while-revalidate=60"
+      }
+    }
+  );
 });

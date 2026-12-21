@@ -1592,10 +1592,133 @@ footer {
   }
 }
 
+/* ---------- Motion & Loading Performance ---------- */
+.zn-scroll-prog {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--red);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  z-index: 60;
+  pointer-events: none;
+  will-change: transform;
+}
+
+#shop,
+footer {
+  content-visibility: auto;
+  contain-intrinsic-size: 600px;
+}
+
+.slide.active .slide-body h1 {
+  animation: znRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.slide.active .slide-body p {
+  animation: znRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+.slide.active .slide-body .cta {
+  animation: znRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+}
+
+.hero-emblem-img {
+  animation: znRise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  will-change: transform, opacity;
+}
+
+.zn-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.zn-reveal.in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.card {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card:hover {
+  transform: translateY(-3px);
+}
+
+.card-media .pic img {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.card:hover .card-media .pic img.img-1 {
+  transform: scale(1.03);
+}
+
+.cat-circle-img {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+
+.cat-circle-btn:hover .cat-circle-img {
+  transform: translateY(-3px) scale(1.04);
+}
+
+.cta,
+.card-add-btn,
+.quick-btn,
+.pill-btn {
+  transition: transform 0.16s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.cta:active:not(:disabled),
+.card-add-btn:active:not(:disabled),
+.quick-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.filter-panel {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+dialog[open] {
+  animation: znDialogIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes znRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes znDialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .zn-scroll-prog {
+    display: none;
+  }
+  .zn-reveal {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

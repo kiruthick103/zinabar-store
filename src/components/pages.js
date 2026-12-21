@@ -37,27 +37,22 @@ export function getPageDef(rawKey) {
 
   if (key === "contact") {
     const info = [
-      s.supportEmail ? `<li><b>Email:</b> ${esc(s.supportEmail)}</li>` : "",
-      s.supportPhone ? `<li><b>Phone:</b> ${esc(s.supportPhone)}</li>` : "",
+      s.supportEmail ? `<li><b>Email:</b> <a href="mailto:${esc(s.supportEmail)}">${esc(s.supportEmail)}</a></li>` : "",
+      s.supportPhone ? `<li><b>Phone:</b> <a href="tel:${esc(s.supportPhone.replace(/\s+/g, ""))}">${esc(s.supportPhone)}</a></li>` : "",
+      s.instagramUrl ? `<li><b>Instagram:</b> <a href="${esc(s.instagramUrl)}" target="_blank" rel="noopener noreferrer">${esc(s.instagramUrl)}</a></li>` : "",
       s.businessAddress ? `<li><b>Address:</b> ${esc(s.businessAddress)}</li>` : "",
       s.gstin ? `<li><b>GSTIN:</b> ${esc(s.gstin)}</li>` : ""
     ].filter(Boolean).join("");
     return {
       slug: "contact",
       title: "Contact Us",
-      desc: `Reach ${name} support for sizing help, orders, returns, and wholesale inquiries.`,
-      body: `<p>Need sizing help or order support? Reach out to ${esc(name)}.</p>
-      ${info ? `<ul>${info}</ul>` : ""}
-      <h3>Send a message</h3>
-      <form onsubmit="sendContact(event)" novalidate>
-        <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label for="ct-hp">Leave empty</label><input id="ct-hp" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-        <div class="field"><label for="ct-nm">Name</label><input id="ct-nm" name="nm" required placeholder="Your name"></div>
-        <div class="field"><label for="ct-em">Email</label><input id="ct-em" name="em" type="email" required placeholder="you@example.com"></div>
-        <div class="field"><label for="ct-ph">Phone (optional)</label><input id="ct-ph" name="ph" type="tel" placeholder="10-digit mobile"></div>
-        <div class="field"><label for="ct-ms">Message</label><textarea id="ct-ms" name="ms" rows="4" required placeholder="Order #, product name, or question"></textarea></div>
-        <button type="submit" id="ctSubmitBtn" class="cta">Send inquiry</button>
-        <p id="ctMsg" class="err" role="status"></p>
-      </form>`
+      desc: `Chat directly with ${name} owner for sizing help, orders, returns, and extra queries.`,
+      body: `<p>Have a question about sizing, orders, returns, or upcoming drops? Chat directly with the ${esc(name)} owner in your account.</p>
+      <div class="row" style="margin:18px 0 26px">
+        <a href="/account/chat" class="cta" style="text-decoration:none;display:inline-flex;align-items:center;padding:12px 24px" onclick="event.preventDefault();openAccountTab('chat')">Open Chat with Owner →</a>
+      </div>
+      <h3>For extra queries</h3>
+      ${info ? `<ul>${info}</ul>` : `<p class="card-meta">Contact details can be updated anytime in Admin → Settings.</p>`}`
     };
   }
 

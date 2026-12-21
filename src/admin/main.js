@@ -42,8 +42,6 @@ function switchTab(name, push = true) {
     renderCatManager();
   } else if (name === "customers") {
     loadCustomers();
-  } else if (name === "inbox") {
-    loadInbox();
   } else if (name === "intro") {
     loadIntroEditor();
   } else if (name === "chat") {
@@ -863,30 +861,6 @@ async function sendAdminChatReply(e) {
   }
 }
 
-async function loadInbox() {
-  try {
-    const d = await api("/api/admin/inbox");
-    const list = d.messages || [];
-    const openCnt = list.filter(m => m.status !== "resolved").length;
-    if ($("inbBadge")) $("inbBadge").textContent = openCnt > 0 ? openCnt : "";
-    if ($("inbCount")) $("inbCount").textContent = list.length;
-    if ($("inbBody")) {
-      $("inbBody").innerHTML = list.map(m => {
-        const res = m.status === "resolved";
-        return "<tr><td class='muted'>" + new Date(m.created_at).toLocaleString("en-IN") + "</td><td><b>" + esc(m.name) + "</b><div class='muted'>" + esc(m.email) + (m.phone ? " · " + esc(m.phone) : "") + "</div></td><td style='max-width:420px;white-space:pre-wrap'>" + esc(m.message) + "</td><td><span class='badge " + (res ? "live" : "low") + "'>" + (res ? "Resolved" : "Open") + "</span></td><td><div class='row'><button type='button' class='btn sm' onclick='toggleInboxStatus(" + m.id + "," + (res ? 0 : 1) + ")'>" + (res ? "Reopen" : "Mark Resolved") + "</button><button type='button' class='btn sm red' onclick='delInbox(" + m.id + ")'>Del</button></div></td></tr>";
-      }).join("") || "<tr><td colspan='5' class='muted'>No contact messages yet.</td></tr>";
-    }
-  } catch {}
-}
-async function toggleInboxStatus(id, resolveFlag) {
-  await api("/api/admin/inbox", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, status: resolveFlag ? "resolved" : "open" }) });
-  loadInbox();
-}
-async function delInbox(id) {
-  if (!confirm("Delete message #" + id + "?")) return;
-  await api("/api/admin/inbox?id=" + id, { method: "DELETE" });
-  loadInbox();
-}
 async function sendTestOrderEmails() {
   if ($("chkEmailMsg")) $("chkEmailMsg").textContent = "Sending 4 order lifecycle test emails...";
   try {
@@ -931,7 +905,7 @@ Object.assign(window, {
   addCategoryItem, quickAddCategory, quickAddSubcategory, addSubcat, toggleCatHidden, saveCategoriesServer,
   updateOrderRow, delOrder, createCoupon, toggleCoupon, delCoupon,
   createBanner, toggleBanner, delBanner, delRev, delSub,
-  saveSettingsForm, loadIntroEditor, saveIntroForm, addLookbookRow, rmLookbookRow, setLookbookField, uploadLookbookImg, loadAdminChats, openAdminChat, sendAdminChatReply, loadInbox, toggleInboxStatus, delInbox,
+  saveSettingsForm, loadIntroEditor, saveIntroForm, addLookbookRow, rmLookbookRow, setLookbookField, uploadLookbookImg, loadAdminChats, openAdminChat, sendAdminChatReply,
   sendTestOrderEmails, loadChecklist, SUBCATS
 });
 
@@ -951,7 +925,7 @@ async function init() {
       window.SUBCATS = SUBCATS;
       $("pCat").innerHTML = CATS.map(c => "<option>" + esc(c) + "</option>").join(""); syncProdSubcat();
     }
-    renderCatalog(); renderOrders(); renderMarketing(); loadAdminChats(); loadInbox(); loadChecklist(); switchTab(currentTab, false);
+    renderCatalog(); renderOrders(); renderMarketing(); loadAdminChats(); loadChecklist(); switchTab(currentTab, false);
   } catch {}
 }
 init();

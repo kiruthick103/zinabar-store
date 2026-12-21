@@ -18,7 +18,7 @@ const SEC_HEADERS = {
   "X-Content-Type-Options": "nosniff"
 };
 
-const VALID_TABS = new Set(["analytics", "products", "categories", "orders", "customers", "marketing", "intro", "chat", "inbox", "settings", "checklist"]);
+const VALID_TABS = new Set(["analytics", "products", "categories", "orders", "customers", "marketing", "intro", "chat", "settings", "checklist"]);
 
 const BRAND_ICON_SVG = `<img src="/brand/zinabar-icon.png" width="28" height="28" alt="ZINABAR" style="display:block;border-radius:6px;flex:none">`;
 
@@ -93,7 +93,6 @@ function adminHtml(identity, initialTab = "analytics") {
   <button type="button" class="tab" data-tab="marketing" onclick="switchTab('marketing')">Coupons, Banners &amp; Reviews</button>
   <button type="button" class="tab" data-tab="intro" onclick="switchTab('intro')">Intro Page</button>
   <button type="button" class="tab" data-tab="chat" onclick="switchTab('chat')">Chat <span id="chatBadge" class="badge"></span></button>
-  <button type="button" class="tab" data-tab="inbox" onclick="switchTab('inbox')">Inbox <span id="inbBadge" class="badge"></span></button>
   <button type="button" class="tab" data-tab="settings" onclick="switchTab('settings')">Settings &amp; Audit</button>
   <button type="button" class="tab" data-tab="checklist" onclick="switchTab('checklist')">Launch Checklist <span id="chkBadge" class="badge"></span></button>
 </nav>
@@ -449,18 +448,6 @@ function adminHtml(identity, initialTab = "analytics") {
     </div>
   </section>
 
-  <section id="tab-inbox" hidden>
-    <div class="box">
-      <div class="row" style="justify-content:space-between;margin-bottom:12px">
-        <h2 style="margin:0">Contact Inbox (<span id="inbCount">0</span>)</h2>
-        <button type="button" class="btn sm" onclick="loadInbox()">Refresh</button>
-      </div>
-      <div class="table-wrap">
-        <table><thead><tr><th>Date</th><th>From</th><th>Message</th><th>Status</th><th>Actions</th></tr></thead><tbody id="inbBody"></tbody></table>
-      </div>
-    </div>
-  </section>
-
   <section id="tab-checklist" hidden>
     <div class="box">
       <div class="row" style="justify-content:space-between;margin-bottom:12px">
@@ -485,7 +472,7 @@ function adminHtml(identity, initialTab = "analytics") {
 
 export const GET = withApiHandler(async request => {
   const sp = new URL(request.url).searchParams;
-  const tab = sp.get("tab") || "analytics";
+  const tab = sp.get("tab") === "inbox" ? "chat" : (sp.get("tab") || "analytics");
   const identity = getAdminIdentity(request);
   if (!isAuthConfigured() || !identity) {
     return new Response(

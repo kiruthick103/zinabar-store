@@ -234,7 +234,7 @@ function renderChatMessagesHtml(messages = []) {
 }
 
 export async function loadCustomerChat() {
-  if (!state.fbUser) return;
+  if (!state.fbUser || document.hidden || state.accTab !== "chat") return;
   try {
     const idToken = await state.fbUser.getIdToken();
     const res = await fetch("/api/chat", { headers: { Authorization: `Bearer ${idToken}` } });
@@ -423,6 +423,6 @@ export async function renderAccountPage() {
     await loadCustomerChat();
     const box = $("accChatList");
     if (box) box.scrollTop = box.scrollHeight;
-    chatPollTimer = setInterval(loadCustomerChat, 5000);
+    chatPollTimer = setInterval(loadCustomerChat, 6000);
   }
 }

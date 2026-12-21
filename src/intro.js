@@ -329,10 +329,27 @@ async function boot() {
   initScrollMotion();
   trackIntro("intro_view");
 
+  // Hydrate immediately from session cache (60s SWR) before refreshing
+  try {
+    const raw = sessionStorage.getItem("zn_catalog_cache");
+    if (raw) {
+      const cached = JSON.parse(raw);
+      if (cached?.data && Date.now() - Number(cached.ts || 0) < 60000) {
+        const s = cached.data.settings || {};
+        applyIntroSettings(s.intro);
+        renderTrustStrip(s);
+        renderFooterMeta(s);
+        renderMoods(Array.isArray(cached.data.items) ? cached.data.items : []);
+        initReveals();
+      }
+    }
+  } catch {}
+
   try {
     const res = await fetch("/api/products");
     if (!res.ok) return;
     const data = await res.json();
+    try { sessionStorage.setItem("zn_catalog_cache", JSON.stringify({ ts: Date.now(), data })); } catch {}
     const settings = data?.settings || {};
     applyIntroSettings(settings.intro);
     renderTrustStrip(settings);

@@ -37,7 +37,7 @@ function switchTab(name, push = true) {
   clearInterval(pollTimer);
   if (name === "analytics") {
     loadAnalytics();
-    pollTimer = setInterval(loadAnalytics, 8000);
+    pollTimer = setInterval(() => { if (!document.hidden) loadAnalytics(); }, 10000);
   } else if (name === "categories") {
     renderCatManager();
   } else if (name === "customers") {
@@ -46,7 +46,7 @@ function switchTab(name, push = true) {
     loadIntroEditor();
   } else if (name === "chat") {
     loadAdminChats();
-    pollTimer = setInterval(loadAdminChats, 5000);
+    pollTimer = setInterval(() => { if (!document.hidden) loadAdminChats(); }, 6000);
   } else if (name === "settings") {
     loadSettingsAndAudit();
   } else if (name === "checklist") {

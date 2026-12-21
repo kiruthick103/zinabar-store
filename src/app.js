@@ -305,8 +305,7 @@ function render() {
 const skelHtml = (n = 4) => Array.from({ length: n }, () => '<div class="skel-card"><div class="skel skel-img"></div><div class="skel skel-line"></div><div class="skel skel-line sm"></div></div>').join("");
 let skelTimer;
 function renderFiltered() {
-  clearTimeout(skelTimer);
-  $("grid").innerHTML = skelHtml(4);
+  cancelAnimationFrame(skelTimer);
   const c = $("fc").value;
   const sub = $("fsub").value;
   if (location.protocol !== "file:") {
@@ -315,31 +314,50 @@ function renderFiltered() {
     else if (c) next = `/shop/${c.toLowerCase().trim().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
     if (location.pathname !== next || location.hash) history.pushState({}, "", next);
   }
-  skelTimer = setTimeout(render, 120);
+  skelTimer = requestAnimationFrame(render);
+}
+
+function applyCatalogPayload(data) {
+  state.items = Array.isArray(data.items) ? data.items : [];
+  if (Array.isArray(data.cats) && data.cats.length) state.CATS = data.cats;
+  if (data.subcats) state.SUBCATS = data.subcats;
+  if (Array.isArray(data.hidden)) state.HIDDEN_CATS = data.hidden;
+  if (data.settings) {
+    state.SETTINGS = { ...state.SETTINGS, ...data.settings };
+    state.SHIP = [
+      ["Standard delivery, 4 to 6 days", state.SETTINGS.standardShipFee ?? 79],
+      ["Express delivery, 1 to 2 days", state.SETTINGS.expressShipFee ?? 149],
+      ["Same-day local, selected PIN codes", state.SETTINGS.sameDayShipFee ?? 199],
+      ["Store pickup", state.SETTINGS.pickupFee ?? 0]
+    ];
+  }
+  if (Array.isArray(data.banners)) state.BANNERS = data.banners;
+  migrateLegacyBagKeys();
+  buildNav();
+  applySettingsToUi();
 }
 
 async function bootCatalog() {
+  // Hydrate immediately from session cache (60s SWR) so navigation feels instant
   try {
-    const [pRes] = await Promise.all([fetch("/api/products"), fetch("/api/reviews")]);
+    const raw = sessionStorage.getItem("zn_catalog_cache");
+    if (raw) {
+      const cached = JSON.parse(raw);
+      if (cached?.data && Date.now() - Number(cached.ts || 0) < 60000) {
+        applyCatalogPayload(cached.data);
+        state.catalogLoaded = true;
+        parseShopPath(browse);
+        render();
+      }
+    }
+  } catch { }
+
+  try {
+    const pRes = await fetch("/api/products");
     if (pRes.ok && (pRes.headers.get("content-type") || "").includes("application/json")) {
       const data = await pRes.json();
-      state.items = Array.isArray(data.items) ? data.items : [];
-      if (Array.isArray(data.cats) && data.cats.length) state.CATS = data.cats;
-      if (data.subcats) state.SUBCATS = data.subcats;
-      if (Array.isArray(data.hidden)) state.HIDDEN_CATS = data.hidden;
-      if (data.settings) {
-        state.SETTINGS = { ...state.SETTINGS, ...data.settings };
-        state.SHIP = [
-          ["Standard delivery, 4 to 6 days", state.SETTINGS.standardShipFee ?? 79],
-          ["Express delivery, 1 to 2 days", state.SETTINGS.expressShipFee ?? 149],
-          ["Same-day local, selected PIN codes", state.SETTINGS.sameDayShipFee ?? 199],
-          ["Store pickup", state.SETTINGS.pickupFee ?? 0]
-        ];
-      }
-      if (Array.isArray(data.banners)) state.BANNERS = data.banners;
-      migrateLegacyBagKeys();
-      buildNav();
-      applySettingsToUi();
+      try { sessionStorage.setItem("zn_catalog_cache", JSON.stringify({ ts: Date.now(), data })); } catch { }
+      applyCatalogPayload(data);
     }
   } catch { }
   state.catalogLoaded = true;
@@ -389,7 +407,7 @@ $("box")?.addEventListener("click", e => { if (e.target === $("box")) $("box").c
 if (!getConsent()) showConsentBanner();
 else if (getConsent() === "accepted") {
   trackEvent("page_view");
-  setInterval(() => trackEvent("heartbeat"), 20000);
+  setInterval(() => { if (!document.hidden) trackEvent("heartbeat"); }, 25000);
 }
 
 Object.assign(window, {

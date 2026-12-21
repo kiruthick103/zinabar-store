@@ -16,7 +16,7 @@ export function renderHeaderShell() {
 </div>
 <header>
   <div class="hd-inner">
-    <a class="logo" href="/" onclick="goHome('',event)" aria-label="ZINABAR Home"><img class="zn-icon" src="/brand/zinabar-icon.png" width="32" height="32" alt="ZINABAR" decoding="async"><span>ZINABAR</span></a>
+    <a class="logo" href="/shop" onclick="goHome('',event)" aria-label="ZINABAR Shop Home"><img class="zn-icon" src="/brand/zinabar-icon.png" width="32" height="32" alt="ZINABAR" decoding="async"><span>ZINABAR</span></a>
     <div class="hd-search" id="hdSearch">
       <input id="q" type="search" placeholder="Search" aria-label="Search">
     </div>

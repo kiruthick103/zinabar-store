@@ -6,6 +6,7 @@ const errors = [];
 
 // 1. Verify required entry files exist
 const requiredFiles = [
+  "intro.html",
   "zinabar-store.html",
   "robots.txt",
   "vercel.json",
@@ -13,6 +14,9 @@ const requiredFiles = [
   "assets/fonts.css",
   "src/styles/theme.css",
   "src/styles/store.css",
+  "src/styles/intro.css",
+  "src/intro-redirect.js",
+  "src/intro.js",
   "src/app.js",
   "src/admin/admin.css",
   "src/admin/login.js",
@@ -63,7 +67,7 @@ if (errors.length) {
 // 6. Populate public/ output directory with strictly public static assets (excluding api/, lib/, supabase/, backup/, scripts/)
 fs.rmSync("public", { recursive: true, force: true });
 fs.mkdirSync("public", { recursive: true });
-for (const file of ["zinabar-store.html", "robots.txt"]) {
+for (const file of ["intro.html", "zinabar-store.html", "robots.txt"]) {
   fs.copyFileSync(file, path.join("public", file));
 }
 for (const dir of ["assets", "collections", "data", "shared", "src"]) {

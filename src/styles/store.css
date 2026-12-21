@@ -165,7 +165,14 @@ header {
   align-items: center;
   gap: 8px;
 }
-.zn-icon { width: 30px; height: 30px; border-radius: 6px; display: block; flex: none; }
+
+.zn-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  display: block;
+  flex: none;
+}
 
 .hd-search {
   flex: 1 1 160px;

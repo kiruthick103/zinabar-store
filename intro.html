@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZINABAR | Surplus Streetwear Editorial</title>
+<meta name="description" content="Last season's best. At surplus prices. Curated Indian streetwear surplus from ZINABAR.">
+<link rel="canonical" href="https://zinabar-store.vercel.app/">
+<meta name="theme-color" content="#14110F">
+<meta property="og:title" content="ZINABAR | Surplus Streetwear Editorial">
+<meta property="og:description" content="Last season's best. At surplus prices. Curated Indian streetwear surplus from ZINABAR.">
+<meta property="og:url" content="https://zinabar-store.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://zinabar-store.vercel.app/brand/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ZINABAR | Surplus Streetwear Editorial">
+<meta name="twitter:description" content="Last season's best. At surplus prices. Curated Indian streetwear surplus from ZINABAR.">
+<meta name="twitter:image" content="https://zinabar-store.vercel.app/brand/og-image.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/brand/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/fonts/unifraktur-cook-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/pirata-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/styles/intro.css">
+<script src="/src/intro-redirect.js"></script>
+</head>
+
+<body>
+  <a class="skip-link" href="#opening">Skip to content</a>
+
+  <main>
+    <!-- 1. Opening screen (100vh) -->
+    <section class="intro-opening" id="opening" aria-label="ZINABAR introduction">
+      <div class="rose-watermark" aria-hidden="true"></div>
+      <div class="opening-inner">
+        <div class="emblem-stage">
+          <img
+            src="/brand/zinabar-icon.png"
+            width="136"
+            height="136"
+            alt="ZINABAR rose window emblem"
+            class="opening-emblem"
+            decoding="async"
+          >
+        </div>
+        <h1 class="opening-wordmark" id="introHeadline">Zinabar</h1>
+        <p class="opening-subline" id="introSubline">Last season's best. At surplus prices.</p>
+        <div class="opening-actions">
+          <a href="/shop" class="btn-enter" id="introEnterTop">Enter the store</a>
+          <a href="/shop" class="btn-skip" id="introSkip">Skip to shop</a>
+        </div>
+      </div>
+      <a href="#manifesto" class="scroll-cue" aria-label="Scroll to manifesto">
+        <span aria-hidden="true">✦</span>
+      </a>
+    </section>
+
+    <!-- 2. Manifesto strip -->
+    <section class="intro-manifesto" id="manifesto" aria-label="Brand manifesto">
+      <div class="gold-rule" aria-hidden="true">
+        <span class="rule-line"></span>
+        <span class="star-orn">✦</span>
+        <span class="rule-line"></span>
+      </div>
+      <div class="manifesto-inner reveal">
+        <p class="manifesto-lead" id="introManifesto1">Why leave well-made clothes in a warehouse?</p>
+        <p class="manifesto-body" id="introManifesto2">We curate surplus streetwear in India — real pieces, priced honestly, never wasted.</p>
+      </div>
+      <div class="gold-rule" aria-hidden="true">
+        <span class="rule-line"></span>
+        <span class="star-orn">✦</span>
+        <span class="rule-line"></span>
+      </div>
+    </section>
+
+    <!-- 3. Lookbook -->
+    <section class="intro-section" id="lookbook" aria-labelledby="lookbookHeading">
+      <div class="sec-kicker" aria-hidden="true">✦</div>
+      <h2 class="sec-heading" id="lookbookHeading">The Lookbook</h2>
+      <div class="lookbook-grid" id="lookbookGrid"></div>
+    </section>
+
+    <!-- 4. Shop by mood (hidden automatically when 0 published products match) -->
+    <section class="intro-section intro-mood-sec" id="moodSection" aria-labelledby="moodHeading" hidden>
+      <div class="gold-rule narrow" aria-hidden="true">
+        <span class="rule-line"></span>
+        <span class="star-orn">✦</span>
+        <span class="rule-line"></span>
+      </div>
+      <h2 class="sec-heading" id="moodHeading">Shop by Mood</h2>
+      <div class="mood-grid" id="moodGrid"></div>
+    </section>
+
+    <!-- 5. Drop teaser -->
+    <section class="intro-drop" id="dropTeaser" aria-labelledby="dropHeading">
+      <div class="drop-card reveal">
+        <div class="sec-kicker" aria-hidden="true">✦</div>
+        <h2 class="sec-heading" id="dropHeading">First word on the next drop</h2>
+        <p class="drop-copy" id="dropCopy">Small-batch surplus arrives quietly. Leave your email for drop alerts — no spam, ever.</p>
+        <form class="drop-form" id="dropForm" novalidate>
+          <input
+            type="email"
+            id="dropEmail"
+            name="email"
+            placeholder="you@example.com"
+            aria-label="Email address for drop alerts"
+            autocomplete="email"
+            required
+          >
+          <button type="submit" class="btn-enter">Notify me</button>
+        </form>
+        <p class="drop-consent">By subscribing, you agree to receive occasional drop alerts and accept our <a href="/privacy">Privacy policy</a>. Unsubscribe anytime.</p>
+        <p class="drop-msg" id="dropMsg" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- 6. Closing screen -->
+    <section class="intro-closing" id="closing" aria-label="Enter ZINABAR store">
+      <div class="closing-inner reveal">
+        <img
+          src="/brand/zinabar-logo.png"
+          width="220"
+          height="290"
+          alt="ZINABAR — Surplus · Streetwear · India"
+          class="closing-logo"
+          loading="lazy"
+          decoding="async"
+        >
+        <div class="gold-rule mini" aria-hidden="true">
+          <span class="rule-line"></span>
+          <span class="star-orn">✦</span>
+          <span class="rule-line"></span>
+        </div>
+        <a href="/shop" class="btn-enter" id="introEnterBottom">Enter the store</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="intro-footer">
+    <a href="/shop">Store</a>
+    <span aria-hidden="true">·</span>
+    <a href="/about">About</a>
+    <span aria-hidden="true">·</span>
+    <a href="/contact">Contact</a>
+    <span aria-hidden="true">·</span>
+    <a href="/privacy">Privacy</a>
+    <span aria-hidden="true">·</span>
+    <a href="/terms">Terms</a>
+  </footer>
+
+  <script type="module" src="/src/intro.js"></script>
+</body>
+
+</html>

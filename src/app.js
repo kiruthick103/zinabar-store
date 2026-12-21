@@ -92,15 +92,15 @@ function goHome(hash = "", e) {
   if (e && (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1)) return;
   if (e) e.preventDefault();
   if (hash && PAGE_SLUGS.has(hash)) return openPage(hash, null);
-  const target = hash ? `/#${hash}` : "/";
+  const target = hash ? `/shop#${hash}` : "/shop";
   if (location.protocol === "file:") location.hash = hash;
   else { history.pushState({}, "", target); route(); }
   scrollTo(0, 0);
 }
 
 function scrollToEl(id) {
-  if (location.hash || location.pathname !== "/") {
-    history.pushState("", document.title, "/");
+  if (location.hash || location.pathname !== "/shop") {
+    history.pushState("", document.title, "/shop");
   }
   route();
   $(id)?.scrollIntoView();
@@ -165,7 +165,7 @@ function route() {
   const pid = pg ? "" : currentProductId();
   const p = pid ? findProduct(pid) : null;
 
-  const isKnownHomeOrShop = path === "/" || path.startsWith("/shop/");
+  const isKnownHomeOrShop = path === "/" || path === "/shop" || path.startsWith("/shop/");
   const is404 = !pg && !pid && !isKnownHomeOrShop;
 
   $("home").hidden = Boolean(p || pg || pid || is404);
@@ -217,9 +217,9 @@ function route() {
     }
     updateProductSchema(null);
     updateHeadMeta({
-      title: `${storeName} | ${state.SETTINGS.tagline || "Last season’s best. At surplus prices."}`,
-      description: `Modern Indian streetwear surplus store. Free standard delivery above ${rs(state.SETTINGS.freeShipMin ?? 1999)}.`,
-      canonicalPath: path
+      title: `Shop | ${storeName}`,
+      description: `Shop curated streetwear surplus at ${storeName}. Free standard delivery above ${rs(state.SETTINGS.freeShipMin ?? 1999)}.`,
+      canonicalPath: path === "/" ? "/shop" : path
     });
     return;
   }
@@ -257,7 +257,7 @@ function renderFiltered() {
   const c = $("fc").value;
   const sub = $("fsub").value;
   if (location.protocol !== "file:") {
-    let next = "/";
+    let next = "/shop";
     if (c && sub) next = `/shop/${c.toLowerCase().trim().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}/${sub.toLowerCase().trim().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
     else if (c) next = `/shop/${c.toLowerCase().trim().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
     if (location.pathname !== next || location.hash) history.pushState({}, "", next);

@@ -161,7 +161,35 @@ export const PUT = withApiHandler(async request => {
       freeShipMin: Number.isFinite(Number(body.freeShipMin)) ? Math.max(0, Math.round(Number(body.freeShipMin))) : cur.freeShipMin,
       returnWindowDays: Number.isFinite(Number(body.returnWindowDays)) ? Math.max(1, Math.min(60, Math.round(Number(body.returnWindowDays)))) : cur.returnWindowDays,
       codEnabled: body.codEnabled !== undefined ? Boolean(body.codEnabled) : cur.codEnabled,
-      announcements: Array.isArray(body.announcements) ? body.announcements.map(s => String(s).trim()).filter(Boolean).slice(0, 6) : cur.announcements
+      announcements: Array.isArray(body.announcements) ? body.announcements.map(s => String(s).trim()).filter(Boolean).slice(0, 6) : cur.announcements,
+      intro: body.intro && typeof body.intro === "object"
+        ? {
+            enabled: body.intro.enabled !== false,
+            headline: typeof body.intro.headline === "string" ? body.intro.headline.trim().slice(0, 60) : (cur.intro?.headline || "Zinabar"),
+            subline: typeof body.intro.subline === "string" ? body.intro.subline.trim().slice(0, 140) : (cur.intro?.subline || ""),
+            ctaLabel: typeof body.intro.ctaLabel === "string" ? body.intro.ctaLabel.trim().slice(0, 40) : (cur.intro?.ctaLabel || "Enter the store"),
+            skipLabel: typeof body.intro.skipLabel === "string" ? body.intro.skipLabel.trim().slice(0, 40) : (cur.intro?.skipLabel || "Skip to shop"),
+            manifesto1: typeof body.intro.manifesto1 === "string" ? body.intro.manifesto1.trim().slice(0, 140) : (cur.intro?.manifesto1 || ""),
+            manifesto2: typeof body.intro.manifesto2 === "string" ? body.intro.manifesto2.trim().slice(0, 180) : (cur.intro?.manifesto2 || ""),
+            dropTitle: typeof body.intro.dropTitle === "string" ? body.intro.dropTitle.trim().slice(0, 80) : (cur.intro?.dropTitle || ""),
+            dropCopy: typeof body.intro.dropCopy === "string" ? body.intro.dropCopy.trim().slice(0, 200) : (cur.intro?.dropCopy || ""),
+            lookbook: Array.isArray(body.intro.lookbook)
+              ? body.intro.lookbook.slice(0, 5).map(item => {
+                  const rawImg = String(item?.image || "").trim().slice(0, 400);
+                  const safeImg = !rawImg
+                    ? ""
+                    : (rawImg.startsWith("/") || /^https?:\/\//i.test(rawImg) ? rawImg : "");
+                  const rawLink = String(item?.link || "/shop").trim().slice(0, 160);
+                  const safeLink = rawLink.startsWith("/") || /^https?:\/\//i.test(rawLink) ? rawLink : "/shop";
+                  return {
+                    image: safeImg,
+                    caption: String(item?.caption || "").trim().slice(0, 80),
+                    link: safeLink
+                  };
+                })
+              : (cur.intro?.lookbook || [])
+          }
+        : cur.intro
     };
     await saveSettings(next);
     await appendAudit(admin?.email, "update_settings", "", `Updated store settings (freeShipMin=Rs ${next.freeShipMin})`);

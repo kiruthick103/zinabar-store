@@ -37,6 +37,7 @@ export function renderFooterShell() {
       <details class="ft-acc">
         <summary>Support</summary>
         <div class="ft-links">
+          <a href="/?intro=1">Brand intro</a>
           <a href="/about" onclick="openPage('about',event)">About</a>
           <a href="/contact" onclick="openPage('contact',event)">Contact</a>
           <a href="/faq" onclick="openPage('faq',event)">FAQ</a>

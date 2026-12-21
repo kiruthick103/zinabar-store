@@ -1,7 +1,18 @@
 {
+  "redirects": [
+    {
+      "source": "/zinabar-store.html",
+      "destination": "/shop",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/",
+      "destination": "/intro.html"
+    },
+    {
+      "source": "/shop",
       "destination": "/zinabar-store.html"
     },
     {
@@ -137,7 +148,7 @@
       "destination": "/assets/fonts/:path*"
     },
     {
-      "source": "/((?!api/|src/|shared/|assets/|brand/|collections/|data/|fonts/|favicon\\.ico|apple-touch-icon\\.png|site\\.webmanifest|robots\\.txt|sitemap\\.xml|zinabar-store\\.html).*)",
+      "source": "/((?!api/|src/|shared/|assets/|brand/|collections/|data/|fonts/|favicon\\.ico|apple-touch-icon\\.png|site\\.webmanifest|robots\\.txt|sitemap\\.xml|intro\\.html|zinabar-store\\.html).*)",
       "destination": "/zinabar-store.html"
     }
   ],
@@ -177,6 +188,15 @@
         {
           "key": "Cache-Control",
           "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/intro.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
         }
       ]
     },

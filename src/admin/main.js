@@ -1,7 +1,7 @@
 /**
  * ZINABAR Admin Portal client controller (analytics, products, categories, orders, customers, marketing, inbox, settings).
  */
-import { CATS as DEF_CATS, SUBCATS as DEF_SUBCATS } from "/shared/catalog-meta.js";
+import { CATS as DEF_CATS, DEFAULT_INTRO, SUBCATS as DEF_SUBCATS } from "/shared/catalog-meta.js";
 import { esc, rs } from "/shared/format.js";
 
 const boot = document.getElementById("admBoot")?.dataset || {};
@@ -44,6 +44,8 @@ function switchTab(name, push = true) {
     loadCustomers();
   } else if (name === "inbox") {
     loadInbox();
+  } else if (name === "intro") {
+    loadIntroEditor();
   } else if (name === "settings") {
     loadSettingsAndAudit();
   } else if (name === "checklist") {
@@ -564,6 +566,133 @@ function renderMarketing() {
   $("subBody").innerHTML = subscribers.map(e => "<tr><td>" + esc(e) + "</td><td><button type='button' class='btn sm red' data-em='" + esc(e) + "' onclick='delSub(this.dataset.em)'>×</button></td></tr>").join("") || "<tr><td colspan='2' class='muted'>No subscribers yet.</td></tr>";
 }
 
+// ---- INTRO PAGE EDITOR ----
+let introLookbook = [];
+
+function renderLookbookRows() {
+  const host = $("inLookbookRows");
+  if (!host) return;
+  host.innerHTML = introLookbook.map((item, idx) => `
+    <div style="background:var(--surface);border:1px solid var(--line);padding:12px;margin-bottom:10px">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <b>Frame #${idx + 1}</b>
+        <button type="button" class="btn sm red" onclick="rmLookbookRow(${idx})">Remove</button>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>Caption</label>
+          <input value="${esc(item.caption || "")}" oninput="setLookbookField(${idx},'caption',this.value)" placeholder="e.g. Oversized silhouettes">
+        </div>
+        <div class="field">
+          <label>Target Link</label>
+          <input value="${esc(item.link || "/shop")}" oninput="setLookbookField(${idx},'link',this.value)" placeholder="/shop/hoodies">
+        </div>
+      </div>
+      <div class="field">
+        <label>Image URL (or upload)</label>
+        <div class="row" style="gap:6px;flex-wrap:nowrap">
+          <input style="flex:1" value="${esc(item.image || "")}" oninput="setLookbookField(${idx},'image',this.value)" placeholder="https://... or /collections/...">
+          <label class="btn sm" style="cursor:pointer;margin:0;display:inline-flex;align-items:center">Upload<input type="file" accept="image/*" hidden onchange="uploadLookbookImg(${idx},this.files)"></label>
+        </div>
+      </div>
+    </div>
+  `).join("") || "<p class='muted'>No lookbook frames added yet.</p>";
+}
+
+function setLookbookField(idx, key, val) {
+  if (introLookbook[idx]) introLookbook[idx][key] = val;
+}
+
+function addLookbookRow() {
+  if (introLookbook.length >= 5) { alert("Maximum 5 lookbook frames."); return; }
+  introLookbook.push({ image: "", caption: "", link: "/shop" });
+  renderLookbookRows();
+}
+
+function rmLookbookRow(idx) {
+  introLookbook.splice(idx, 1);
+  renderLookbookRows();
+}
+
+async function uploadLookbookImg(idx, files) {
+  const f = files?.[0];
+  if (!f) return;
+  if ($("inMsg")) $("inMsg").textContent = "Uploading frame #" + (idx + 1) + "...";
+  try {
+    const dataUrl = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
+    const img = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.src = dataUrl; });
+    const c = document.createElement("canvas");
+    const sc = Math.min(1, 1400 / Math.max(img.width, img.height));
+    c.width = Math.round(img.width * sc);
+    c.height = Math.round(img.height * sc);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    const resized = c.toDataURL("image/webp", 0.84);
+    const up = await api("/api/admin/products?upload=1", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dataUrl: resized, filename: f.name || "lookbook.webp" })
+    });
+    if (introLookbook[idx]) introLookbook[idx].image = up.url || resized;
+    renderLookbookRows();
+    if ($("inMsg")) $("inMsg").textContent = "Photo uploaded. Click Save Intro Page to publish.";
+  } catch (err) {
+    if ($("inMsg")) $("inMsg").textContent = "Upload failed: " + err.message;
+  }
+}
+
+async function loadIntroEditor() {
+  try {
+    const stRes = await api("/api/admin/settings");
+    settings = stRes.settings || {};
+    const cfg = { ...DEFAULT_INTRO, ...(settings.intro || {}) };
+    $("inEnabled").checked = cfg.enabled !== false;
+    $("inHeadline").value = cfg.headline || "";
+    $("inSubline").value = cfg.subline || "";
+    $("inCta").value = cfg.ctaLabel || "";
+    $("inSkip").value = cfg.skipLabel || "";
+    $("inMan1").value = cfg.manifesto1 || "";
+    $("inMan2").value = cfg.manifesto2 || "";
+    $("inDropTitle").value = cfg.dropTitle || "";
+    $("inDropCopy").value = cfg.dropCopy || "";
+    introLookbook = Array.isArray(cfg.lookbook) && cfg.lookbook.length
+      ? cfg.lookbook.map(x => ({ image: x.image || "", caption: x.caption || "", link: x.link || "/shop" }))
+      : DEFAULT_INTRO.lookbook.map(x => ({ ...x }));
+    renderLookbookRows();
+  } catch (err) {
+    if ($("inMsg")) $("inMsg").textContent = err.message;
+  }
+}
+
+async function saveIntroForm(e) {
+  e.preventDefault();
+  if ($("inMsg")) $("inMsg").textContent = "Saving...";
+  try {
+    const payload = {
+      intro: {
+        enabled: $("inEnabled").checked,
+        headline: $("inHeadline").value.trim(),
+        subline: $("inSubline").value.trim(),
+        ctaLabel: $("inCta").value.trim(),
+        skipLabel: $("inSkip").value.trim(),
+        manifesto1: $("inMan1").value.trim(),
+        manifesto2: $("inMan2").value.trim(),
+        dropTitle: $("inDropTitle").value.trim(),
+        dropCopy: $("inDropCopy").value.trim(),
+        lookbook: introLookbook.slice(0, 5)
+      }
+    };
+    const d = await api("/api/admin/settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    settings = d.settings || settings;
+    if ($("inMsg")) $("inMsg").textContent = "Saved!";
+  } catch (err) {
+    if ($("inMsg")) $("inMsg").textContent = err.message;
+  }
+}
+
 // ---- SETTINGS & AUDIT ----
 async function loadSettingsAndAudit() {
   const [stRes, auRes] = await Promise.all([api("/api/admin/settings"), api("/api/admin/audit")]);
@@ -685,7 +814,7 @@ Object.assign(window, {
   addCategoryItem, quickAddCategory, quickAddSubcategory, addSubcat, toggleCatHidden, saveCategoriesServer,
   updateOrderRow, delOrder, createCoupon, toggleCoupon, delCoupon,
   createBanner, toggleBanner, delBanner, delRev, delSub,
-  saveSettingsForm, loadInbox, toggleInboxStatus, delInbox,
+  saveSettingsForm, loadIntroEditor, saveIntroForm, addLookbookRow, rmLookbookRow, setLookbookField, uploadLookbookImg, loadInbox, toggleInboxStatus, delInbox,
   sendTestOrderEmails, loadChecklist, SUBCATS
 });
 

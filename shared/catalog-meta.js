@@ -41,6 +41,24 @@ export const CAT_IMG = {
   "Kids": "collections/kids.jpg"
 };
 
+export const DEFAULT_INTRO = {
+  enabled: true,
+  headline: "Zinabar",
+  subline: "Last season's best. At surplus prices.",
+  ctaLabel: "Enter the store",
+  skipLabel: "Skip to shop",
+  manifesto1: "Why leave well-made clothes in a warehouse?",
+  manifesto2: "We curate surplus streetwear in India — real pieces, priced honestly, never wasted.",
+  lookbook: [
+    { image: "", caption: "Oversized silhouettes", link: "/shop/oversized-tees" },
+    { image: "", caption: "Heavyweight layers", link: "/shop/hoodies" },
+    { image: "", caption: "Utility & cargos", link: "/shop/cargos" },
+    { image: "", caption: "Everyday essentials", link: "/shop" }
+  ],
+  dropTitle: "First word on the next drop",
+  dropCopy: "Small-batch surplus arrives quietly. Leave your email for drop alerts — no spam, ever."
+};
+
 export const DEFAULT_SETTINGS = {
   storeName: "ZINABAR",
   tagline: "Last season's best. At surplus prices.",
@@ -58,7 +76,8 @@ export const DEFAULT_SETTINGS = {
   freeShipMin: 1999,
   returnWindowDays: 7,
   codEnabled: true,
-  announcements: []
+  announcements: [],
+  intro: DEFAULT_INTRO
 };
 
 export function shipOptionsFromSettings(settings = {}) {

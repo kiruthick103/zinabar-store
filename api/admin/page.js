@@ -18,7 +18,7 @@ const SEC_HEADERS = {
   "X-Content-Type-Options": "nosniff"
 };
 
-const VALID_TABS = new Set(["analytics", "products", "categories", "orders", "customers", "marketing", "inbox", "settings", "checklist"]);
+const VALID_TABS = new Set(["analytics", "products", "categories", "orders", "customers", "marketing", "intro", "inbox", "settings", "checklist"]);
 
 const BRAND_ICON_SVG = `<img src="/brand/zinabar-icon.png" width="28" height="28" alt="ZINABAR" style="display:block;border-radius:6px;flex:none">`;
 
@@ -91,6 +91,7 @@ function adminHtml(identity, initialTab = "analytics") {
   <button type="button" class="tab" data-tab="orders" onclick="switchTab('orders')">Orders</button>
   <button type="button" class="tab" data-tab="customers" onclick="switchTab('customers')">Customers</button>
   <button type="button" class="tab" data-tab="marketing" onclick="switchTab('marketing')">Coupons, Banners &amp; Reviews</button>
+  <button type="button" class="tab" data-tab="intro" onclick="switchTab('intro')">Intro Page</button>
   <button type="button" class="tab" data-tab="inbox" onclick="switchTab('inbox')">Inbox <span id="inbBadge" class="badge"></span></button>
   <button type="button" class="tab" data-tab="settings" onclick="switchTab('settings')">Settings &amp; Audit</button>
   <button type="button" class="tab" data-tab="checklist" onclick="switchTab('checklist')">Launch Checklist <span id="chkBadge" class="badge"></span></button>
@@ -338,6 +339,44 @@ function adminHtml(identity, initialTab = "analytics") {
         <h2>Drop Alert Subscribers (<span id="subCount">0</span>)</h2>
         <div class="table-wrap"><table><thead><tr><th>Email</th><th></th></tr></thead><tbody id="subBody"></tbody></table></div>
       </div>
+    </div>
+  </section>
+
+  <section id="tab-intro" hidden>
+    <div class="box">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px">
+        <h2 style="margin:0">Editorial Intro Page (/)</h2>
+        <a href="/?intro=1" target="_blank" class="btn sm" style="text-decoration:none">Preview Intro ↗</a>
+      </div>
+      <p class="muted" style="margin-top:0">Edit the text, lookbook arch photos, and links shown on the editorial entry screen at <code>/</code>. Returning visitors or campaign links automatically jump to <code>/shop</code>.</p>
+      <form onsubmit="saveIntroForm(event)">
+        <label class="row" style="margin-bottom:12px"><input type="checkbox" id="inEnabled"> Enable intro page at <code>/</code> (when unchecked, <code>/</code> sends visitors straight to <code>/shop</code>)</label>
+        <div class="grid2">
+          <div class="field"><label for="inHeadline">Opening Wordmark / Headline</label><input id="inHeadline" maxlength="60" placeholder="Zinabar"></div>
+          <div class="field"><label for="inSubline">Opening Tagline</label><input id="inSubline" maxlength="140" placeholder="Last season's best. At surplus prices."></div>
+          <div class="field"><label for="inCta">Primary Button Label</label><input id="inCta" maxlength="40" placeholder="Enter the store"></div>
+          <div class="field"><label for="inSkip">Skip Link Label</label><input id="inSkip" maxlength="40" placeholder="Skip to shop"></div>
+        </div>
+        <h3>Manifesto Strip</h3>
+        <div class="grid2">
+          <div class="field"><label for="inMan1">Manifesto Line 1</label><input id="inMan1" maxlength="140"></div>
+          <div class="field"><label for="inMan2">Manifesto Line 2</label><input id="inMan2" maxlength="180"></div>
+        </div>
+        <h3>Drop Teaser</h3>
+        <div class="grid2">
+          <div class="field"><label for="inDropTitle">Drop Teaser Heading</label><input id="inDropTitle" maxlength="80"></div>
+          <div class="field"><label for="inDropCopy">Drop Teaser Copy</label><input id="inDropCopy" maxlength="200"></div>
+        </div>
+        <h3>Lookbook Arch Frames (up to 5)</h3>
+        <div id="inLookbookRows"></div>
+        <div class="row" style="margin-top:8px;margin-bottom:16px">
+          <button type="button" class="btn sm" onclick="addLookbookRow()">+ Add lookbook frame</button>
+        </div>
+        <div class="row">
+          <button type="submit" class="btn">Save Intro Page</button>
+          <span id="inMsg" class="muted"></span>
+        </div>
+      </form>
     </div>
   </section>
 

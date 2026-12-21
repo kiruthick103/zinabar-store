@@ -19,7 +19,7 @@ export function closeFilters() {
 
 export function syncBrowseUrl(cat, subcat) {
   if (location.protocol === "file:") return;
-  let next = "/";
+  let next = "/shop";
   if (cat && subcat) next = `/shop/${slugify(cat)}/${slugify(subcat)}`;
   else if (cat) next = `/shop/${slugify(cat)}`;
   if (location.pathname !== next || location.hash) history.pushState({}, "", next);
@@ -93,8 +93,13 @@ export function parseShopPath(browseFn) {
     }
   }
   const sp = new URLSearchParams(location.search);
-  if (sp.get("cat") || sp.get("sub")) {
-    browseFn({ cat: sp.get("cat") || "", sub: sp.get("sub") || "" }, { skipUrl: true, noScroll: false });
+  if (sp.get("cat") || sp.get("sub") || sp.get("aud") || sp.get("q")) {
+    browseFn({
+      cat: sp.get("cat") || "",
+      sub: sp.get("sub") || "",
+      aud: sp.get("aud") || "",
+      q: sp.get("q") || ""
+    }, { skipUrl: true, noScroll: false });
     return true;
   }
   return false;

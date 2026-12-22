@@ -102,6 +102,7 @@
   var blurCleanup = null;
   function mountBlur() {
     if (blurCleanup || !isModern()) return;
+    if (document.body.getAttribute('data-c') === 'admin') return;
     var root = document.createElement('div');
     root.className = 'ui-modern-only zn-gradual-blur';
     root.setAttribute('aria-hidden', 'true');

@@ -313,8 +313,8 @@ main#home {
   padding: 44px 4vw;
   border-bottom: 6px solid var(--red);
   background:
-    linear-gradient(90deg, rgba(20, 17, 15, 0.72) 0%, rgba(20, 17, 15, 0.42) 50%, rgba(20, 17, 15, 0.08) 100%),
-    url("/collections/hero-mountain.jpg") center 55% / cover no-repeat;
+    linear-gradient(90deg, rgba(20, 17, 15, 0.68) 0%, rgba(20, 17, 15, 0.36) 46%, rgba(20, 17, 15, 0.04) 100%),
+    url("/collections/hero-mountain-v2.jpg") center 35% / cover no-repeat;
 }
 
 .slides {

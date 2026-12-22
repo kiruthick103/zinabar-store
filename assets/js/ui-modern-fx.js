@@ -156,15 +156,20 @@
     sec.setAttribute('aria-label', 'Archive spotlight orbit');
     sec.innerHTML =
       '<div class="zn-orbit-head">' +
-        '<div><p class="eyebrow">Capsule 001 / ZINABAR</p><h1 class="display zn-orbit-title">Last season’s best<span class="dot">.</span></h1></div>' +
-        '<div class="zn-orbit-meta"><p class="zn-orbit-lede">Curated Indian streetwear surplus, priced honestly.</p><a class="zn-orbit-cta" href="#categories-section">Explore archive →</a></div>' +
+        '<div><p class="eyebrow">Capsule 001 / ZINABAR</p><h2 class="zn-orbit-title">Archive Spotlight<span class="dot">.</span></h2></div>' +
+        '<div class="zn-orbit-meta"><p class="zn-orbit-lede">Drag to spin through curated surplus pieces.</p><a class="zn-orbit-cta" href="#categories-section">Browse collections →</a></div>' +
       '</div>' +
       '<div class="zn-orbit-stage" data-orbit-stage>' +
         '<div class="zn-orbit-ring" aria-hidden="true"></div>' +
         '<div class="zn-orbit-center"><img src="/brand/zinabar-icon.png" alt="ZINABAR" width="56" height="56"><span>SURPLUS · INDIA</span></div>' +
       '</div>';
 
-    anchor.parentNode.insertBefore(sec, anchor);
+    var catsAnchor = document.querySelector('#categories-section');
+    if (catsAnchor && catsAnchor.parentNode) {
+      catsAnchor.parentNode.insertBefore(sec, catsAnchor.nextSibling);
+    } else {
+      anchor.parentNode.insertBefore(sec, anchor.nextSibling);
+    }
 
     var stage = sec.querySelector('[data-orbit-stage]');
     var nodes = ORBIT_SRCS.map(function (it, i) {
@@ -184,11 +189,12 @@
     var angle = 0, targetAngle = null, vel = 0, hovered = false, dragging = false, startX = 0, startAngle = 0, raf = 0, last = 0;
     function render() {
       var w = stage.clientWidth || 800;
-      var h = stage.clientHeight || 300;
+      var h = stage.clientHeight || 360;
       var isMob = w < 640;
-      var rx = Math.min(w * (isMob ? 0.39 : 0.42), 460);
-      var ry = Math.min(h * (isMob ? 0.31 : 0.34), 108);
-      var sz = isMob ? Math.max(54, Math.min(72, w * 0.16)) : Math.max(76, Math.min(118, w * 0.12));
+      var sz = isMob ? Math.max(54, Math.min(72, w * 0.16)) : Math.max(76, Math.min(108, w * 0.105));
+      var padY = (sz * 1.2 * 1.16) / 2 + 16;
+      var rx = Math.min(w * (isMob ? 0.37 : 0.40), 430);
+      var ry = Math.max(46, Math.min((h / 2) - padY, isMob ? 74 : 112));
       for (var i = 0; i < nodes.length; i++) {
         var theta = angle + (i / nodes.length) * Math.PI * 2;
         var x = Math.cos(theta) * rx;

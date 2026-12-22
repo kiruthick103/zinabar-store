@@ -47,6 +47,214 @@
     return d;
   }
 
+  /* ---------- ActivityRibbon (interactive scrubber spline chart) ---------- */
+  var ribbonUid = 0;
+  function traceRibbon(data, rounded) {
+    var values = data.map(function (p) { return Math.max(0, Number(p.value) || 0); });
+    var peak = values.reduce(function (m, v) { return Math.max(v, m); }, 0) || 1;
+    var order = Math.pow(10, Math.floor(Math.log10(peak)));
+    var top = Math.ceil(peak / order) * order;
+    var last = values.length - 1;
+    var y = values.map(function (v) { return 100 - (v / top) * 100; });
+    var tangent = y.map(function (v, i) {
+      var left = i > 0 ? v - y[i - 1] : 0;
+      var right = i < last ? y[i + 1] - v : 0;
+      if (i === 0) return right;
+      if (i === last) return left;
+      return left * right > 0 ? (2 * left * right) / (left + right) : 0;
+    });
+    var step = 1000 / Math.max(1, last);
+    var d = y.map(function (v, i) {
+      if (i === 0) return 'M0 ' + v.toFixed(2);
+      if (!rounded) return 'L' + (i * step).toFixed(2) + ' ' + v.toFixed(2);
+      return 'C' + ((i - 2 / 3) * step).toFixed(2) + ' ' + (y[i - 1] + tangent[i - 1] / 3).toFixed(2) + ' ' +
+        ((i - 1 / 3) * step).toFixed(2) + ' ' + (v - tangent[i] / 3).toFixed(2) + ' ' +
+        (i * step).toFixed(2) + ' ' + v.toFixed(2);
+    }).join('');
+    var sampleY = function (f) {
+      if (last < 1) return y[0] != null ? y[0] : 100;
+      var i = Math.min(Math.floor(f * last), last - 1);
+      if (i < 0) i = 0;
+      var u = f * last - i;
+      if (!rounded) return y[i] + (y[i + 1] - y[i]) * u;
+      return y[i] + (y[i + 1] - y[i]) * u * u * (3 - 2 * u) + u * (1 - u) * ((1 - u) * tangent[i] - u * tangent[i + 1]);
+    };
+    return { d: last === 0 ? 'M0 ' + y[0].toFixed(2) + 'H1000' : d, sampleY: sampleY, top: top };
+  }
+
+  function activityRibbonHtml(series, opts) {
+    opts = opts || {};
+    var n = series.length;
+    if (n < 2) return '<p class="muted">Not enough data yet.</p>';
+    var id = 'ar' + (++ribbonUid);
+    var g = traceRibbon(series, true);
+    var sel = n - 1;
+    var cur = series[sel];
+    var frac = n > 1 ? sel / (n - 1) : 0.5;
+    var prevVal = sel > 0 ? Number(series[sel - 1].value) : null;
+    var delta = prevVal > 0 ? ((Number(cur.value) - prevVal) / prevVal) * 100 : (has(opts.fallbackDelta) ? Number(opts.fallbackDelta) : null);
+    var measure = series.reduce(function (w, p) { var s = inr(p.value); return s.length > w.length ? s : w; }, '');
+    var scale = [g.top, g.top / 2, 0];
+    var tickIdxs = [];
+    [0, Math.floor(n / 2), n - 1].forEach(function (idx) { if (tickIdxs.indexOf(idx) === -1) tickIdxs.push(idx); });
+    var deltaHtml = delta != null && isFinite(delta)
+      ? '<span class="ar-delta" data-ar-delta data-up="' + (delta >= 0) + '" title="' + delta.toFixed(1) + '% change">' +
+          '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (delta < 0 ? ' style="transform:scaleY(-1)"' : '') + '>' +
+            '<path d="' + (delta === 0 ? 'M2 8h12' : 'M1.5 11.5 6 7l3 3 5.5-6M10 4h4.5v4.5') + '"/>' +
+          '</svg>' +
+          '<span data-ar-delta-txt>' + (delta > 0 ? '+' : '') + delta.toFixed(1) + '%</span>' +
+        '</span>'
+      : '<span class="ar-delta" data-ar-delta hidden><span data-ar-delta-txt></span></span>';
+
+    return '<div class="activity-ribbon" data-ar-id="' + id + '" style="--ac-ink:#7B61C9;--ac-x:' + (frac * 100).toFixed(2) + '%;--ac-y:' + g.sampleY(frac).toFixed(2) + '%">' +
+      '<div class="activity-ribbon__header">' +
+        '<span class="activity-ribbon__label">' +
+          '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 12V9m4 3V4m4 8V7m4 5V2"/></svg>' +
+          esc(opts.label || 'Net revenue growth') +
+        '</span>' +
+        deltaHtml +
+      '</div>' +
+      '<div class="activity-ribbon__line">' +
+        '<span class="activity-ribbon__number" data-measure="' + esc(measure) + '"><span data-ar-val>' + inr(cur.value) + '</span></span>' +
+        (opts.unit ? '<span class="activity-ribbon__unit">' + esc(opts.unit) + '</span>' : '') +
+      '</div>' +
+      '<div class="activity-ribbon__chart">' +
+        '<div role="slider" aria-label="' + esc(opts.label || 'Revenue trend') + '" aria-valuetext="' + esc(cur.label + ', ' + inr(cur.value)) + '" aria-valuenow="' + sel + '" aria-valuemin="0" aria-valuemax="' + (n - 1) + '" tabindex="0" class="activity-ribbon__plot" data-engaged="false">' +
+          scale.map(function (_, i) { return '<span aria-hidden="true" class="activity-ribbon__guide" style="top:' + (i * 50) + '%"></span>'; }).join('') +
+          '<svg aria-hidden="true" class="activity-ribbon__curve" viewBox="0 0 1000 100" preserveAspectRatio="none" fill="none">' +
+            '<defs><linearGradient id="' + id + '" x1="0" x2="0" y1="0" y2="100" gradientUnits="userSpaceOnUse"><stop stop-color="var(--ac-ink)" stop-opacity=".4"/><stop offset="1" stop-color="var(--ac-ink)" stop-opacity=".02"/></linearGradient></defs>' +
+            '<path d="' + g.d + '" vector-effect="non-scaling-stroke" stroke="currentColor" opacity=".2" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<g style="clip-path:inset(-10% calc(100% - var(--ac-x)) -10% -1%)">' +
+              '<path d="' + g.d + 'L1000 100H0Z" fill="url(#' + id + ')"/>' +
+              '<path d="' + g.d + '" vector-effect="non-scaling-stroke" stroke="var(--ac-ink)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '</g>' +
+          '</svg>' +
+          '<div class="activity-ribbon__hairline" aria-hidden="true"></div>' +
+          '<div class="activity-ribbon__point" aria-hidden="true"></div>' +
+          tickIdxs.map(function (idx) {
+            var at = n === 1 ? 0.5 : idx / (n - 1);
+            return '<span aria-hidden="true" data-tick="' + at + '" class="activity-ribbon__tick" style="left:' + (at * 100) + '%;transform:translateX(-' + (at * 100) + '%);opacity:0">' + esc(series[idx].label) + '</span>';
+          }).join('') +
+          '<span data-stamp="" class="activity-ribbon__stamp" aria-hidden="true">' + esc(cur.label) + '</span>' +
+        '</div>' +
+        '<div class="activity-ribbon__scale" aria-hidden="true">' + scale.map(function (v) { return '<span>' + compact(v) + '</span>'; }).join('') + '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function initRibbons(root, d) {
+    var series = d.revenueSeries || [];
+    if (series.length < 2) return;
+    var g = traceRibbon(series, true);
+    var n = series.length;
+    root.querySelectorAll('.activity-ribbon').forEach(function (wrap) {
+      var plot = wrap.querySelector('.activity-ribbon__plot');
+      var stamp = wrap.querySelector('[data-stamp]');
+      var valEl = wrap.querySelector('[data-ar-val]');
+      var deltaBox = wrap.querySelector('[data-ar-delta]');
+      var deltaTxt = wrap.querySelector('[data-ar-delta-txt]');
+      var ticks = Array.prototype.slice.call(wrap.querySelectorAll('[data-tick]'));
+      if (!plot || !stamp) return;
+
+      var cur = n - 1;
+      var frac = cur / (n - 1);
+      var animFrame = 0;
+
+      function layoutLabels(f) {
+        var w = plot.clientWidth;
+        if (!w) return;
+        var half = stamp.offsetWidth / 2;
+        var x = Math.min(w - 12, Math.max(12, w * f));
+        ticks.forEach(function (tk) {
+          var left = Number(tk.getAttribute('data-tick')) * (w - tk.offsetWidth);
+          var right = left + tk.offsetWidth;
+          var gap = Math.max(left - x, x - right) - half;
+          tk.style.opacity = String(Math.max(0, Math.min(1, (gap - 4) / 12)));
+        });
+      }
+
+      function animateTo(targetF) {
+        cancelAnimationFrame(animFrame);
+        if (reduced()) {
+          frac = targetF;
+          plot.style.setProperty('--ac-x', (frac * 100) + '%');
+          plot.style.setProperty('--ac-y', g.sampleY(frac) + '%');
+          layoutLabels(frac);
+          return;
+        }
+        var from = frac;
+        var dur = Math.min(240, 70 + Math.abs(from - targetF) * 320);
+        var start = performance.now();
+        function step(now) {
+          var t = dur ? Math.max(0, Math.min(1, (now - start) / dur)) : 1;
+          frac = targetF + (from - targetF) * Math.pow(1 - t, 3);
+          plot.style.setProperty('--ac-x', (frac * 100) + '%');
+          plot.style.setProperty('--ac-y', g.sampleY(frac) + '%');
+          layoutLabels(frac);
+          if (t < 1 && from !== targetF) animFrame = requestAnimationFrame(step);
+        }
+        animFrame = requestAnimationFrame(step);
+      }
+
+      function choose(i) {
+        var next = Math.max(0, Math.min(n - 1, Math.round(i)));
+        if (next === cur) return;
+        cur = next;
+        var item = series[cur];
+        var vText = inr(item.value);
+        if (valEl) valEl.textContent = vText;
+        stamp.textContent = item.label;
+        plot.setAttribute('aria-valuenow', String(cur));
+        plot.setAttribute('aria-valuetext', item.label + ', ' + vText);
+        if (deltaBox && deltaTxt) {
+          var prevVal = cur > 0 ? Number(series[cur - 1].value) : null;
+          var pct = prevVal > 0 ? ((Number(item.value) - prevVal) / prevVal) * 100 : null;
+          if (pct != null && isFinite(pct)) {
+            deltaBox.hidden = false;
+            deltaBox.setAttribute('data-up', String(pct >= 0));
+            deltaBox.setAttribute('title', pct.toFixed(1) + '% from the previous day');
+            var svg = deltaBox.querySelector('svg');
+            if (svg) svg.style.transform = pct < 0 ? 'scaleY(-1)' : '';
+            deltaTxt.textContent = (pct > 0 ? '+' : '') + pct.toFixed(1) + '%';
+          } else {
+            deltaBox.hidden = true;
+          }
+        }
+        animateTo(n > 1 ? cur / (n - 1) : 0.5);
+      }
+
+      function point(ev) {
+        var r = plot.getBoundingClientRect();
+        if (r.width) choose(((n - 1) * (ev.clientX - r.left)) / r.width);
+      }
+
+      plot.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') plot.setAttribute('data-engaged', 'true'); });
+      plot.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' || (plot.hasPointerCapture && plot.hasPointerCapture(e.pointerId))) point(e); });
+      plot.addEventListener('pointerdown', function (e) {
+        if (!e.isPrimary || e.button !== 0) return;
+        if (plot.setPointerCapture) plot.setPointerCapture(e.pointerId);
+        plot.focus({ preventScroll: true });
+        plot.setAttribute('data-engaged', 'true');
+        point(e);
+      });
+      plot.addEventListener('pointerleave', function (e) { if (!plot.hasPointerCapture || !plot.hasPointerCapture(e.pointerId)) plot.setAttribute('data-engaged', 'false'); });
+      plot.addEventListener('focus', function () { plot.setAttribute('data-engaged', 'true'); });
+      plot.addEventListener('blur', function () { plot.setAttribute('data-engaged', 'false'); });
+      plot.addEventListener('keydown', function (e) {
+        var page = Math.max(1, Math.floor(n / 10));
+        var map = { ArrowLeft: cur - 1, ArrowDown: cur - 1, ArrowUp: cur + 1, ArrowRight: cur + 1, Home: 0, End: n - 1, PageUp: cur + page, PageDown: cur - page };
+        if (Object.prototype.hasOwnProperty.call(map, e.key)) { e.preventDefault(); choose(map[e.key]); }
+      });
+
+      if (window.ResizeObserver) {
+        var ro = new ResizeObserver(function () { layoutLabels(frac); });
+        ro.observe(plot);
+        ro.observe(stamp);
+      }
+      layoutLabels(frac);
+    });
+  }
+
   /* ---------- interactive line chart ---------- */
   var uid = 0;
   function lineChart(series, prev) {
@@ -182,8 +390,7 @@
       '</div>' +
       '<div class="b-col">' +
         '<article class="b-card b-brand"><img src="/brand/zinabar-icon.svg" alt="" width="64" height="64"><div><p class="micro">ZINABAR</p><h3>Surplus streetwear, delivered across India.</h3><div class="chips">' + status + '</div></div></article>' +
-        '<article class="b-card"><div class="b-head">' + ico(I.trend) + '<span class="micro">Net revenue growth</span></div><div class="b-row"><div class="b-num">' + cnt(d.revenueMonth, 'inr') + '</div>' + pill(d.revenueDeltaPct) + '</div>' +
-          '<p class="muted">Compared with the previous period</p>' + lineChart(d.revenueSeries || [], d.prevSeries) + '</article>' +
+        '<article class="b-card b-ribbon-card">' + activityRibbonHtml(d.revenueSeries || [], { label: 'Net revenue growth', unit: 'INR', fallbackDelta: d.revenueDeltaPct }) + '<p class="muted" style="margin-top:-16px">Drag or use arrow keys to inspect each day</p></article>' +
         '<div class="b-pair"><article class="b-card b-dark"><span class="px" aria-hidden="true"></span><p class="micro">Today</p><div class="b-big sm">' + cnt(d.ordersToday, 'int') + ' <small>orders</small></div>' + pill(d.ordersDeltaPct) + '</article>' +
           '<article class="b-card b-action"><p class="t">Launch checklist</p><p class="muted">' + (d.checklist ? d.checklist.done + ' of ' + d.checklist.total + ' done' : '—') + '</p><button type="button" class="gbtn" id="bOpenChecklist">Open checklist</button></article></div>' +
       '</div>' +
@@ -212,6 +419,7 @@
     var sw = q('.sw');
     if (sw) sw.onclick = function () { var on = sw.getAttribute('aria-checked') !== 'true'; sw.setAttribute('aria-checked', on); A.liveOn = on; A.setLive(on); };
     initCharts(root, d);
+    initRibbons(root, d);
     if (first) countUp(root);
   }
   window.ZinabarCharts = { mountBento: mountBento, skeleton: skeleton, inr: inr, compact: compact, niceScale: niceScale, smooth: smooth, uniq: uniq };

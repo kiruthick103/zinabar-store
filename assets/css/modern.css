@@ -144,6 +144,30 @@ html[data-ui="modern"] .b-brand img{border-radius:18px;box-shadow:0 10px 24px rg
 html[data-ui="modern"] .b-brand h3{font-size:20px;font-weight:500;letter-spacing:-.02em;margin:4px 0 10px}
 html[data-ui="modern"] .chips{display:flex;gap:6px;flex-wrap:wrap}
 html[data-ui="modern"] .chip-s{font-size:11px;padding:.3em .8em;border-radius:999px;background:#F1F1F2}
+html[data-ui="modern"] .b-card.b-ribbon-card{padding:22px}
+html[data-ui="modern"] .activity-ribbon{--ac-muted:#686871;--ac-base:#fff;--ac-ink:#7B61C9;color:#171719;background:transparent;max-width:100%;font-size:14px;line-height:20px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;user-select:none}
+html[data-ui="modern"] .activity-ribbon__header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+html[data-ui="modern"] .activity-ribbon__label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;line-height:22px}
+html[data-ui="modern"] .activity-ribbon__label svg{color:var(--ac-muted)}
+html[data-ui="modern"] .ar-delta{display:inline-flex;align-items:center;gap:5px;font-weight:500;padding:3px 8px;border-radius:8px;font-size:12px;line-height:16px;letter-spacing:-.01em;color:#bf373a;background:rgba(191,55,58,.1)}
+html[data-ui="modern"] .ar-delta[data-up="true"]{color:#07784e;background:rgba(7,120,78,.1)}
+html[data-ui="modern"] .activity-ribbon__line{display:flex;align-items:baseline;gap:8px;margin:6px 0 22px;flex-wrap:wrap}
+html[data-ui="modern"] .activity-ribbon__number{font-size:clamp(30px,3vw,38px);line-height:1.1;font-weight:500;letter-spacing:-.045em;display:inline-grid;white-space:pre}
+html[data-ui="modern"] .activity-ribbon__number::before{content:attr(data-measure);visibility:hidden;grid-area:1/1}
+html[data-ui="modern"] .activity-ribbon__number>[data-ar-val]{grid-area:1/1}
+html[data-ui="modern"] .activity-ribbon__unit{color:var(--ac-muted);font-size:12px;letter-spacing:.04em}
+html[data-ui="modern"] .activity-ribbon__chart{display:flex;gap:13px;margin-bottom:36px;font-size:11px;line-height:14px;letter-spacing:-.01em}
+html[data-ui="modern"] .activity-ribbon__plot{position:relative;flex:1;min-width:0;height:148px;touch-action:pan-y;cursor:crosshair;-webkit-tap-highlight-color:transparent;border-radius:4px}
+html[data-ui="modern"] .activity-ribbon__plot:focus-visible{outline:1px solid #8889;outline-offset:5px}
+html[data-ui="modern"] .activity-ribbon__curve{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
+html[data-ui="modern"] .activity-ribbon__guide{position:absolute;left:0;right:0;height:1px;opacity:.13;background:repeating-linear-gradient(90deg,currentColor 0 3px,transparent 3px 7px)}
+html[data-ui="modern"] .activity-ribbon__scale{display:flex;flex-direction:column;justify-content:space-between;text-align:end;color:var(--ac-muted);margin-block:-7px}
+html[data-ui="modern"] .activity-ribbon__hairline{position:absolute;top:-5px;bottom:-6px;left:var(--ac-x);width:1px;transform:translateX(-50%);background:linear-gradient(transparent,var(--ac-ink) 32%,var(--ac-ink) 68%,transparent);opacity:.64;pointer-events:none}
+html[data-ui="modern"] .activity-ribbon__point{position:absolute;left:var(--ac-x);top:var(--ac-y);transform:translate(-50%,-50%);height:10px;width:10px;border-radius:50%;background:var(--ac-ink);box-shadow:0 0 0 2px var(--ac-base),0 0 0 6px rgba(123,97,201,.2);pointer-events:none;transition:width .18s ease-out,height .18s ease-out}
+html[data-ui="modern"] .activity-ribbon__plot[data-engaged="true"] .activity-ribbon__point{width:12px;height:12px}
+html[data-ui="modern"] .activity-ribbon__tick,html[data-ui="modern"] .activity-ribbon__stamp{position:absolute;top:calc(100% + 13px);padding-block:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+html[data-ui="modern"] .activity-ribbon__tick{color:var(--ac-muted);max-width:26%;transition:opacity .12s ease}
+html[data-ui="modern"] .activity-ribbon__stamp{left:clamp(12px,var(--ac-x),calc(100% - 12px));transform:translateX(-50%);color:#fff;background:#18181b;border-radius:7px;min-width:49px;max-width:42%;padding-inline:7px;text-align:center;font-weight:500}
 html[data-ui="modern"] .linechart{width:100%;height:auto;margin-top:8px}
 html[data-ui="modern"] .linechart .grid{stroke:#ECECEE}
 html[data-ui="modern"] .linechart .ln{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}

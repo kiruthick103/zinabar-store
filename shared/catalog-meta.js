@@ -28,23 +28,23 @@ export const SUBCATS = {
 };
 
 export const CAT_IMG = {
-  "Oversized Tees": "collections/oversized-tees.jpg",
-  "Shirts": "collections/shirts.jpg",
-  "Hoodies": "collections/hoodies.jpg",
-  "Sweatshirts": "collections/sweatshirts.jpg",
-  "Jeans": "collections/jeans.jpg",
-  "Baggy Jeans": "collections/jeans.jpg",
-  "Denim Jeans": "collections/jeans.jpg",
-  "Bootcut": "collections/jeans.jpg",
-  "Cargos": "collections/cargos.jpg",
-  "Jackets": "collections/jackets.jpg",
-  "Footwear": "collections/footwear.jpg",
-  "Accessories": "collections/accessories.jpg",
-  "Dresses": "collections/dresses.jpg",
-  "Tops": "collections/tops.jpg",
-  "Ethnic": "collections/ethnic.jpg",
-  "Bags": "collections/bags.jpg",
-  "Kids": "collections/kids.jpg"
+  "Oversized Tees": "collections/oversized-tees-v2.jpg",
+  "Shirts": "collections/shirts-v2.jpg",
+  "Hoodies": "collections/hoodies-v2.jpg",
+  "Sweatshirts": "collections/sweatshirts-v2.jpg",
+  "Jeans": "collections/jeans-v2.jpg",
+  "Baggy Jeans": "collections/baggy-jeans-v2.jpg",
+  "Denim Jeans": "collections/jeans-v2.jpg",
+  "Bootcut": "collections/jeans-v2.jpg",
+  "Cargos": "collections/cargos-v2.jpg",
+  "Jackets": "collections/jackets-v2.jpg",
+  "Footwear": "collections/footwear-v2.jpg",
+  "Accessories": "collections/accessories-v2.jpg",
+  "Dresses": "collections/dresses-v2.jpg",
+  "Tops": "collections/tops-v2.jpg",
+  "Ethnic": "collections/ethnic-v2.jpg",
+  "Bags": "collections/bags-v2.jpg",
+  "Kids": "collections/kids-v2.jpg"
 };
 
 export const DEFAULT_INTRO = {

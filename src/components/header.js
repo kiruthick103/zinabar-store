@@ -7,10 +7,6 @@ import { esc } from "/shared/format.js";
 import { $, findProduct, state } from "../lib/state.js";
 
 export function renderHeaderShell() {
-  const catLinks = state.CATS.filter(c => !state.HIDDEN_CATS.includes(c))
-    .map(c => `<a href="#shop" data-cat="${esc(c)}" onclick="event.preventDefault();browse({cat:this.dataset.cat})">${esc(c)}</a>`)
-    .join("");
-
   return `<div class="bar" id="annBar" data-c="announce" aria-live="polite">
   <span id="annText">New surplus drops in limited quantities. Free standard delivery above ₹1,999.</span>
 </div>
@@ -28,7 +24,6 @@ export function renderHeaderShell() {
       <button type="button" onclick="showWish()">Wishlist (<span id="wc">0</span>)</button>
       <button type="button" class="cta" data-c="btn" onclick="openBag({trackCheckout:true})">Bag (<span id="bc">0</span>)</button>
     </div>
-    <nav class="cat-nav" id="catNav" data-c="nav" aria-label="Categories">${catLinks}</nav>
   </div>
 </header>`;
 }

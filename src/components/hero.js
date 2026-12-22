@@ -62,10 +62,6 @@ export function renderCatTiles() {
       </button>`;
     }).join("");
   }
-  const nav = $("catNav");
-  if (nav) {
-    nav.innerHTML = cats.map(c => `<a href="#shop" data-cat="${esc(c)}" onclick="event.preventDefault();browse({cat:this.dataset.cat})">${esc(c)}</a>`).join("");
-  }
 }
 
 export function renderPromoBanners() {

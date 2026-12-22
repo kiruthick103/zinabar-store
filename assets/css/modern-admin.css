@@ -91,12 +91,12 @@ html[data-ui="modern"] [data-c="admin"] .badge{border-radius:999px;padding:3px 9
 html[data-ui="modern"] [data-c="admin"] .badge:empty{display:none!important}
 
 /* transparent tab wrappers + Liquid Glass inner panels (no ugly box-in-box) */
-html[data-ui="modern"] [data-c="admin-main"]{padding:4px 20px 36px;max-width:1400px;margin:0 auto}
+html[data-ui="modern"] [data-c="admin-main"]{padding:8px 24px 48px;max-width:1400px;margin:0 auto}
 html[data-ui="modern"] [data-c="admin-main"]>section{background:transparent;border:0;box-shadow:none;padding:0;margin-bottom:0}
 html[data-ui="modern"] [data-c="panel"],
 html[data-ui="modern"] [data-c="admin"] .box,
 html[data-ui="modern"] [data-c="admin"] .card-panel,
-html[data-ui="modern"] [data-c="admin-main"]>.card{background:rgba(255,255,255,.84);border:1px solid rgba(255,255,255,.92);border-radius:26px;padding:24px;box-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 14px 32px rgba(15,23,42,.08);margin-bottom:18px}
+html[data-ui="modern"] [data-c="admin-main"]>.card{background:rgba(255,255,255,.84);border:1px solid rgba(255,255,255,.92);border-radius:28px;padding:28px;box-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 14px 32px rgba(15,23,42,.08);margin-bottom:22px}
 html[data-ui="modern"] [data-c="admin"] .table-wrap{border:0;background:transparent;border-radius:16px}
 html[data-ui="modern"] [data-c="admin"] .dropzone{border-radius:18px;border:1.5px dashed rgba(20,17,15,.18);background:rgba(255,255,255,.48);padding:18px;transition:border-color .18s,background .18s}
 html[data-ui="modern"] [data-c="admin"] .dropzone:hover{border-color:#7B61C9;background:rgba(255,255,255,.72)}

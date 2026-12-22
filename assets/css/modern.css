@@ -217,6 +217,98 @@ html[data-ui="modern"] dialog {
   background: rgba(255, 255, 255, 0.96);
   box-shadow: 0 28px 68px rgba(15, 23, 42, 0.24);
 }
+/* Spacious free-flowing Modern layout & rounded controls everywhere */
+html[data-ui="modern"] .home-sec,
+html[data-ui="modern"] .soft-band .home-sec,
+html[data-ui="modern"] .cats-sec {
+  max-width: 1340px;
+  margin-inline: auto;
+}
+html[data-ui="modern"] .cats-sec {
+  margin-top: 28px;
+  margin-bottom: 28px;
+  padding: 36px 36px 30px;
+}
+html[data-ui="modern"] .soft-band .home-sec {
+  margin-top: 24px;
+  margin-bottom: 24px;
+  padding: 36px;
+}
+html[data-ui="modern"] .home-sec button,
+html[data-ui="modern"] .home-sec select,
+html[data-ui="modern"] .home-sec a.cta,
+html[data-ui="modern"] .soft-band button,
+html[data-ui="modern"] .soft-band a.cta,
+html[data-ui="modern"] .filter-chips button,
+html[data-ui="modern"] .subcats button,
+html[data-ui="modern"] .chip,
+html[data-ui="modern"] .chip-btn,
+html[data-ui="modern"] .chips-row button,
+html[data-ui="modern"] .chips-row a,
+html[data-ui="modern"] .shop-hd button,
+html[data-ui="modern"] .shop-hd select,
+html[data-ui="modern"] [data-c="grid"] button:not(.wish-btn):not(.heart):not(.card-img-btn) {
+  border-radius: 999px;
+}
+html[data-ui="modern"] .empty,
+html[data-ui="modern"] #shop .empty {
+  border-radius: 28px;
+  padding: 52px 28px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  box-shadow: var(--shadow);
+  margin: 20px 0 36px;
+}
+html[data-ui="modern"] .empty .cta,
+html[data-ui="modern"] .soft-band .cta,
+html[data-ui="modern"] .soft-band button.btn-dark {
+  border-radius: 999px;
+  padding: 12px 24px;
+  font-weight: 600;
+  background: #14110F;
+  border-color: #14110F;
+  color: #fff;
+}
+html[data-ui="modern"] [data-c="footer"] {
+  margin-top: 40px;
+  padding: 44px 28px calc(32px + env(safe-area-inset-bottom, 0px));
+  background: #14110F;
+  color: #F4EFE1;
+  border-radius: 32px 32px 0 0;
+}
+html[data-ui="modern"] [data-c="footer"] input[type="email"],
+html[data-ui="modern"] [data-c="footer"] input {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  padding: 11px 18px;
+}
+html[data-ui="modern"] [data-c="footer"] input::placeholder {
+  color: rgba(255, 255, 255, 0.62);
+}
+html[data-ui="modern"] [data-c="footer"] button[type="submit"],
+html[data-ui="modern"] [data-c="footer"] form button {
+  background: #FFFFFF;
+  color: #14110F;
+  border: 0;
+  border-radius: 999px;
+  padding: 11px 22px;
+  font-weight: 600;
+}
+/* Keep Orbit center emblem readable & free of passing card clutter */
+html[data-ui="modern"] .zn-orbit-center {
+  z-index: 120;
+  padding: 10px 12px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+}
+html[data-ui="modern"] .zn-orbit-sec {
+  padding-top: 24px;
+  padding-bottom: 32px;
+}
 html[data-ui="modern"] .card-add-btn {
   border-radius: 999px;
 }
@@ -517,7 +609,11 @@ html[data-ui="modern"] [data-c="card"]:hover{border-color:rgba(142,27,27,.25);bo
   html[data-ui="modern"] .zn-orbit-stage{height:240px;border-radius:24px}
   html[data-ui="modern"] .zn-orbit-ring{height:124px}
   html[data-ui="modern"] .zn-orbit-center img{width:42px;height:42px;border-radius:12px}
-  html[data-ui="modern"] .zn-orbit-center span{font-size:8px}
+  html[data-ui="modern"] .zn-orbit-center span{display:none}
+  html[data-ui="modern"] .zn-orbit-center{padding:6px;border-radius:16px}
+  html[data-ui="modern"] .cats-sec{margin:18px 12px;padding:22px 16px 20px;border-radius:24px}
+  html[data-ui="modern"] .soft-band .home-sec{margin:18px 12px;padding:24px 18px;border-radius:24px}
+  html[data-ui="modern"] [data-c="footer"]{margin-top:28px;padding:34px 18px calc(28px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0}
   html[data-ui="modern"] .zn-gradual-blur{height:calc(44px + env(safe-area-inset-bottom,0px))}
   html[data-ui="modern"] [data-c="admin-main"]{padding:12px 12px calc(24px + env(safe-area-inset-bottom,0px))}
   html[data-ui="modern"] .b-card{border-radius:22px;padding:18px}

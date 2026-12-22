@@ -3,7 +3,7 @@
  */
 
 export const CATS = [
-  "Oversized Tees", "Shirts", "Hoodies", "Sweatshirts", "Jeans", "Cargos",
+  "Oversized Tees", "Shirts", "Hoodies", "Sweatshirts", "Jeans", "Baggy Jeans", "Denim Jeans", "Bootcut", "Cargos",
   "Jackets", "Footwear", "Accessories", "Dresses", "Tops", "Ethnic", "Bags", "Kids"
 ];
 
@@ -13,6 +13,9 @@ export const SUBCATS = {
   "Hoodies": ["Zipper", "Pullover", "Cropped"],
   "Sweatshirts": ["Crewneck", "Printed"],
   "Jeans": ["Baggy", "Wide Leg", "Straight", "Bootcut"],
+  "Baggy Jeans": ["Washed", "Raw", "Distressed", "Wide Leg"],
+  "Denim Jeans": ["Straight", "Slim", "Relaxed", "Washed"],
+  "Bootcut": ["Dark Wash", "Light Wash", "Black", "Vintage"],
   "Cargos": ["Cargo Pants", "Cargo Shorts", "Joggers"],
   "Jackets": ["Bomber", "Denim", "Puffer", "Varsity"],
   "Footwear": ["Sneakers", "Slides", "Boots"],
@@ -30,6 +33,9 @@ export const CAT_IMG = {
   "Hoodies": "collections/hoodies.jpg",
   "Sweatshirts": "collections/sweatshirts.jpg",
   "Jeans": "collections/jeans.jpg",
+  "Baggy Jeans": "collections/jeans.jpg",
+  "Denim Jeans": "collections/jeans.jpg",
+  "Bootcut": "collections/jeans.jpg",
   "Cargos": "collections/cargos.jpg",
   "Jackets": "collections/jackets.jpg",
   "Footwear": "collections/footwear.jpg",

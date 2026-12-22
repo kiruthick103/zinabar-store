@@ -185,9 +185,10 @@
     function render() {
       var w = stage.clientWidth || 800;
       var h = stage.clientHeight || 300;
-      var rx = Math.min(w * 0.42, 460);
-      var ry = Math.min(h * 0.34, 108);
-      var sz = Math.max(76, Math.min(118, w * 0.12));
+      var isMob = w < 640;
+      var rx = Math.min(w * (isMob ? 0.39 : 0.42), 460);
+      var ry = Math.min(h * (isMob ? 0.31 : 0.34), 108);
+      var sz = isMob ? Math.max(54, Math.min(72, w * 0.16)) : Math.max(76, Math.min(118, w * 0.12));
       for (var i = 0; i < nodes.length; i++) {
         var theta = angle + (i / nodes.length) * Math.PI * 2;
         var x = Math.cos(theta) * rx;

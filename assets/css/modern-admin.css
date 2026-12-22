@@ -96,7 +96,7 @@ html[data-ui="modern"] [data-c="admin-main"]>section{background:transparent;bord
 html[data-ui="modern"] [data-c="panel"],
 html[data-ui="modern"] [data-c="admin"] .box,
 html[data-ui="modern"] [data-c="admin"] .card-panel,
-html[data-ui="modern"] [data-c="admin-main"]>.card{background:rgba(255,255,255,.68);backdrop-filter:blur(22px) saturate(175%);-webkit-backdrop-filter:blur(22px) saturate(175%);border:1px solid rgba(255,255,255,.88);border-radius:26px;padding:24px;box-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 16px 38px rgba(15,23,42,.08);margin-bottom:18px}
+html[data-ui="modern"] [data-c="admin-main"]>.card{background:rgba(255,255,255,.84);border:1px solid rgba(255,255,255,.92);border-radius:26px;padding:24px;box-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 14px 32px rgba(15,23,42,.08);margin-bottom:18px}
 html[data-ui="modern"] [data-c="admin"] .table-wrap{border:0;background:transparent;border-radius:16px}
 html[data-ui="modern"] [data-c="admin"] .dropzone{border-radius:18px;border:1.5px dashed rgba(20,17,15,.18);background:rgba(255,255,255,.48);padding:18px;transition:border-color .18s,background .18s}
 html[data-ui="modern"] [data-c="admin"] .dropzone:hover{border-color:#7B61C9;background:rgba(255,255,255,.72)}

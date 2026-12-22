@@ -1,66 +1,57 @@
-/* Modern-mode-only visual FX: ClickSpark, GradualBlur, OrbitImages.
+/* Modern-mode-only visual FX (performance-tuned): ClickSpark, single-layer GradualBlur, viewport-paused OrbitImages.
  * Strictly inactive in Classic mode (html[data-ui="classic"]).
- * Automatically mounts/unmounts whenever the user toggles ui-mode.
  */
 (function () {
   var isModern = function () { return document.documentElement.getAttribute('data-ui') === 'modern'; };
   var isReduced = function () { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
 
-  /* ================= 1) ClickSpark (global canvas bursts) ================= */
+  /* ================= 1) ClickSpark (single reused overlay canvas) ================= */
   var sparkCleanup = null;
   function mountSpark() {
     if (sparkCleanup || !isModern()) return;
-    var layer = document.createElement('div');
-    layer.className = 'ui-modern-only zn-spark-layer';
-    layer.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(layer);
-
     var COLORS = ['#8E1B1B', '#B08D4F', '#14110F'];
+    var cv = document.createElement('canvas');
+    cv.className = 'ui-modern-only zn-spark-canvas';
+    cv.setAttribute('aria-hidden', 'true');
+    cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:99990;display:none';
+    document.body.appendChild(cv);
+    var ctx = cv.getContext('2d');
     var bursts = [];
     var raf = 0;
 
-    function spawn(x, y) {
-      if (!isModern() || isReduced()) return;
-      var count = 8;
-      var radius = 28;
-      var reach = 42;
-      var boxL = Math.max(0, x - reach);
-      var boxT = Math.max(0, y - reach);
-      var boxR = Math.min(window.innerWidth, x + reach);
-      var boxB = Math.min(window.innerHeight, y + reach);
-      var w = boxR - boxL, h = boxB - boxT;
-      if (w < 4 || h < 4) return;
+    function sizeCanvas() {
       var ratio = Math.min(window.devicePixelRatio || 1, 2);
-      var cv = document.createElement('canvas');
-      cv.width = Math.ceil(w * ratio);
-      cv.height = Math.ceil(h * ratio);
-      cv.style.cssText = 'position:fixed;left:' + boxL + 'px;top:' + boxT + 'px;width:' + w + 'px;height:' + h + 'px;pointer-events:none;z-index:99990';
-      layer.appendChild(cv);
-      var ctx = cv.getContext('2d');
-      if (!ctx) { cv.remove(); return; }
-      var sparks = [];
-      for (var i = 0; i < count; i++) {
-        var ang = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.28;
-        sparks.push({ ang: ang, reach: radius * (0.8 + Math.random() * 0.35), color: COLORS[i % COLORS.length], len: 9 + Math.random() * 4 });
+      cv.width = Math.ceil(window.innerWidth * ratio);
+      cv.height = Math.ceil(window.innerHeight * ratio);
+      if (ctx) ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    function spawn(x, y) {
+      if (!ctx || !isModern() || isReduced()) return;
+      if (cv.style.display === 'none') {
+        sizeCanvas();
+        cv.style.display = 'block';
       }
-      bursts.push({ x: x, y: y, left: boxL, top: boxT, ratio: ratio, start: performance.now(), dur: 440, cv: cv, ctx: ctx, sparks: sparks });
-      while (bursts.length > 16) { bursts[0].cv.remove(); bursts.shift(); }
+      var sparks = [];
+      for (var i = 0; i < 8; i++) {
+        var ang = (i / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.28;
+        sparks.push({ ang: ang, reach: 24 + Math.random() * 10, color: COLORS[i % 3], len: 8 + Math.random() * 4 });
+      }
+      bursts.push({ x: x, y: y, start: performance.now(), dur: 400, sparks: sparks });
+      if (bursts.length > 8) bursts.shift();
       if (!raf) raf = requestAnimationFrame(tick);
     }
 
     function tick(now) {
       raf = 0;
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       for (var i = bursts.length - 1; i >= 0; i--) {
         var b = bursts[i];
         var p = (now - b.start) / b.dur;
-        if (p >= 1) { b.cv.remove(); bursts.splice(i, 1); continue; }
+        if (p >= 1) { bursts.splice(i, 1); continue; }
         var e = 1 - Math.pow(1 - p, 3);
         var fade = 1 - Math.pow(p, 1.4);
-        var ctx = b.ctx;
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.clearRect(0, 0, b.cv.width, b.cv.height);
-        ctx.setTransform(b.ratio, 0, 0, b.ratio, -b.left * b.ratio, -b.top * b.ratio);
-        ctx.globalAlpha = fade * 0.45;
+        ctx.globalAlpha = fade * 0.42;
         ctx.strokeStyle = '#B08D4F';
         ctx.lineWidth = 1.2 * (1 - p);
         ctx.beginPath();
@@ -68,7 +59,7 @@
         ctx.stroke();
         ctx.globalAlpha = fade;
         ctx.lineCap = 'round';
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = 1.75;
         for (var j = 0; j < b.sparks.length; j++) {
           var s = b.sparks[j];
           var d = s.reach * e;
@@ -80,25 +71,31 @@
           ctx.stroke();
         }
       }
-      if (bursts.length) raf = requestAnimationFrame(tick);
+      ctx.globalAlpha = 1;
+      if (bursts.length) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        cv.style.display = 'none';
+      }
     }
 
     function onDown(e) {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       spawn(e.clientX, e.clientY);
     }
+    window.addEventListener('resize', sizeCanvas, { passive: true });
     document.addEventListener('pointerdown', onDown, { passive: true });
     sparkCleanup = function () {
       cancelAnimationFrame(raf);
+      window.removeEventListener('resize', sizeCanvas);
       document.removeEventListener('pointerdown', onDown);
-      bursts.forEach(function (b) { b.cv.remove(); });
       bursts = [];
-      layer.remove();
+      cv.remove();
       sparkCleanup = null;
     };
   }
 
-  /* ================= 2) GradualBlur (progressive bottom edge) ================= */
+  /* ================= 2) GradualBlur (single lightweight layer, storefront only) ================= */
   var blurCleanup = null;
   function mountBlur() {
     if (blurCleanup || !isModern()) return;
@@ -106,35 +103,34 @@
     var root = document.createElement('div');
     root.className = 'ui-modern-only zn-gradual-blur';
     root.setAttribute('aria-hidden', 'true');
-    var layers = 6;
-    for (var i = 0; i < layers; i++) {
-      var from = (Math.pow(2, 4 * (i / layers)) - 1) / 15 * 14;
-      var to = (Math.pow(2, 4 * ((i + 1) / layers)) - 1) / 15 * 14;
-      var r = Math.sqrt(Math.max(0, to * to - from * from));
-      var d = document.createElement('div');
-      var m = 'linear-gradient(to bottom, transparent ' + ((i / layers) * 100).toFixed(1) + '%, #000 ' + (((i + 1) / layers) * 100).toFixed(1) + '%)';
-      d.style.cssText = 'position:absolute;inset:0;backdrop-filter:blur(' + r.toFixed(2) + 'px);-webkit-backdrop-filter:blur(' + r.toFixed(2) + 'px);mask-image:' + m + ';-webkit-mask-image:' + m;
-      root.appendChild(d);
-    }
+    root.style.cssText = 'backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);mask-image:linear-gradient(to bottom,transparent 0%,#000 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 100%);background:linear-gradient(to bottom,rgba(236,239,245,0) 0%,rgba(236,239,245,0.42) 100%)';
     document.body.appendChild(root);
 
+    var ticking = false;
     function syncScroll() {
+      ticking = false;
       var max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       var room = max - window.scrollY;
       root.style.opacity = String(Math.max(0, Math.min(1, room / 96)));
     }
-    window.addEventListener('scroll', syncScroll, { passive: true });
-    window.addEventListener('resize', syncScroll);
+    function onScroll() {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(syncScroll);
+      }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
     syncScroll();
     blurCleanup = function () {
-      window.removeEventListener('scroll', syncScroll);
-      window.removeEventListener('resize', syncScroll);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
       root.remove();
       blurCleanup = null;
     };
   }
 
-  /* ================= 3) OrbitImages (elliptical 3D orbit on /shop) ================= */
+  /* ================= 3) OrbitImages (cached layout + auto-paused offscreen) ================= */
   var orbitCleanup = null;
   var ORBIT_SRCS = [
     { src: '/collections/lookbook-1.jpg', alt: 'Utility Shell & Cargos' },
@@ -173,47 +169,59 @@
     }
 
     var stage = sec.querySelector('[data-orbit-stage]');
+    var metrics = { rx: 320, ry: 90, sz: 90 };
+
+    function measure() {
+      var w = stage.clientWidth || 800;
+      var h = stage.clientHeight || 360;
+      var isMob = w < 640;
+      var sz = isMob ? Math.max(54, Math.min(72, w * 0.16)) : Math.max(76, Math.min(108, w * 0.105));
+      var padY = (sz * 1.2 * 1.16) / 2 + 16;
+      metrics.sz = sz;
+      metrics.rx = Math.min(w * (isMob ? 0.37 : 0.40), 430);
+      metrics.ry = Math.max(46, Math.min((h / 2) - padY, isMob ? 74 : 112));
+      for (var i = 0; i < nodes.length; i++) {
+        nodes[i].style.width = sz + 'px';
+        nodes[i].style.height = (sz * 1.2) + 'px';
+      }
+    }
+
     var nodes = ORBIT_SRCS.map(function (it, i) {
       var el = document.createElement('div');
       el.className = 'zn-orbit-item';
       el.setAttribute('role', 'button');
       el.setAttribute('tabindex', '0');
       el.setAttribute('aria-label', it.alt);
-      el.innerHTML = '<img src="' + it.src + '" alt="' + it.alt + '" loading="lazy" draggable="false">';
+      el.innerHTML = '<img src="' + it.src + '" alt="' + it.alt + '" loading="lazy" decoding="async" draggable="false">';
       stage.appendChild(el);
       el.addEventListener('click', function () {
         targetAngle = -((i / ORBIT_SRCS.length) * Math.PI * 2) + Math.PI / 2;
+        wake();
       });
       return el;
     });
 
-    var angle = 0, targetAngle = null, vel = 0, hovered = false, dragging = false, startX = 0, startAngle = 0, raf = 0, last = 0;
+    var angle = 0, targetAngle = null, hovered = false, dragging = false, startX = 0, startAngle = 0, raf = 0, last = 0, visible = true;
+
     function render() {
-      var w = stage.clientWidth || 800;
-      var h = stage.clientHeight || 360;
-      var isMob = w < 640;
-      var sz = isMob ? Math.max(54, Math.min(72, w * 0.16)) : Math.max(76, Math.min(108, w * 0.105));
-      var padY = (sz * 1.2 * 1.16) / 2 + 16;
-      var rx = Math.min(w * (isMob ? 0.37 : 0.40), 430);
-      var ry = Math.max(46, Math.min((h / 2) - padY, isMob ? 74 : 112));
-      for (var i = 0; i < nodes.length; i++) {
-        var theta = angle + (i / nodes.length) * Math.PI * 2;
-        var x = Math.cos(theta) * rx;
-        var y = Math.sin(theta) * ry;
-        var depth = (Math.sin(theta) + 1) / 2; // 0 back .. 1 front
+      var len = nodes.length;
+      for (var i = 0; i < len; i++) {
+        var theta = angle + (i / len) * Math.PI * 2;
+        var x = Math.cos(theta) * metrics.rx;
+        var y = Math.sin(theta) * metrics.ry;
+        var depth = (Math.sin(theta) + 1) / 2;
         var sc = 0.68 + depth * 0.48;
         var op = 0.48 + depth * 0.52;
         var el = nodes[i];
-        el.style.width = sz + 'px';
-        el.style.height = (sz * 1.2) + 'px';
-        el.style.transform = 'translate(-50%, -50%) translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ')';
-        el.style.opacity = op.toFixed(3);
-        el.style.zIndex = String(Math.round(depth * 100));
+        el.style.transform = 'translate(-50%,-50%) translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ')';
+        el.style.opacity = op.toFixed(2);
+        el.style.zIndex = String((depth * 100) | 0);
       }
     }
 
     function step(now) {
       raf = 0;
+      if (!visible || document.hidden || !isModern()) return;
       var dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
       if (!isReduced() && !dragging) {
@@ -222,32 +230,54 @@
           angle += diff * Math.min(1, dt * 6);
           if (Math.abs(diff) < 0.005) targetAngle = null;
         } else {
-          angle += dt * (hovered ? 0.08 : 0.24) + vel * dt;
-          vel *= Math.exp(-dt * 4);
+          angle += dt * (hovered ? 0.07 : 0.22);
         }
       }
       render();
-      if (isModern()) raf = requestAnimationFrame(step);
+      if (!isReduced()) raf = requestAnimationFrame(step);
     }
+
+    function wake() {
+      if (raf || !visible || document.hidden || !isModern() || isReduced()) return;
+      last = 0;
+      raf = requestAnimationFrame(step);
+    }
+
+    var io = null;
+    if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver(function (entries) {
+        visible = entries[entries.length - 1].isIntersecting;
+        if (visible) wake();
+      }, { threshold: 0.02 });
+      io.observe(sec);
+    }
+
+    function onVis() { if (!document.hidden && visible) wake(); }
+    function onResize() { measure(); render(); }
 
     stage.addEventListener('pointerenter', function () { hovered = true; });
     stage.addEventListener('pointerleave', function () { hovered = false; dragging = false; });
     stage.addEventListener('pointerdown', function (e) {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
-      dragging = true; startX = e.clientX; startAngle = angle; targetAngle = null; vel = 0;
+      dragging = true; startX = e.clientX; startAngle = angle; targetAngle = null;
     });
     stage.addEventListener('pointermove', function (e) {
       if (!dragging) return;
       angle = startAngle + (e.clientX - startX) * 0.006;
+      render();
     });
     stage.addEventListener('pointerup', function () { dragging = false; });
-    window.addEventListener('resize', render);
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('resize', onResize, { passive: true });
+    measure();
     render();
-    if (!isReduced()) raf = requestAnimationFrame(step);
+    wake();
 
     orbitCleanup = function () {
       cancelAnimationFrame(raf);
-      window.removeEventListener('resize', render);
+      if (io) io.disconnect();
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('resize', onResize);
       sec.remove();
       orbitCleanup = null;
     };

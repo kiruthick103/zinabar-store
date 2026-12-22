@@ -261,64 +261,6 @@
     });
   }
 
-  /* ---------- interactive line chart ---------- */
-  var uid = 0;
-  function lineChart(series, prev) {
-    var n = series.length;
-    if (n < 2) return '<p class="muted">Not enough data yet.</p>';
-    var w = 520, h = 270, L = 54, R = 14, T = 16, B = 34, id = 'g' + (++uid);
-    var hasPrev = prev && prev.length === n;
-    var vals = series.map(function (d) { return d.value; }).concat(hasPrev ? prev.map(function (d) { return d.value; }) : []);
-    var sc = niceScale(Math.max.apply(null, vals.concat([1])), 4);
-    var X = function (i) { return L + i * (w - L - R) / (n - 1); };
-    var Y = function (v) { return h - B - v / sc.max * (h - T - B); };
-    var pts = series.map(function (d, i) { return [X(i), Y(d.value)]; });
-    var line = smooth(pts);
-    var area = line + ' L' + X(n - 1).toFixed(1) + ' ' + Y(0).toFixed(1) + ' L' + X(0).toFixed(1) + ' ' + Y(0).toFixed(1) + ' Z';
-    var peak = 0; series.forEach(function (d, i) { if (d.value >= series[peak].value) peak = i; });
-    var mid = n > 8 ? Math.round((n - 1) / 2) : -1;
-    var svg = '<svg class="linechart" viewBox="0 0 ' + w + ' ' + h + '" role="img" tabindex="0" aria-label="Revenue trend. Use the arrow keys to inspect each day.">' +
-      '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7B61C9" stop-opacity=".22"/><stop offset="1" stop-color="#7B61C9" stop-opacity="0"/></linearGradient></defs>' +
-      ticks(sc).map(function (v) { var y = Y(v); return '<line x1="' + L + '" x2="' + (w - R) + '" y1="' + y + '" y2="' + y + '" class="grid"/><text x="' + (L - 10) + '" y="' + (y + 4) + '" text-anchor="end" class="lbl">' + compact(v) + '</text>'; }).join('') +
-      '<path d="' + area + '" fill="url(#' + id + ')"/>' +
-      (hasPrev ? '<path d="' + smooth(prev.map(function (d, i) { return [X(i), Y(d.value)]; })) + '" class="ln prev"/>' : '') +
-      '<path d="' + line + '" class="ln cur"/>' +
-      '<line class="guide" x1="0" x2="0" y1="' + T + '" y2="' + (h - B) + '"/><circle class="pt" r="5.5" cx="0" cy="0"/>' +
-      '<text x="' + L + '" y="' + (h - 8) + '" class="lbl">' + esc(series[0].label) + '</text>' +
-      (mid > 0 ? '<text x="' + X(mid) + '" y="' + (h - 8) + '" text-anchor="middle" class="lbl">' + esc(series[mid].label) + '</text>' : '') +
-      '<text x="' + (w - R) + '" y="' + (h - 8) + '" text-anchor="end" class="lbl">' + esc(series[n - 1].label) + '</text>' +
-      '<rect class="hit" x="' + L + '" y="0" width="' + (w - L - R) + '" height="' + h + '" fill="transparent"/></svg>';
-    return '<div class="ch-wrap" data-peak="' + peak + '">' + svg + '<div class="ch-tip" role="status" aria-live="polite"></div></div>';
-  }
-  function initCharts(root, d) {
-    var series = d.revenueSeries || [], prev = d.prevSeries || [];
-    root.querySelectorAll('.ch-wrap').forEach(function (wrap) {
-      var svg = wrap.querySelector('svg'), tip = wrap.querySelector('.ch-tip'), guide = svg.querySelector('.guide'), pt = svg.querySelector('.pt'), hit = svg.querySelector('.hit');
-      var vb = svg.viewBox.baseVal, n = series.length, L = 54, R = 14, T = 16, B = 34, w = vb.width, h = vb.height;
-      var vals = series.map(function (x) { return x.value; }).concat(prev.length === n ? prev.map(function (x) { return x.value; }) : []);
-      var sc = niceScale(Math.max.apply(null, vals.concat([1])), 4);
-      var X = function (i) { return L + i * (w - L - R) / (n - 1); }, Y = function (v) { return h - B - v / sc.max * (h - T - B); };
-      var cur = Number(wrap.getAttribute('data-peak')) || 0, home = cur;
-      function show(i) {
-        i = Math.max(0, Math.min(n - 1, i)); cur = i;
-        var x = X(i), y = Y(series[i].value), r = svg.getBoundingClientRect();
-        guide.setAttribute('x1', x); guide.setAttribute('x2', x); pt.setAttribute('cx', x); pt.setAttribute('cy', y);
-        var p = prev.length === n ? prev[i].value : null;
-        tip.innerHTML = '<b>' + inr(series[i].value) + '</b><em>' + esc(series[i].label) + '</em>' + (p != null ? '<small>prev ' + inr(p) + '</small>' : '');
-        tip.style.left = Math.min(Math.max(x / w * r.width, 70), r.width - 70) + 'px';
-        tip.style.top = Math.max(y / h * r.height - 14, 44) + 'px';
-        tip.classList.add('on'); svg.classList.add('ready');
-      }
-      function idxAt(ev) { var r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * w; return Math.round((x - L) / ((w - L - R) / (n - 1))); }
-      hit.addEventListener('pointermove', function (ev) { show(idxAt(ev)); });
-      hit.addEventListener('pointerdown', function (ev) { show(idxAt(ev)); });
-      svg.addEventListener('pointerleave', function () { show(home); });
-      svg.addEventListener('keydown', function (ev) { if (ev.key === 'ArrowLeft') { ev.preventDefault(); show(cur - 1); } if (ev.key === 'ArrowRight') { ev.preventDefault(); show(cur + 1); } });
-      svg.addEventListener('blur', function () { show(home); });
-      show(home);
-    });
-  }
-
   /* ---------- other widgets ---------- */
   function segbar(filled, pending, goal) {
     var top = Math.max(goal || 0, filled + pending), sc = niceScale(top || 1, 4);
@@ -424,7 +366,6 @@
     });
     var sw = q('.sw');
     if (sw) sw.onclick = function () { var on = sw.getAttribute('aria-checked') !== 'true'; sw.setAttribute('aria-checked', on); A.liveOn = on; A.setLive(on); };
-    initCharts(root, d);
     initRibbons(root, d);
     if (first) countUp(root);
   }

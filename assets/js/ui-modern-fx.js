@@ -1,9 +1,8 @@
-/* Modern-mode-only visual FX (performance-tuned, zero Classic impact):
- * - ClickSpark (single reused overlay canvas)
+/* Modern-mode-only visual FX (lightweight, zero Classic impact, no cursor click effect):
  * - GradualBlur (single lightweight layer, storefront only)
  * - PillNav quick-nav strip on /shop
  * - TextLoop wave ribbon marquee on /shop
- * - NeonLogo / ElectricLogo pointer-glow on ZINABAR emblem
+ * - NeonLogo iridescent aura on ZINABAR emblem
  * - OrbitImages (viewport-paused, cached layout)
  * - MagicBento spotlight glow (desktop hover only)
  * - AnimatedContent scroll reveals (IntersectionObserver)
@@ -13,83 +12,7 @@
   var isReduced = function () { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
   var isFinePointer = function () { return window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches; };
 
-  /* ================= 1) ClickSpark (single reused overlay canvas) ================= */
-  var sparkCleanup = null;
-  function mountSpark() {
-    if (sparkCleanup || !isModern()) return;
-    var COLORS = ['#8E1B1B', '#B08D4F', '#7B61C9'];
-    var cv = document.createElement('canvas');
-    cv.className = 'ui-modern-only zn-spark-canvas';
-    cv.setAttribute('aria-hidden', 'true');
-    cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:99990;display:none';
-    document.body.appendChild(cv);
-    var ctx = cv.getContext('2d');
-    var bursts = [], raf = 0;
-
-    function sizeCanvas() {
-      var ratio = Math.min(window.devicePixelRatio || 1, 2);
-      cv.width = Math.ceil(window.innerWidth * ratio);
-      cv.height = Math.ceil(window.innerHeight * ratio);
-      if (ctx) ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    }
-
-    function spawn(x, y) {
-      if (!ctx || !isModern() || isReduced()) return;
-      if (cv.style.display === 'none') { sizeCanvas(); cv.style.display = 'block'; }
-      var sparks = [];
-      for (var i = 0; i < 8; i++) {
-        var ang = (i / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.28;
-        sparks.push({ ang: ang, reach: 24 + Math.random() * 10, color: COLORS[i % 3], len: 8 + Math.random() * 4 });
-      }
-      bursts.push({ x: x, y: y, start: performance.now(), dur: 400, sparks: sparks });
-      if (bursts.length > 8) bursts.shift();
-      if (!raf) raf = requestAnimationFrame(tick);
-    }
-
-    function tick(now) {
-      raf = 0;
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      for (var i = bursts.length - 1; i >= 0; i--) {
-        var b = bursts[i], p = (now - b.start) / b.dur;
-        if (p >= 1) { bursts.splice(i, 1); continue; }
-        var e = 1 - Math.pow(1 - p, 3), fade = 1 - Math.pow(p, 1.4);
-        ctx.globalAlpha = fade * 0.42;
-        ctx.strokeStyle = '#B08D4F';
-        ctx.lineWidth = 1.2 * (1 - p);
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, 4 + e * 18, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.globalAlpha = fade;
-        ctx.lineCap = 'round';
-        ctx.lineWidth = 1.75;
-        for (var j = 0; j < b.sparks.length; j++) {
-          var s = b.sparks[j], d = s.reach * e, len = s.len * (1 - p * 0.7);
-          ctx.strokeStyle = s.color;
-          ctx.beginPath();
-          ctx.moveTo(b.x + Math.cos(s.ang) * d, b.y + Math.sin(s.ang) * d);
-          ctx.lineTo(b.x + Math.cos(s.ang) * (d + len), b.y + Math.sin(s.ang) * (d + len));
-          ctx.stroke();
-        }
-      }
-      ctx.globalAlpha = 1;
-      if (bursts.length) raf = requestAnimationFrame(tick);
-      else cv.style.display = 'none';
-    }
-
-    function onDown(e) { if (e.button === 0 || e.pointerType !== 'mouse') spawn(e.clientX, e.clientY); }
-    window.addEventListener('resize', sizeCanvas, { passive: true });
-    document.addEventListener('pointerdown', onDown, { passive: true });
-    sparkCleanup = function () {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('resize', sizeCanvas);
-      document.removeEventListener('pointerdown', onDown);
-      bursts = [];
-      cv.remove();
-      sparkCleanup = null;
-    };
-  }
-
-  /* ================= 2) GradualBlur (single lightweight layer, storefront only) ================= */
+  /* ================= 1) GradualBlur (single lightweight layer, storefront only) ================= */
   var blurCleanup = null;
   function mountBlur() {
     if (blurCleanup || !isModern() || document.body.getAttribute('data-c') === 'admin') return;
@@ -117,7 +40,7 @@
     };
   }
 
-  /* ================= 3) TextLoop (wave ribbon marquee) ================= */
+  /* ================= 2) TextLoop (wave ribbon marquee) ================= */
   var ribbonCleanup = null;
   function mountTextLoop() {
     if (ribbonCleanup || !isModern()) return;
@@ -138,7 +61,7 @@
     ribbonCleanup = function () { wrap.remove(); ribbonCleanup = null; };
   }
 
-  /* ================= 4) PillNav quick strip on /shop ================= */
+  /* ================= 3) PillNav quick strip on /shop ================= */
   var pillNavCleanup = null;
   function mountPillNav() {
     if (pillNavCleanup || !isModern()) return;
@@ -149,7 +72,7 @@
     nav.setAttribute('aria-label', 'Quick store navigation');
     var path = location.pathname + location.search;
     var links = [
-      { label: 'Shop', href: '/shop', active: path === '/shop' },
+      { label: 'Shop', href: '/shop', active: location.pathname === '/shop' && !location.search },
       { label: 'New Drops', href: '/shop?sort=newest', active: path.indexOf('sort=newest') > -1 },
       { label: 'Deals', href: '/shop?deals=1', active: path.indexOf('deals=1') > -1 },
       { label: 'Under ₹999', href: '/shop?max=999', active: path.indexOf('max=999') > -1 },
@@ -164,29 +87,19 @@
     pillNavCleanup = function () { nav.remove(); pillNavCleanup = null; };
   }
 
-  /* ================= 5) NeonLogo / ElectricLogo glow on ZINABAR logos ================= */
+  /* ================= 4) NeonLogo aura on ZINABAR logos (pure CSS, zero click handler) ================= */
   var neonCleanup = null;
   function mountNeonLogos() {
     if (neonCleanup || !isModern()) return;
     var logos = document.querySelectorAll('.logo, .opening-logo, .closing-logo');
     logos.forEach(function (el) { el.classList.add('zn-neon-logo'); });
-
-    function onClick(e) {
-      var target = e.target && e.target.closest ? e.target.closest('.zn-neon-logo') : null;
-      if (!target || isReduced()) return;
-      target.classList.remove('zn-neon-ignite');
-      void target.offsetWidth;
-      target.classList.add('zn-neon-ignite');
-    }
-    document.addEventListener('pointerdown', onClick, { passive: true });
     neonCleanup = function () {
-      document.removeEventListener('pointerdown', onClick);
-      document.querySelectorAll('.zn-neon-logo').forEach(function (el) { el.classList.remove('zn-neon-logo', 'zn-neon-ignite'); });
+      document.querySelectorAll('.zn-neon-logo').forEach(function (el) { el.classList.remove('zn-neon-logo'); });
       neonCleanup = null;
     };
   }
 
-  /* ================= 6) OrbitImages (cached layout + auto-paused offscreen + Neon emblem center) ================= */
+  /* ================= 5) OrbitImages (cached layout + auto-paused offscreen) ================= */
   var orbitCleanup = null;
   var ORBIT_SRCS = [
     { src: '/collections/lookbook-1.jpg', alt: 'Utility Shell & Cargos' },
@@ -313,7 +226,7 @@
     };
   }
 
-  /* ================= 7) MagicBento pointer spotlight (fine pointer only) ================= */
+  /* ================= 6) MagicBento pointer spotlight (desktop hover only) ================= */
   var bentoCleanup = null;
   function mountSpotlight() {
     if (bentoCleanup || !isModern() || !isFinePointer() || isReduced()) return;
@@ -331,7 +244,7 @@
     };
   }
 
-  /* ================= 8) AnimatedContent scroll reveal (IntersectionObserver) ================= */
+  /* ================= 7) AnimatedContent scroll reveal (IntersectionObserver) ================= */
   var animCleanup = null;
   function mountScrollAnim() {
     if (animCleanup || !isModern() || isReduced() || !('IntersectionObserver' in window)) return;
@@ -355,7 +268,6 @@
 
   function syncAll() {
     if (isModern()) {
-      mountSpark();
       mountBlur();
       mountPillNav();
       mountTextLoop();
@@ -364,7 +276,6 @@
       mountSpotlight();
       mountScrollAnim();
     } else {
-      if (sparkCleanup) sparkCleanup();
       if (blurCleanup) blurCleanup();
       if (pillNavCleanup) pillNavCleanup();
       if (ribbonCleanup) ribbonCleanup();

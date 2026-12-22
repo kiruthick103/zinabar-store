@@ -119,10 +119,20 @@
       </div>
     </section>
 
-    <!-- 4. Lookbook (hidden completely unless at least 3 real photos exist) -->
-    <section class="intro-section" id="lookbook" aria-labelledby="lookbookHeading" hidden>
-      <div class="sec-kicker" aria-hidden="true">✦</div>
-      <h2 class="sec-heading" id="lookbookHeading">The Lookbook</h2>
+    <!-- 4. Lookbook (asymmetric 12-col editorial bento; hidden unless >= 3 real photos exist) -->
+    <section class="intro-section lb-section" id="lookbook" aria-labelledby="lookbookHeading" hidden>
+      <div class="lb-head">
+        <div>
+          <p class="lb-eyebrow">Seasonal Archive · Lookbook</p>
+          <h2 class="sec-heading lb-title" id="lookbookHeading">The Lookbook</h2>
+        </div>
+        <div class="lb-filters" role="group" aria-label="Filter lookbook">
+          <button type="button" class="lb-filter is-active" data-lb-filter="all">All</button>
+          <button type="button" class="lb-filter" data-lb-filter="outerwear">Outerwear</button>
+          <button type="button" class="lb-filter" data-lb-filter="denim">Denim</button>
+          <button type="button" class="lb-filter" data-lb-filter="tech">Tech</button>
+        </div>
+      </div>
       <div class="lookbook-grid" id="lookbookGrid"></div>
     </section>
 
@@ -199,6 +209,18 @@
     <div class="ft-contact-row" id="ftContactRow" hidden></div>
     <div class="ft-social-row" id="ftSocialRow" hidden></div>
   </footer>
+
+  <div class="lb-backdrop" id="lbBackdrop" hidden></div>
+  <aside class="lb-sheet" id="lbSheet" role="dialog" aria-modal="true" aria-labelledby="lbSheetTitle" hidden>
+    <div class="lb-sheet-head">
+      <div>
+        <p class="lb-eyebrow" id="lbSheetIdx">01 / 05</p>
+        <h2 class="lb-sheet-title" id="lbSheetTitle">Shop this look</h2>
+      </div>
+      <button type="button" class="lb-close" id="lbSheetClose" aria-label="Close lookbook drawer">×</button>
+    </div>
+    <div class="lb-sheet-body" id="lbSheetBody"></div>
+  </aside>
 
   <div class="intro-consent" id="introConsent" role="region" aria-label="Cookie and analytics preferences" hidden>
     <p>We use essential storage to run the site and optional analytics only if you accept. <a href="/privacy">Privacy policy</a></p>

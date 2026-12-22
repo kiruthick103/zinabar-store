@@ -139,35 +139,130 @@ function renderFooterMeta(settings = {}) {
   }
 }
 
+let lookbookItems = [];
+let lookbookProducts = [];
+let activeLbFilter = "all";
+
+function tagForLookbook(item) {
+  const txt = `${item?.caption || ""} ${item?.link || ""}`.toLowerCase();
+  if (/cargo|tech|utility/.test(txt)) return "tech";
+  if (/denim|jean|bootcut|baggy/.test(txt)) return "denim";
+  if (/jacket|hoodie|shirt|outer|layer|sweat/.test(txt)) return "outerwear";
+  return "all";
+}
+
+function closeLookSheet() {
+  const sheet = $("lbSheet");
+  const back = $("lbBackdrop");
+  if (sheet) sheet.hidden = true;
+  if (back) back.hidden = true;
+}
+
+function openLookSheet(item, idx, total) {
+  const sheet = $("lbSheet");
+  const back = $("lbBackdrop");
+  const body = $("lbSheetBody");
+  if (!sheet || !back || !body) return;
+  const link = String(item.link || "/shop").trim() || "/shop";
+  const safeLink = link.startsWith("/") || /^https?:\/\//i.test(link) ? link : "/shop";
+  const caption = String(item.caption || "Explore drop").trim();
+  const img = String(item.image).trim();
+  const safeImg = img.startsWith("http") || img.startsWith("/") ? img : asset(img);
+
+  const catSlug = (safeLink.match(/^\/shop\/([^/?#]+)/)?.[1] || "").toLowerCase();
+  const matches = lookbookProducts.filter(p => {
+    const pSlug = String(p.cat || "").toLowerCase().trim().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    return catSlug && pSlug === catSlug;
+  });
+  const showProds = matches.length ? matches.slice(0, 4) : lookbookProducts.slice(0, 4);
+
+  if ($("lbSheetIdx")) $("lbSheetIdx").textContent = `${String(idx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+  if ($("lbSheetTitle")) $("lbSheetTitle").textContent = caption;
+
+  body.innerHTML = `
+    <img class="lb-sheet-photo" src="${esc(safeImg)}" alt="${esc(caption)}" width="396" height="528" decoding="async">
+    <p class="lb-eyebrow">${matches.length ? "In this look" : "Featured in store"}</p>
+    <div class="lb-prod-list">
+      ${showProds.length ? showProds.map(p => {
+        const pImg = p.imgs?.[0] ? (p.imgs[0].startsWith("http") || p.imgs[0].startsWith("/") ? p.imgs[0] : asset(p.imgs[0])) : "/brand/zinabar-icon.png";
+        const sz = Object.entries(p.sizes || {}).filter(([, n]) => n > 0).map(([k]) => k).join(" · ");
+        return `<a class="lb-prod-item" href="/product/${p.id}">
+          <img src="${esc(pImg)}" alt="${esc(p.name)}" width="56" height="74" loading="lazy">
+          <div class="lb-prod-meta">
+            <b>${esc(p.name)}</b>
+            <span>${rs(p.price)}${sz ? " · " + esc(sz) : ""}</span>
+          </div>
+        </a>`;
+      }).join("") : `<p class="lb-prod-meta">No published pieces in this collection yet. Explore all drops below.</p>`}
+    </div>
+    <a class="btn-enter" style="width:100%" href="${esc(safeLink)}">Shop this collection →</a>
+  `;
+
+  back.hidden = false;
+  sheet.hidden = false;
+  $("lbSheetClose")?.focus();
+}
+
 function renderLookbook(list) {
   const sec = $("lookbook");
   const grid = $("lookbookGrid");
   if (!sec || !grid) return;
-  const withPhotos = (Array.isArray(list) ? list : [])
+  lookbookItems = (Array.isArray(list) ? list : [])
     .filter(item => item && String(item.image || "").trim().length > 0)
     .slice(0, 5);
 
-  if (withPhotos.length < 3) {
+  if (lookbookItems.length < 3) {
     sec.hidden = true;
     grid.innerHTML = "";
     return;
   }
 
   sec.hidden = false;
-  grid.innerHTML = withPhotos.map((item, idx) => {
-    const link = String(item.link || "/shop").trim() || "/shop";
-    const safeLink = link.startsWith("/") || /^https?:\/\//i.test(link) ? link : "/shop";
+  const filtered = activeLbFilter === "all"
+    ? lookbookItems
+    : lookbookItems.filter(it => tagForLookbook(it) === activeLbFilter);
+  const shown = filtered.length ? filtered : lookbookItems;
+  grid.classList.toggle("is-filtered", activeLbFilter !== "all" && shown.length < lookbookItems.length);
+
+  grid.innerHTML = shown.map((item, idx) => {
     const caption = String(item.caption || "Explore drop").trim();
     const img = String(item.image).trim();
     const safeImg = img.startsWith("http") || img.startsWith("/") ? img : asset(img);
-    return `<a class="arch-card reveal" style="transition-delay:${Math.min(idx, 4) * 70}ms" href="${esc(safeLink)}">
+    const numLabel = `${String(lookbookItems.indexOf(item) + 1).padStart(2, "0")} / ${String(lookbookItems.length).padStart(2, "0")}`;
+    return `<button type="button" class="arch-card reveal" data-lb-idx="${lookbookItems.indexOf(item)}" style="transition-delay:${Math.min(idx, 4) * 60}ms" aria-label="Shop look: ${esc(caption)}">
       <div class="arch-frame">
-        <img src="${esc(safeImg)}" alt="${esc(caption)}" width="450" height="600" loading="lazy" decoding="async">
+        <img src="${esc(safeImg)}" alt="${esc(caption)}" width="600" height="800" loading="lazy" decoding="async">
+        <span class="lb-badge">${esc(numLabel)}</span>
       </div>
-      <h3 class="arch-caption">${esc(caption)}</h3>
-      <span class="arch-cta">Explore →</span>
-    </a>`;
+      <div class="lb-meta">
+        <h3 class="arch-caption" title="${esc(caption)}">${esc(caption)}</h3>
+        <span class="arch-cta">Explore →</span>
+      </div>
+    </button>`;
   }).join("");
+
+  grid.querySelectorAll("[data-lb-idx]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const i = Number(btn.dataset.lbIdx);
+      if (lookbookItems[i]) openLookSheet(lookbookItems[i], i, lookbookItems.length);
+    });
+  });
+}
+
+function bindLookbookControls() {
+  document.querySelectorAll("[data-lb-filter]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeLbFilter = btn.dataset.lbFilter || "all";
+      document.querySelectorAll("[data-lb-filter]").forEach(b => b.classList.toggle("is-active", b === btn));
+      renderLookbook(lookbookItems);
+      initReveals();
+    });
+  });
+  $("lbSheetClose")?.addEventListener("click", closeLookSheet);
+  $("lbBackdrop")?.addEventListener("click", closeLookSheet);
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeLookSheet();
+  });
 }
 
 function renderMoods(products) {
@@ -325,6 +420,7 @@ async function boot() {
   bindConsentUi();
   bindActionTracking();
   bindDropForm();
+  bindLookbookControls();
   initReveals();
   initScrollMotion();
   trackIntro("intro_view");
@@ -336,10 +432,11 @@ async function boot() {
       const cached = JSON.parse(raw);
       if (cached?.data && Date.now() - Number(cached.ts || 0) < 60000) {
         const s = cached.data.settings || {};
+        lookbookProducts = Array.isArray(cached.data.items) ? cached.data.items : [];
         applyIntroSettings(s.intro);
         renderTrustStrip(s);
         renderFooterMeta(s);
-        renderMoods(Array.isArray(cached.data.items) ? cached.data.items : []);
+        renderMoods(lookbookProducts);
         initReveals();
       }
     }
@@ -351,10 +448,11 @@ async function boot() {
     const data = await res.json();
     try { sessionStorage.setItem("zn_catalog_cache", JSON.stringify({ ts: Date.now(), data })); } catch {}
     const settings = data?.settings || {};
+    lookbookProducts = Array.isArray(data.items) ? data.items : [];
     applyIntroSettings(settings.intro);
     renderTrustStrip(settings);
     renderFooterMeta(settings);
-    renderMoods(Array.isArray(data.items) ? data.items : []);
+    renderMoods(lookbookProducts);
     initReveals();
   } catch {}
 }

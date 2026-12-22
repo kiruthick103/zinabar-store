@@ -11,6 +11,7 @@
 html {
   scroll-behavior: smooth;
   background: var(--bg);
+  overflow-x: clip;
 }
 
 body {
@@ -19,6 +20,7 @@ body {
   color: var(--ink);
   font: 400 15px/1.55 var(--font-body);
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 h1,
@@ -1793,6 +1795,177 @@ dialog[open] {
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+/* ---------- Whole-App Mobile Optimization (320px-720px) ---------- */
+@media (max-width: 720px) {
+  .bar {
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+
+  header {
+    padding: 10px 14px 8px;
+  }
+
+  .hd-inner {
+    gap: 8px 10px;
+  }
+
+  .logo {
+    font-size: 21px;
+    gap: 6px;
+    flex: none;
+    margin-right: 0;
+  }
+
+  .zn-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .hd-search {
+    flex: 1 1 120px;
+    max-width: none;
+    min-width: 0;
+  }
+
+  #q {
+    min-height: 38px;
+    padding: 7px 11px;
+    font-size: 16px;
+  }
+
+  .hd-actions {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .hd-actions .prof-wrap,
+  .hd-actions > button {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .hd-actions .prof-wrap > button,
+  .hd-actions > button {
+    width: 100%;
+    min-height: 40px;
+    padding: 6px 8px;
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .prof-av {
+    width: 18px;
+    height: 18px;
+    margin-right: 4px;
+    flex: none;
+  }
+
+  .hero {
+    min-height: 410px;
+    padding: 36px 16px 32px;
+    background:
+      linear-gradient(180deg, rgba(20, 17, 15, 0.56) 0%, rgba(20, 17, 15, 0.42) 55%, rgba(20, 17, 15, 0.62) 100%),
+      url("/collections/hero-mountain-v2.jpg") 82% 45% / cover no-repeat;
+  }
+
+  .slide-body {
+    flex: 1 1 auto;
+    max-width: 100%;
+  }
+
+  .slide-body h1 {
+    font-size: clamp(31px, 9.2vw, 44px);
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+
+  .slide-body p {
+    font-size: 14.5px;
+    margin-bottom: 18px;
+    max-width: 30ch;
+  }
+
+  .slide-body .cta {
+    min-height: 44px;
+    padding: 10px 22px;
+    font-size: 14px;
+  }
+
+  .cats-sec {
+    padding: 26px 14px 20px;
+  }
+
+  .cats-sec h2 {
+    font-size: 24px;
+    margin-bottom: 12px;
+  }
+
+  .cat-scroll-arrow {
+    display: none;
+  }
+
+  .cat-circles {
+    gap: 12px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cat-circles::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cat-circle-btn {
+    width: 78px;
+    gap: 6px;
+  }
+
+  .cat-circle-img {
+    width: 72px;
+    height: 72px;
+  }
+
+  .home-sec,
+  .soft-band .home-sec {
+    padding: 26px 14px;
+  }
+
+  .grid {
+    gap: 16px 10px;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  .chat-shell {
+    padding: 12px;
+  }
+
+  .chat-msg {
+    max-width: 90%;
+  }
+
+  footer {
+    padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  }
+
+  dialog {
+    max-width: 100vw;
+    width: 100vw;
+    max-height: 92dvh;
+    margin: auto 0 0 0;
   }
 }
 

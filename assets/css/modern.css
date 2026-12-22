@@ -248,7 +248,7 @@ html[data-ui="modern"] .b-card:hover{transform:translateY(-2px);border-color:rgb
 html[data-ui="modern"] .cats-sec h2,html[data-ui="modern"] .home-sec h2{font-family:var(--f-display);letter-spacing:-.03em}
 html[data-ui="modern"] [data-c="card"]{border:1px solid rgba(20,17,15,.07)}
 html[data-ui="modern"] [data-c="card"]:hover{border-color:rgba(142,27,27,.25);box-shadow:0 20px 44px rgba(20,17,15,.12)}
-@media (max-width:640px){html[data-ui="modern"] .zn-orbit-stage{height:240px}html[data-ui="modern"] .zn-orbit-ring{height:158px}}
+@media (max-width:640px){html[data-ui="modern"] .zn-orbit-sec{padding:16px 14px 6px}html[data-ui="modern"] .zn-orbit-title{font-size:clamp(32px,9.5vw,46px)}html[data-ui="modern"] .zn-orbit-stage{height:220px}html[data-ui="modern"] .zn-orbit-ring{height:142px}html[data-ui="modern"] .zn-gradual-blur{height:calc(48px + env(safe-area-inset-bottom,0px))}html[data-ui="modern"] [data-c="admin-main"]{padding:12px}html[data-ui="modern"] .b-card{border-radius:22px;padding:18px}html[data-ui="modern"] .b-big{font-size:clamp(42px,13vw,60px)}html[data-ui="modern"] .b-num{font-size:clamp(28px,8vw,38px)}html[data-ui="modern"] .b-pair{grid-template-columns:1fr}}
 @media (prefers-reduced-motion: reduce) {
   html[data-ui="modern"] * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }

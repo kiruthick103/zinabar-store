@@ -26,7 +26,7 @@ function loginHtml({ configured, googleEnabled, passwordEnabled }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>ZINABAR Admin Sign In</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -71,7 +71,7 @@ function adminHtml(identity, initialTab = "analytics") {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>ZINABAR Admin | ${esc(safeTab)}</title>
 <link rel="icon" href="/favicon.ico" sizes="any">

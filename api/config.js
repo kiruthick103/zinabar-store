@@ -30,7 +30,7 @@ export const GET = withApiHandler(async request => {
       status: 200,
       headers: {
         "Content-Type": "application/json; charset=utf-8",
-        "Cache-Control": "public, s-maxage=15, stale-while-revalidate=60"
+        "Cache-Control": "no-store"
       }
     });
   }

@@ -80,8 +80,8 @@ html[data-ui="modern"] [data-c="btn"] { background: var(--ink); color: #fff; bor
 html[data-ui="modern"] [data-c="btn"]:hover:not(:disabled) { background: var(--accent); }
 html[data-ui="modern"] [data-c="btn-secondary"] { background: transparent; color: var(--ink); border: 1px solid var(--ink); border-radius: var(--r-pill); padding: 0.7em 1.3em; }
 html[data-ui="modern"] [data-c="filter-panel"],
-html[data-ui="modern"] [data-c="drawer"],
-html[data-ui="modern"] [data-c="modal"] { background: var(--surface); border-radius: var(--r-xl) 0 0 var(--r-xl); box-shadow: var(--shadow); }
+html[data-ui="modern"] [data-c="drawer"] { background: var(--surface); border-radius: var(--r-xl) 0 0 var(--r-xl); box-shadow: var(--shadow); }
+html[data-ui="modern"] [data-c="modal"] { background: var(--surface); border-radius: var(--r-xl); box-shadow: var(--shadow); }
 html[data-ui="modern"] [data-c="footer"] { background: var(--ink); color: var(--surface); border-radius: var(--r-xl) var(--r-xl) 0 0; }
 
 /* hero headline + hanging rail */

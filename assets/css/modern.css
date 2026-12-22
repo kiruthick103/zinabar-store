@@ -402,29 +402,115 @@ html[data-ui="modern"] .pill-btn {
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
 }
 
-/* Liquid Glass product cards (compositor-safe, 60fps scroll) */
-html[data-ui="modern"] [data-c="grid"] { gap: 20px; }
+/* Liquid Glass product grid & editorial cards (compositor-safe, 60fps scroll) */
+html[data-ui="modern"] [data-c="grid"] {
+  gap: 24px 20px;
+}
 html[data-ui="modern"] [data-c="card"] {
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  border-radius: 26px;
-  padding: 10px 10px 16px;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 14px 32px rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(20, 17, 15, 0.06);
+  border-radius: 24px;
+  padding: 12px 12px 16px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), 0 12px 28px rgba(15, 23, 42, 0.06);
   overflow: hidden;
-  transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
 html[data-ui="modern"] [data-c="card"]:hover {
   transform: translateY(-4px);
-  background: rgba(255, 255, 255, 0.82);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 1) inset, 0 24px 48px rgba(15, 23, 42, 0.14);
+  border-color: rgba(20, 17, 15, 0.14);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06), 0 22px 44px rgba(15, 23, 42, 0.11);
 }
 html[data-ui="modern"] [data-c="card-img"] {
-  background: rgba(255, 255, 255, 0.72);
-  border-radius: 20px;
+  background: #F4F3F0;
+  border-radius: 18px;
   overflow: hidden;
+  border: 1px solid rgba(20, 17, 15, 0.04);
 }
-html[data-ui="modern"] [data-c="card-name"] { font-weight: 600; letter-spacing: -0.015em; padding-inline: 4px; }
-html[data-ui="modern"] [data-c="badge"] { background: rgba(20, 17, 15, 0.88); color: #fff; border-radius: var(--r-pill); font-size: 11px; padding: 0.3em 0.85em; }
+html[data-ui="modern"] [data-c="card-name"] {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #14110F;
+  margin-top: 2px;
+}
+html[data-ui="modern"] [data-c="card-price"] {
+  font-size: 15px;
+  font-weight: 600;
+  color: #14110F;
+  font-variant-numeric: tabular-nums;
+}
+html[data-ui="modern"] [data-c="badge"],
+html[data-ui="modern"] [data-c="card"] .off {
+  background: #8E1B1B;
+  color: #fff;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+  letter-spacing: 0.02em;
+}
+html[data-ui="modern"] [data-c="card"] .wish-btn,
+html[data-ui="modern"] [data-c="card"] .heart {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(20, 17, 15, 0.08);
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+}
+html[data-ui="modern"] [data-c="card"] .card-add-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  align-items: center;
+}
+html[data-ui="modern"] [data-c="card"] select {
+  background: #F4F3F0;
+  border: 1px solid rgba(20, 17, 15, 0.08);
+  border-radius: 999px;
+  min-width: 64px;
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #14110F;
+}
+html[data-ui="modern"] [data-c="card"] .card-add-btn {
+  flex: 1;
+  min-height: 40px;
+  background: #14110F;
+  border: 1px solid #14110F;
+  color: #fff;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: background 0.18s ease, transform 0.15s ease;
+}
+html[data-ui="modern"] [data-c="card"] .card-add-btn:hover:not(:disabled) {
+  background: #8E1B1B;
+  border-color: #8E1B1B;
+}
+/* Editorial spotlight card when a grid has only 1 product on desktop */
+@media (min-width: 780px) {
+  html[data-ui="modern"] [data-c="grid"] > [data-c="card"]:only-child {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(260px, 340px) 1fr;
+    gap: 32px;
+    align-items: center;
+    max-width: 760px;
+    padding: 16px 28px 16px 16px;
+  }
+  html[data-ui="modern"] [data-c="grid"] > [data-c="card"]:only-child [data-c="card-name"] {
+    font-size: 24px;
+  }
+  html[data-ui="modern"] [data-c="grid"] > [data-c="card"]:only-child [data-c="card-price"] {
+    font-size: 20px;
+  }
+  html[data-ui="modern"] [data-c="grid"] > [data-c="card"]:only-child .card-add-row {
+    max-width: 320px;
+    margin-top: 18px;
+  }
+}
 
 /* buttons, panels, footer */
 html[data-ui="modern"] [data-c="btn"] { background: var(--ink); color: #fff; border: 0; border-radius: var(--r-pill); padding: 0.75em 1.4em; font-weight: 500; font-family: inherit; transition: background 0.2s; }

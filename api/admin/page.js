@@ -37,8 +37,10 @@ function loginHtml({ configured, googleEnabled, passwordEnabled }) {
 <link rel="stylesheet" href="/src/admin/admin.css">
 <script src="/js/ui-init.js"></script>
 <link rel="stylesheet" href="/css/modern.css">
+<link rel="stylesheet" href="/css/modern-admin.css">
 <script src="/js/ui-mode.js" defer></script>
 <script src="/js/ui-charts.js" defer></script>
+<script src="/js/ui-admin.js" defer></script>
 </head>
 <body class="adm-login-body" data-c="admin">
 <main class="adm-login-box">
@@ -80,11 +82,13 @@ function adminHtml(identity, initialTab = "analytics") {
 <link rel="stylesheet" href="/src/admin/admin.css">
 <script src="/js/ui-init.js"></script>
 <link rel="stylesheet" href="/css/modern.css">
+<link rel="stylesheet" href="/css/modern-admin.css">
 <script src="/js/ui-mode.js" defer></script>
 <script src="/js/ui-charts.js" defer></script>
+<script src="/js/ui-admin.js" defer></script>
 </head>
 <body data-c="admin">
-<header class="adm-hd" data-c="header">
+<header class="adm-hd" data-c="admin-header">
   <a class="logo" data-c="logo" href="/admin/analytics" style="display:inline-flex;align-items:center;gap:8px">${BRAND_ICON_SVG}<span>ZINABAR ADMIN</span></a>
   <button id="uiModeToggle" class="ui-toggle" type="button" aria-pressed="false" title="Switch the whole website between the old and the modern look">
     <span class="ui-toggle__dot" aria-hidden="true"></span>
@@ -96,7 +100,7 @@ function adminHtml(identity, initialTab = "analytics") {
   <button type="button" id="logoutBtn">Logout</button>
 </header>
 
-<nav class="tabs" data-c="admin-sidebar" role="tablist">
+<nav class="tabs" data-c="admin-tabs" role="tablist">
   <button type="button" class="tab" data-tab="analytics" onclick="switchTab('analytics')">Analytics</button>
   <button type="button" class="tab" data-tab="products" onclick="switchTab('products')">Products</button>
   <button type="button" class="tab" data-tab="categories" onclick="switchTab('categories')">Categories</button>

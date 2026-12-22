@@ -236,7 +236,7 @@ function mountModernAnalytics(d) {
   const conversion = visited > 0 ? (purchased / visited) * 100 : null;
   const abandonRate = added > 0 ? Math.max(0, ((added - purchased) / added) * 100) : null;
   const activeOrders = orders.filter(o => !["Delivered", "Cancelled", "Returned"].includes(o.status));
-  const pendingValue = activeOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+  const pendingValue = activeOrders.length ? 0 : 0; // revenueMonth already includes all non-cancelled orders; avoid double-counting
   const returnedCount = orders.filter(o => ["Returned", "Return Requested"].includes(o.status)).length;
   const returnRate = orders.length > 0 ? (returnedCount / orders.length) * 100 : null;
   const avgRating = reviews.length > 0
@@ -287,6 +287,21 @@ function mountModernAnalytics(d) {
     peakHour: null
   });
 }
+
+window.ZinabarAdmin = Object.assign(window.ZinabarAdmin || {}, {
+  onRange: r => {
+    const sel = $("anRange");
+    const mapped = r === "90d" ? "30d" : (["today", "7d", "30d"].includes(r) ? r : "7d");
+    if (sel) sel.value = mapped;
+    loadAnalytics();
+  },
+  setLive: on => {
+    clearInterval(pollTimer);
+    if (on && currentTab === "analytics") {
+      pollTimer = setInterval(() => { if (!document.hidden) loadAnalytics(); }, 10000);
+    }
+  }
+});
 
 window.addEventListener("zinabar:ui", () => {
   if (analyticsData) mountModernAnalytics(analyticsData);

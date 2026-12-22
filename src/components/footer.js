@@ -9,7 +9,7 @@ import { logoSvg } from "./logo.js";
 const matchAud = (p, a) => !a || p.audience === a || (a !== "Kids" && p.audience === "Unisex");
 
 export function renderFooterShell() {
-  return `<footer>
+  return `<footer data-c="footer">
   <div class="ft-inner">
     <div class="ft-top">
       <div>
@@ -19,8 +19,8 @@ export function renderFooterShell() {
       <div>
         <label for="nlEmail" style="font-size:14px;font-weight:600;display:block">Drop alerts</label>
         <form class="nl-form" onsubmit="sendNewsletter(event)" novalidate>
-          <input id="nlEmail" type="email" required placeholder="Email for weekly drops" aria-label="Email address for drop alerts">
-          <button type="submit" class="cta">Notify me</button>
+          <input id="nlEmail" data-c="input" type="email" required placeholder="Email for weekly drops" aria-label="Email address for drop alerts">
+          <button type="submit" class="cta" data-c="btn">Notify me</button>
         </form>
         <p id="nlMsg" style="margin:6px 0 0;font-size:13px;color:var(--consent-muted);min-height:1em" role="status"></p>
       </div>

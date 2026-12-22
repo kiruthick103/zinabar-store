@@ -31,8 +31,8 @@ export function productCard(p) {
     `<option value="${esc(k)}" ${Number(v) <= 0 ? "disabled" : ""}>${esc(k)}${Number(v) <= 0 ? " (out)" : ""}</option>`
   ).join("");
 
-  return `<article class="card" data-pid="${p.id}">
-    <div class="card-media">
+  return `<article class="card" data-c="card" data-pid="${p.id}">
+    <div class="card-media" data-c="card-img">
       <button type="button" class="wish-btn" onclick="like(${p.id})" aria-pressed="${saved}" aria-label="${saved ? "Remove from wishlist" : "Save to wishlist"}">${HEART_SVG(saved)}</button>
       <a class="pic" href="${href}" onclick="openProduct(${p.id},event)" aria-label="Open ${esc(titleCase(p.name))} page">
         ${imgTag(img1, "img-1", titleCase(p.name), fb)}
@@ -40,16 +40,16 @@ export function productCard(p) {
       </a>
     </div>
     <div class="card-body">
-      <a class="card-title" href="${href}" onclick="openProduct(${p.id},event)">${esc(titleCase(p.name))}</a>
-      <div class="card-price">
+      <a class="card-title" data-c="card-name" href="${href}" onclick="openProduct(${p.id},event)">${esc(titleCase(p.name))}</a>
+      <div class="card-price" data-c="card-price">
         <b>${rs(p.price)}</b>
         ${p.mrp > p.price ? `<s>${rs(p.mrp)}</s>` : ""}
-        ${disc > 0 ? `<span class="card-disc">${disc}% off</span>` : ""}
+        ${disc > 0 ? `<span class="card-disc" data-c="badge">${disc}% off</span>` : ""}
       </div>
       <div class="card-stock-line">${szListLabel ? `${szListLabel} · ` : ""}${soldOut ? `<span>Sold out</span>` : isLow ? `<span class="in-stk">Only ${qtyTotal} left</span>` : `<span class="in-stk">In stock</span>`}</div>
       <div class="card-buy-row">
         ${!soldOut && szEntries.length ? `<select class="card-sz-sel" aria-label="Select size for ${esc(titleCase(p.name))}">${szOpts}</select>` : ""}
-        <button type="button" class="card-add-btn" ${soldOut ? "disabled" : ""} onclick="const s=this.previousElementSibling;add(${p.id},s&&s.tagName==='SELECT'?s.value:'')">${soldOut ? "Sold out" : "Quick add"}</button>
+        <button type="button" class="card-add-btn" data-c="btn" ${soldOut ? "disabled" : ""} onclick="const s=this.previousElementSibling;add(${p.id},s&&s.tagName==='SELECT'?s.value:'')">${soldOut ? "Sold out" : "Quick add"}</button>
       </div>
     </div>
   </article>`;

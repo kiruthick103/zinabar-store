@@ -198,11 +198,58 @@ function renderFeedRows(feed) {
   ).join("") || "<tr><td colspan='2' class='muted'>No consented visitor events yet.</td></tr>";
 }
 
+function mountModernAnalytics(d) {
+  const el = $("modernAnalytics");
+  if (!el || !window.ZinabarCharts || !d) return;
+  const k = d.kpis || {};
+  const series = (d.series30 || d.series7 || []).map(x => ({ label: String(x.date || "").slice(5), value: Number(x.revenue || 0) }));
+  const half = Math.floor(series.length / 2);
+  const curSeries = series.slice(-14);
+  const prevSeries = series.length >= 28 ? series.slice(0, 14) : [];
+  const ordersToday = Number(k.ordersToday || 0);
+  const revenueToday = Number(k.revenueToday || 0);
+  const visitorsNow = Number(k.visitorsNow || 0);
+  const funnelArr = (d.funnel || []).map(f => ({ label: f.stage, value: Number(f.count || 0) }));
+  const visited = funnelArr[0]?.value || 0;
+  const purchased = funnelArr[funnelArr.length - 1]?.value || 0;
+  const prevRevSum = prevSeries.reduce((a, b) => a + b.value, 0);
+  const curRevSum = curSeries.reduce((a, b) => a + b.value, 0);
+  const revDelta = prevRevSum > 0 ? ((curRevSum - prevRevSum) / prevRevSum) * 100 : (curRevSum > 0 ? 100 : 0);
+  window.ZinabarCharts.mount(el, {
+    revenueToday,
+    ordersToday,
+    aov: ordersToday > 0 ? Math.round(revenueToday / ordersToday) : 0,
+    visitorsNow,
+    cartsNow: Number(k.itemsInCartsNow || 0),
+    conversion: visited > 0 ? (purchased / visited) * 100 : 0,
+    revenueSeries: curSeries,
+    prevSeries: prevSeries.length === curSeries.length ? prevSeries : [],
+    deltas: { revenue: revDelta, orders: 0, visitors: 0 },
+    funnel: funnelArr,
+    topProducts: (d.topProducts || []).map(p => ({
+      name: p.name,
+      price: p.orders > 0 ? Math.round(Number(p.revenue || 0) / p.orders) : 0,
+      views: Number(p.views || 0),
+      orders: Number(p.orders || 0)
+    })),
+    feed: (d.feed || []).slice(0, 8).map(e => ({
+      text: formatActivitySentence(e),
+      time: e.created_at ? new Date(e.created_at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) : ""
+    }))
+  });
+  void half;
+}
+
+window.addEventListener("zinabar:ui", () => {
+  if (analyticsData) mountModernAnalytics(analyticsData);
+});
+
 async function loadAnalytics() {
   try {
     const r = $("anRange").value;
     const d = await api("/api/admin/analytics?range=" + encodeURIComponent(r));
     analyticsData = d;
+    mountModernAnalytics(d);
     const k = d.kpis || {};
     $("akVisitors").textContent = k.visitorsNow || 0;
     $("akOrders").textContent = k.ordersToday || 0;

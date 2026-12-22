@@ -12,6 +12,10 @@ const requiredFiles = [
   "vercel.json",
   ".env.example",
   "assets/fonts.css",
+  "assets/css/modern.css",
+  "assets/js/ui-init.js",
+  "assets/js/ui-mode.js",
+  "assets/js/ui-charts.js",
   "src/styles/theme.css",
   "src/styles/store.css",
   "src/styles/intro.css",
@@ -73,6 +77,8 @@ for (const file of ["intro.html", "zinabar-store.html", "robots.txt"]) {
 for (const dir of ["assets", "collections", "data", "shared", "src"]) {
   fs.cpSync(dir, path.join("public", dir), { recursive: true });
 }
+if (fs.existsSync("assets/css")) fs.cpSync("assets/css", path.join("public", "css"), { recursive: true });
+if (fs.existsSync("assets/js")) fs.cpSync("assets/js", path.join("public", "js"), { recursive: true });
 if (fs.existsSync("assets/brand")) {
   fs.cpSync("assets/brand", path.join("public", "brand"), { recursive: true });
   for (const rootAsset of ["favicon.ico", "apple-touch-icon.png", "site.webmanifest"]) {

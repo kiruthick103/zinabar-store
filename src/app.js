@@ -290,10 +290,39 @@ function initScrollProgress() {
   update();
 }
 
+function renderModernRail(newest) {
+  const sec = $("modernRailSec");
+  const el = $("rail");
+  if (!sec || !el) return;
+  const list = (newest || []).slice(0, 8);
+  const isModern = document.documentElement.getAttribute("data-ui") === "modern";
+  if (!isModern || list.length < 3) {
+    sec.hidden = true;
+    el.innerHTML = "";
+    return;
+  }
+  sec.hidden = false;
+  const hanger = '<svg class="hanger" viewBox="0 0 120 44" aria-hidden="true"><path d="M60 4c0-3 7-3 7 2 0 4-4 5-7 8v6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M60 20 6 38h108z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+  el.innerHTML = list.map((p, i) => {
+    const img = asset(p.imgs?.[0] || p.fallback || "collections/hero.jpg");
+    const colName = p.colors?.[0]?.name || "";
+    const meta = [colName, p.fabric || ""].filter(Boolean).join(" / ");
+    return `<a class="rail-item" href="/product/${p.id}" onclick="openProduct(${p.id},event)">${hanger}<img src="${esc(img)}" alt="${esc(p.name)}" loading="lazy"><span class="idx">${String(i + 1).padStart(2, "0")}</span><strong>${esc(p.name)}</strong><span class="micro">${esc(meta)}</span></a>`;
+  }).join("");
+  const c = $("railCount");
+  if (c) c.textContent = String(list.length).padStart(2, "0");
+  const step = d => el.scrollBy({ left: d * el.clientWidth * 0.8, behavior: "smooth" });
+  const prevBtn = sec.querySelector(".rail-arrow.prev");
+  const nextBtn = sec.querySelector(".rail-arrow.next");
+  if (prevBtn) prevBtn.onclick = () => step(-1);
+  if (nextBtn) nextBtn.onclick = () => step(1);
+}
+
 function render() {
   renderCatTiles();
   renderPromoBanners();
   const newest = [...state.items].sort((a, b) => b.id - a.id);
+  renderModernRail(newest);
   renderQuickCollections(newest, browse);
   renderCatalogGrid(newest);
   if ($("bc")) $("bc").textContent = bagLines().reduce((acc, l) => acc + l.n, 0);
@@ -393,6 +422,7 @@ $("fc")?.addEventListener("change", () => { $("fsub").value = ""; });
 if ($("q")) $("q").oninput = () => { if (location.hash) location.hash = ""; renderFiltered(); $("shop")?.scrollIntoView(); };
 window.addEventListener("hashchange", () => { route(); if (location.hash) scrollTo(0, 0); });
 window.addEventListener("popstate", () => { if (!parseShopPath(browse)) route(); scrollTo(0, 0); });
+window.addEventListener("zinabar:ui", () => renderModernRail([...state.items].sort((a, b) => b.id - a.id)));
 document.addEventListener("click", e => { if (!$("profWrap")?.contains(e.target)) closeProfMenu(); });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") {

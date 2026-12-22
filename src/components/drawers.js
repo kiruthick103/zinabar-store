@@ -19,8 +19,8 @@ export function registerDrawerHooks(h) {
 }
 
 export function renderDrawersShell() {
-  return `<dialog id="box"><div id="boxBody"></div><div class="row" style="margin-top:12px;justify-content:flex-end"><button type="button" onclick="box.close()">Close</button></div></dialog>
-<dialog id="qvDialog" aria-label="Quick view"><div id="qvBody"></div></dialog>
+  return `<dialog id="box" data-c="modal"><div id="boxBody"></div><div class="row" style="margin-top:12px;justify-content:flex-end"><button type="button" onclick="box.close()">Close</button></div></dialog>
+<dialog id="qvDialog" data-c="modal" aria-label="Quick view"><div id="qvBody"></div></dialog>
 
 <div id="consentBar" class="consent-bar" hidden role="region" aria-label="Cookie and analytics consent">
   <div style="display:flex;align-items:center;gap:10px">
@@ -33,7 +33,7 @@ export function renderDrawersShell() {
   </div>
 </div>
 
-<dialog id="bagDrawer" class="drawer" aria-label="Shopping bag">
+<dialog id="bagDrawer" class="drawer" data-c="drawer" aria-label="Shopping bag">
   <div class="dr-head"><h2>Your bag</h2><button type="button" onclick="bagDrawer.close()" aria-label="Close bag">Close</button></div>
   <div class="dr-body" id="bagBody"></div>
 </dialog>`;

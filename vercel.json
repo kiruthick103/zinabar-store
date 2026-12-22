@@ -136,12 +136,24 @@
       "destination": "/api/config?action=contact"
     },
     {
+      "source": "/api/ui-mode",
+      "destination": "/api/config?ui_mode=1"
+    },
+    {
       "source": "/api/chat",
       "destination": "/api/profile?chat=1"
     },
     {
       "source": "/api/admin/inbox",
       "destination": "/api/admin/subscribers?res=inbox"
+    },
+    {
+      "source": "/css/(.*)",
+      "destination": "/assets/css/$1"
+    },
+    {
+      "source": "/js/(.*)",
+      "destination": "/assets/js/$1"
     },
     {
       "source": "/fonts.css",
@@ -152,7 +164,7 @@
       "destination": "/assets/fonts/:path*"
     },
     {
-      "source": "/((?!api/|src/|shared/|assets/|brand/|collections/|data/|fonts/|favicon\\.ico|apple-touch-icon\\.png|site\\.webmanifest|robots\\.txt|sitemap\\.xml|intro\\.html|zinabar-store\\.html).*)",
+      "source": "/((?!api/|src/|shared/|assets/|brand/|collections/|data/|fonts/|css/|js/|favicon\\.ico|apple-touch-icon\\.png|site\\.webmanifest|robots\\.txt|sitemap\\.xml|intro\\.html|zinabar-store\\.html).*)",
       "destination": "/zinabar-store.html"
     }
   ],

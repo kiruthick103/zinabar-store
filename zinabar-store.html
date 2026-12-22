@@ -25,6 +25,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/styles/theme.css">
 <link rel="stylesheet" href="/src/styles/store.css">
+<script src="/js/ui-init.js"></script>
+<link rel="stylesheet" href="/css/modern.css">
+<script src="/js/ui-mode.js" defer></script>
+<script src="/js/ui-charts.js" defer></script>
 </head>
 
 <body>
@@ -34,8 +38,24 @@
   <div id="headerRoot"></div>
 
   <main id="home">
+    <section class="rail-section ui-modern-only" id="modernRailSec" aria-labelledby="railTitle" hidden>
+      <div class="rail-head">
+        <h1 id="railTitle" class="display">Last season’s best<span class="dot">.</span></h1>
+        <div class="rail-meta">
+          <p class="eyebrow">Capsule 001 / ZINABAR</p>
+          <p class="lede">Surplus pieces, priced honestly.</p>
+          <p class="micro"><span id="railCount">00</span> objects / one surplus spirit</p>
+        </div>
+      </div>
+      <div class="rail-wrap">
+        <button class="rail-arrow prev" type="button" aria-label="Previous">‹</button>
+        <div class="rail" id="rail" tabindex="0"></div>
+        <button class="rail-arrow next" type="button" aria-label="Next">›</button>
+      </div>
+    </section>
+
     <div class="hero-wrap">
-      <section class="hero" aria-label="Featured surplus drops">
+      <section class="hero" data-c="hero" aria-label="Featured surplus drops">
         <div class="slides" id="heroSlides"></div>
         <div class="hero-ui">
           <button type="button" class="hero-arrow" aria-label="Previous slide" onclick="stepSlide(-1)">‹</button>
@@ -50,7 +70,7 @@
       <div class="cat-strip-wrap">
         <button type="button" class="cat-scroll-arrow" aria-label="Scroll categories left"
           onclick="scrollCats(-1)">‹</button>
-        <div class="cat-circles" id="catCircles"></div>
+        <div class="cat-circles" id="catCircles" data-c="category-row"></div>
         <button type="button" class="cat-scroll-arrow" aria-label="Scroll categories right"
           onclick="scrollCats(1)">›</button>
       </div>
@@ -100,7 +120,7 @@
       </div>
 
       <div class="filter-backdrop" id="filterBackdrop" onclick="closeFilters()"></div>
-      <aside class="filter-panel" id="filterPanel" aria-label="Product filters">
+      <aside class="filter-panel" id="filterPanel" data-c="filter-panel" aria-label="Product filters">
         <div class="filter-head-mob">
           <h3 style="margin:0">Filters</h3>
           <button type="button" onclick="closeFilters()">Done</button>
@@ -147,7 +167,7 @@
 
       <div class="chips" id="subChips" aria-label="Sub-categories"></div>
       <div class="chips" id="activeFilters"></div>
-      <div class="grid" id="grid">
+      <div class="grid" id="grid" data-c="grid">
         <div class="skel-card">
           <div class="skel skel-img"></div>
           <div class="skel skel-line"></div>

@@ -35,8 +35,12 @@ function loginHtml({ configured, googleEnabled, passwordEnabled }) {
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/styles/theme.css">
 <link rel="stylesheet" href="/src/admin/admin.css">
+<script src="/js/ui-init.js"></script>
+<link rel="stylesheet" href="/css/modern.css">
+<script src="/js/ui-mode.js" defer></script>
+<script src="/js/ui-charts.js" defer></script>
 </head>
-<body class="adm-login-body">
+<body class="adm-login-body" data-c="admin">
 <main class="adm-login-box">
   <div style="text-align:center;margin-bottom:14px"><img src="/brand/zinabar-logo.png" height="108" alt="ZINABAR — Surplus · Streetwear · India" style="height:108px;width:auto;display:block;margin:0 auto"></div>
   <h1 style="text-align:center;margin:0 0 8px">Admin Sign In</h1>
@@ -74,17 +78,25 @@ function adminHtml(identity, initialTab = "analytics") {
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/styles/theme.css">
 <link rel="stylesheet" href="/src/admin/admin.css">
+<script src="/js/ui-init.js"></script>
+<link rel="stylesheet" href="/css/modern.css">
+<script src="/js/ui-mode.js" defer></script>
+<script src="/js/ui-charts.js" defer></script>
 </head>
-<body>
-<header class="adm-hd">
-  <a class="logo" href="/admin/analytics" style="display:inline-flex;align-items:center;gap:8px">${BRAND_ICON_SVG}<span>ZINABAR ADMIN</span></a>
+<body data-c="admin">
+<header class="adm-hd" data-c="header">
+  <a class="logo" data-c="logo" href="/admin/analytics" style="display:inline-flex;align-items:center;gap:8px">${BRAND_ICON_SVG}<span>ZINABAR ADMIN</span></a>
+  <button id="uiModeToggle" class="ui-toggle" type="button" aria-pressed="false" title="Switch the whole website between the old and the modern look">
+    <span class="ui-toggle__dot" aria-hidden="true"></span>
+    <span class="ui-toggle__label">Old site · switch to modern</span>
+  </button>
   <span class="badge live">ROLE: ${esc(identity?.role || "admin")} · ${esc(identity?.email || "admin")}</span>
   <span class="muted">DB: <b>${esc(storage)}</b></span>
   <a href="/" target="_blank" style="text-decoration:none;border:1px solid var(--line);padding:6px 10px;border-radius:2px">View Store ↗</a>
   <button type="button" id="logoutBtn">Logout</button>
 </header>
 
-<nav class="tabs" role="tablist">
+<nav class="tabs" data-c="admin-sidebar" role="tablist">
   <button type="button" class="tab" data-tab="analytics" onclick="switchTab('analytics')">Analytics</button>
   <button type="button" class="tab" data-tab="products" onclick="switchTab('products')">Products</button>
   <button type="button" class="tab" data-tab="categories" onclick="switchTab('categories')">Categories</button>
@@ -97,10 +109,11 @@ function adminHtml(identity, initialTab = "analytics") {
   <button type="button" class="tab" data-tab="checklist" onclick="switchTab('checklist')">Launch Checklist <span id="chkBadge" class="badge"></span></button>
 </nav>
 
-<main class="wrap">
+<main class="wrap" data-c="admin-main">
   <div id="admWarnBanner" class="box box-warn" hidden></div>
 
   <section id="tab-analytics">
+    <div id="modernAnalytics" class="ui-modern-only" style="margin-bottom:18px"></div>
     <div class="row" style="justify-content:space-between;margin-bottom:14px">
       <div class="row">
         <span class="pill-live"><span class="dot-live"></span> <span id="rtStatus">Realtime</span></span>
@@ -112,10 +125,11 @@ function adminHtml(identity, initialTab = "analytics") {
       </div>
       <div class="row">
         <button type="button" onclick="loadAnalytics()">Refresh</button>
-        <button type="button" class="btn" onclick="exportAnalyticsCsv()">Export CSV</button>
+        <button type="button" class="btn" data-c="export-csv" onclick="exportAnalyticsCsv()">Export CSV</button>
       </div>
     </div>
 
+    <div class="ui-classic-only">
     <section class="kpis">
       <div class="kpi live"><b id="akVisitors">0</b><small>Visitors now (5m)</small></div>
       <div class="kpi"><b id="akOrders">0</b><small>Orders today</small></div>
@@ -189,6 +203,7 @@ function adminHtml(identity, initialTab = "analytics") {
         <div class="chart-wrap sm" style="margin-bottom:12px"><canvas id="chIntroFunnel"></canvas></div>
         <div id="anIntroFunnel"></div>
       </section>
+    </div>
     </div>
   </section>
 

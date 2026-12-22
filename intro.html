@@ -57,6 +57,10 @@
   ]
 }
 </script>
+<script src="/js/ui-init.js"></script>
+<link rel="stylesheet" href="/css/modern.css">
+<script src="/js/ui-mode.js" defer></script>
+<script src="/js/ui-charts.js" defer></script>
 <script src="/src/intro-redirect.js"></script>
 </head>
 
@@ -83,8 +87,8 @@
         <h1 class="opening-wordmark sr-only" id="introHeadline">Zinabar</h1>
         <p class="opening-subline" id="introSubline">Last season's best. At surplus prices.</p>
         <div class="opening-actions">
-          <a href="/shop?sort=newest" class="btn-enter" id="introEnterTop">Shop the latest drop</a>
-          <a href="/shop" class="btn-skip" id="introSkip">Skip to shop</a>
+          <a href="/shop?sort=newest" class="btn-enter" id="introEnterTop" data-c="btn">Shop the latest drop</a>
+          <a href="/shop" class="btn-skip" id="introSkip" data-c="btn-secondary">Skip to shop</a>
         </div>
       </div>
       <a href="#trustStrip" class="scroll-cue" aria-label="Scroll down">
@@ -144,12 +148,13 @@
             type="email"
             id="dropEmail"
             name="email"
+            data-c="input"
             placeholder="you@example.com"
             aria-label="Email address for drop alerts"
             autocomplete="email"
             required
           >
-          <button type="submit" class="btn-enter" id="dropSubmitBtn">Notify me</button>
+          <button type="submit" class="btn-enter" id="dropSubmitBtn" data-c="btn">Notify me</button>
         </form>
         <p class="drop-consent">Double opt-in: we'll email a confirmation link. Every alert includes a one-click unsubscribe link. See our <a href="/privacy">Privacy policy</a>.</p>
         <p class="drop-msg" id="dropMsg" role="status" aria-live="polite"></p>
@@ -173,12 +178,12 @@
           <span class="star-orn">✦</span>
           <span class="rule-line"></span>
         </div>
-        <a href="/shop?sort=newest" class="btn-enter" id="introEnterBottom">Shop the latest drop</a>
+        <a href="/shop?sort=newest" class="btn-enter" id="introEnterBottom" data-c="btn">Shop the latest drop</a>
       </div>
     </section>
   </main>
 
-  <footer class="intro-footer">
+  <footer class="intro-footer" data-c="footer">
     <div class="ft-links-row">
       <a href="/shop">Store</a>
       <a href="/about">About</a>

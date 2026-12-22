@@ -11,24 +11,24 @@ export function renderHeaderShell() {
     .map(c => `<a href="#shop" data-cat="${esc(c)}" onclick="event.preventDefault();browse({cat:this.dataset.cat})">${esc(c)}</a>`)
     .join("");
 
-  return `<div class="bar" id="annBar" aria-live="polite">
+  return `<div class="bar" id="annBar" data-c="announce" aria-live="polite">
   <span id="annText">New surplus drops in limited quantities. Free standard delivery above ₹1,999.</span>
 </div>
-<header>
+<header data-c="header">
   <div class="hd-inner">
-    <a class="logo" href="/shop" onclick="goHome('',event)" aria-label="ZINABAR Shop Home"><img class="zn-icon" src="/brand/zinabar-icon.png" width="32" height="32" alt="ZINABAR" decoding="async"><span>ZINABAR</span></a>
+    <a class="logo" data-c="logo" href="/shop" onclick="goHome('',event)" aria-label="ZINABAR Shop Home"><img class="zn-icon" src="/brand/zinabar-icon.png" width="32" height="32" alt="ZINABAR" decoding="async"><span>ZINABAR</span></a>
     <div class="hd-search" id="hdSearch">
-      <input id="q" type="search" placeholder="Search" aria-label="Search">
+      <input id="q" data-c="search" type="search" placeholder="Search" aria-label="Search">
     </div>
-    <div class="hd-actions">
+    <div class="hd-actions" data-c="icons">
       <div class="prof-wrap" id="profWrap">
         <button type="button" id="authBtn" onclick="toggleProfMenu()" aria-haspopup="true" aria-expanded="false">Account</button>
         <div class="prof-menu" id="profMenu" hidden></div>
       </div>
       <button type="button" onclick="showWish()">Wishlist (<span id="wc">0</span>)</button>
-      <button type="button" class="cta" onclick="openBag({trackCheckout:true})">Bag (<span id="bc">0</span>)</button>
+      <button type="button" class="cta" data-c="btn" onclick="openBag({trackCheckout:true})">Bag (<span id="bc">0</span>)</button>
     </div>
-    <nav class="cat-nav" id="catNav" aria-label="Categories">${catLinks}</nav>
+    <nav class="cat-nav" id="catNav" data-c="nav" aria-label="Categories">${catLinks}</nav>
   </div>
 </header>`;
 }

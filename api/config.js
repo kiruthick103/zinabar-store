@@ -1,7 +1,7 @@
-import { enforceRateLimit, isAdminEmailConfigured, isFirebaseConfigured, isPasswordConfigured } from "../lib/auth.js";
+import { enforceRateLimit, isAdminEmailConfigured, isFirebaseConfigured, isPasswordConfigured, requireAdmin } from "../lib/auth.js";
 import { createNewsletterToken, sendContactInquiryEmail, sendDropConfirmEmail, verifyNewsletterToken } from "../lib/email.js";
 import { jsonError, jsonOk, readJson, withApiHandler } from "../lib/http.js";
-import { addSubscriber, createContactMessage, getBanners, getCategories, getCoupons, getItems, getSettings, removeSubscriber, shipOptionsFromSettings } from "../lib/store.js";
+import { addSubscriber, createContactMessage, getBanners, getCategories, getCoupons, getItems, getSettings, getUiMode, removeSubscriber, saveUiMode, shipOptionsFromSettings } from "../lib/store.js";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "../lib/supabase.js";
 import { computeCouponDiscount, isValidEmail } from "../shared/validation.js";
 
@@ -24,6 +24,16 @@ async function checkSupabaseGoogleEnabled() {
 
 export const GET = withApiHandler(async request => {
   const sp = new URL(request.url).searchParams;
+  if (sp.get("ui_mode") === "1") {
+    const mode = await getUiMode();
+    return new Response(JSON.stringify({ mode }), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "public, s-maxage=15, stale-while-revalidate=60"
+      }
+    });
+  }
   if (sp.get("newsletter") === "1" && (sp.get("confirm") || sp.get("unsubscribe"))) {
     const htmlPage = (title, msg) => new Response(
       `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | ZINABAR</title></head><body style="font-family:system-ui,sans-serif;background:#F4EEE1;color:#14110F;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px"><main style="max-width:460px;background:#fff;border:1px solid #E6E2DC;padding:32px;text-align:center"><img src="/brand/zinabar-logo.png" height="88" alt="ZINABAR" style="height:88px;width:auto;margin:0 auto 14px;display:block"><h1 style="margin:0 0 10px;font-size:24px">${title}</h1><p style="color:#5C554C;line-height:1.5">${msg}</p><a href="/shop" style="display:inline-block;margin-top:16px;background:#14110F;color:#fff;padding:12px 22px;text-decoration:none;font-weight:600">Go to shop</a></main></body></html>`,
@@ -80,6 +90,21 @@ export const GET = withApiHandler(async request => {
 
 export const POST = withApiHandler(async request => {
   const sp = new URL(request.url).searchParams;
+  if (sp.get("ui_mode") === "1") {
+    const denied = requireAdmin(request);
+    if (denied) return denied;
+    const rl = await enforceRateLimit(request, "ui-mode-write", 20, 60);
+    if (rl) return rl;
+    const { data: body, errorResponse } = await readJson(request);
+    if (errorResponse) return errorResponse;
+    const mode = body?.mode;
+    if (!["classic", "modern"].includes(mode)) return jsonError("Invalid mode", 400);
+    const saved = await saveUiMode(mode);
+    return new Response(JSON.stringify({ mode: saved }), {
+      status: 200,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+    });
+  }
   const { data: body, errorResponse } = await readJson(request);
   if (errorResponse) return errorResponse;
 

@@ -276,6 +276,27 @@ html[data-ui="modern"] [data-c="footer"] {
   color: #F4EFE1;
   border-radius: 32px 32px 0 0;
 }
+html[data-ui="modern"] [data-c="footer"] a,
+html[data-ui="modern"] [data-c="footer"] .ft-links-row a,
+html[data-ui="modern"] [data-c="footer"] .ft-pref-btn,
+html[data-ui="modern"] [data-c="footer"] .ft-contact-row a {
+  color: rgba(244, 239, 225, 0.86);
+}
+html[data-ui="modern"] [data-c="footer"] a:hover,
+html[data-ui="modern"] [data-c="footer"] .ft-links-row a:hover,
+html[data-ui="modern"] [data-c="footer"] .ft-pref-btn:hover,
+html[data-ui="modern"] [data-c="footer"] .ft-contact-row a:hover {
+  color: #FFFFFF;
+}
+html[data-ui="modern"] [data-c="footer"] .ft-social-row a {
+  color: #F4EFE1;
+  border-color: rgba(244, 239, 225, 0.36);
+}
+html[data-ui="modern"] [data-c="footer"] .ft-social-row a:hover {
+  color: #FFFFFF;
+  border-color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.12);
+}
 html[data-ui="modern"] [data-c="footer"] input[type="email"],
 html[data-ui="modern"] [data-c="footer"] input {
   background: rgba(255, 255, 255, 0.12);

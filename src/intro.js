@@ -140,89 +140,31 @@ function renderFooterMeta(settings = {}) {
 }
 
 let baseLookbook5 = [];
-let lookbookItems = [];
 let lookbookProducts = [];
 let activeLbFilter = "all";
 
-const EDITORIAL_SPREADS = [
-  {
-    page: "01",
-    eyebrow: "ZINABAR ARCHIVE · OUTERWEAR",
-    tag: "outerwear",
-    heroSrc: "/collections/lb-08-avenue-overshirt.jpg",
-    heroAlt: "Avenue overshirt and dark denim editorial",
-    heroCaption: "Relaxed utility layers built for city streets and Indian evenings.",
-    link: "/shop/shirts",
-    items: [
-      { id: "sp1-a", title: "Avenue Overshirt", subtitle: "Structured Cotton · Unisex", description: "Mid-weight surplus weave with a clean boxy drape.", swatches: ["#C8BEAE", "#4A5240", "#1C1917"], cutoutSrc: "/collections/lb-02-suede-overshirt.jpg", link: "/shop/shirts", pin: { x: 50, y: 40, label: "Inspect Avenue Overshirt" } },
-      { id: "sp1-b", title: "Plaza Workwear Duo", subtitle: "Heavy Canvas · Surplus", description: "Vintage-cut outerwear paired with lived-in denim.", swatches: ["#8F6843", "#1E293B", "#52524E"], cutoutSrc: "/collections/lb-05-plaza-duo.jpg", link: "/shop/jackets", pin: { x: 50, y: 66, label: "Inspect Workwear Denim" } }
-    ]
-  },
-  {
-    page: "02",
-    eyebrow: "ZINABAR ARCHIVE · TECH & UTILITY",
-    tag: "tech",
-    heroSrc: "/collections/lb-06-brutalist-parka.jpg",
-    heroAlt: "Brutalist tech parka and dark cargos editorial",
-    heroCaption: "Weather-ready silhouettes stripped down to minimal surplus form.",
-    link: "/shop/cargos",
-    items: [
-      { id: "sp2-a", title: "Brutalist Tech Parka", subtitle: "Matte Shell · Relaxed", description: "High-collar utility shell finished in charcoal surplus nylon.", swatches: ["#1F2224", "#4A5240"], cutoutSrc: "/collections/lookbook-1.jpg", link: "/shop/jackets", pin: { x: 46, y: 42, label: "Inspect Brutalist Parka" } },
-      { id: "sp2-b", title: "Rooftop Utility Cargos", subtitle: "Ripstop Cotton · Wide", description: "Deep bellows pockets and articulated knee seams.", swatches: ["#BFB6A6", "#4B5343", "#14110F"], cutoutSrc: "/collections/lb-03-rooftop-utility.jpg", link: "/shop/cargos", pin: { x: 48, y: 72, label: "Inspect Utility Cargos" } }
-    ]
-  },
-  {
-    page: "03",
-    eyebrow: "ZINABAR ARCHIVE · TAILORED COATS",
-    tag: "outerwear",
-    heroSrc: "/collections/lb-01-cobblestone-trench.jpg",
-    heroAlt: "Cobblestone trench coat editorial",
-    heroCaption: "Long-line surplus coats layered over everyday indigo denim.",
-    link: "/shop/jackets",
-    items: [
-      { id: "sp3-a", title: "Cobblestone Trench", subtitle: "Distressed Finish · Long", description: "Statement full-length drape designed for effortless layering.", swatches: ["#3B332E", "#14110F"], cutoutSrc: "/collections/lb-10-rain-wool-coat.jpg", link: "/shop/jackets", pin: { x: 48, y: 38, label: "Inspect Trench Coat" } },
-      { id: "sp3-b", title: "Barn Jacket", subtitle: "Brushed Twill · Boxy", description: "Contrast corduroy collar with heritage utility pockets.", swatches: ["#8D643D", "#3F473A"], cutoutSrc: "/collections/lb-07-barn-jacket.jpg", link: "/shop/jackets", pin: { x: 46, y: 66, label: "Inspect Denim & Layering" } }
-    ]
-  },
-  {
-    page: "04",
-    eyebrow: "ZINABAR ARCHIVE · DENIM & FLEECE",
-    tag: "denim",
-    heroSrc: "/collections/lb-04-slate-hoodie.jpg",
-    heroAlt: "Slate hoodie and denim editorial",
-    heroCaption: "Heavyweight brushed fleece matched with raw-hem relaxed jeans.",
-    link: "/shop/hoodies",
-    items: [
-      { id: "sp4-a", title: "Slate Heavy Hoodie", subtitle: "420 GSM Fleece · Drop Shoulder", description: "Garment-washed tonal grey hoodie for year-round wear.", swatches: ["#5B6066", "#1C1C1C", "#EDE8DC"], cutoutSrc: "/collections/lb-09-warehouse-zip.jpg", link: "/shop/hoodies", pin: { x: 49, y: 36, label: "Inspect Slate Hoodie" } },
-      { id: "sp4-b", title: "Vintage Denim & Layers", subtitle: "Wide Cut · Indigo Wash", description: "Relaxed straight-to-baggy silhouette with subtle fading.", swatches: ["#2B4162", "#14110F", "#7E8C9A"], cutoutSrc: "/collections/lookbook-2.jpg", link: "/shop/baggy-jeans", pin: { x: 47, y: 64, label: "Inspect Vintage Denim" } }
-    ]
-  },
-  {
-    page: "05",
-    eyebrow: "ZINABAR ARCHIVE · EVERYDAY CORE",
-    tag: "outerwear",
-    heroSrc: "/collections/lookbook-4.jpg",
-    heroAlt: "Workwear jackets and everyday denim editorial",
-    heroCaption: "Archive staples pulled straight from India's finest surplus batches.",
-    link: "/shop",
-    items: [
-      { id: "sp5-a", title: "Overshirt & Denim", subtitle: "Washed Olive · Core Fit", description: "Clean utility shirt layered over heavyweight basics.", swatches: ["#555B4B", "#14110F"], cutoutSrc: "/collections/lookbook-3.jpg", link: "/shop/shirts", pin: { x: 50, y: 36, label: "Inspect Overshirt" } },
-      { id: "sp5-b", title: "Heavyweight Hoodie", subtitle: "Washed Charcoal · Boxy", description: "Soft loopback interior with reinforced ribbing.", swatches: ["#2B2C2E", "#EAE4D7"], cutoutSrc: "/collections/lookbook-5.jpg", link: "/shop/hoodies", pin: { x: 50, y: 68, label: "Inspect Core Denim" } }
-    ]
-  }
+const STAGGERED_LOOKS = [
+  // Column 0 (5 items)
+  { id: "lb-01", src: "/collections/lb-01-cobblestone-trench.jpg", alt: "Cobblestone trench coat editorial", title: "Cobblestone Trench", category: "outerwear", aspect: "aspect-3-4", column: 0, link: "/shop/jackets" },
+  { id: "lb-08", src: "/collections/lb-08-avenue-overshirt.jpg", alt: "Avenue overshirt and denim editorial", title: "Avenue Overshirt", category: "outerwear", aspect: "aspect-4-3", column: 0, link: "/shop/shirts" },
+  { id: "lb-ex1", src: "/collections/lookbook-1.jpg", alt: "Utility jacket and cargos lookbook", title: "Utility Shell & Cargos", category: "tech", aspect: "aspect-3-4", column: 0, link: "/shop/cargos" },
+  { id: "lb-04", src: "/collections/lb-04-slate-hoodie.jpg", alt: "Slate heavyweight hoodie editorial", title: "Slate Heavy Hoodie", category: "denim", aspect: "aspect-4-5", column: 0, link: "/shop/hoodies" },
+  { id: "lb-ex4", src: "/collections/lookbook-4.jpg", alt: "Workwear jackets and denim lookbook", title: "Workwear Archive", category: "outerwear", aspect: "aspect-1-1", column: 0, link: "/shop/jackets" },
+
+  // Column 1 (5 items — offset down 40px on desktop)
+  { id: "lb-02", src: "/collections/lb-02-suede-overshirt.jpg", alt: "Suede overshirt pillar editorial", title: "Suede Overshirt", category: "detail", aspect: "aspect-4-5", column: 1, link: "/shop/shirts", callout: { label: "Zinabar", note: "Surplus · Streetwear" } },
+  { id: "lb-06", src: "/collections/lb-06-brutalist-parka.jpg", alt: "Brutalist tech parka editorial", title: "Brutalist Tech Parka", category: "tech", aspect: "aspect-2-3", column: 1, link: "/shop/jackets" },
+  { id: "lb-ex2", src: "/collections/lookbook-2.jpg", alt: "Vintage denim and layers lookbook", title: "Vintage Denim & Layers", category: "denim", aspect: "aspect-3-4", column: 1, link: "/shop/baggy-jeans" },
+  { id: "lb-07", src: "/collections/lb-07-barn-jacket.jpg", alt: "Barn jacket close-up detail editorial", title: "Barn Jacket Detail", category: "detail", aspect: "aspect-1-1", column: 1, link: "/shop/jackets", callout: { label: "Heavy Twill", note: "Archive Close-Up" } },
+  { id: "lb-ex5", src: "/collections/lookbook-5.jpg", alt: "Heavyweight hoodie core fit lookbook", title: "Core Heavy Hoodie", category: "denim", aspect: "aspect-4-5", column: 1, link: "/shop/hoodies" },
+
+  // Column 2 (5 items — offset down 16px on desktop)
+  { id: "lb-05", src: "/collections/lb-05-plaza-duo.jpg", alt: "Plaza workwear duo editorial", title: "Plaza Workwear Duo", category: "outerwear", aspect: "aspect-4-3", column: 2, link: "/shop/jackets" },
+  { id: "lb-03", src: "/collections/lb-03-rooftop-utility.jpg", alt: "Rooftop utility cargos editorial", title: "Rooftop Utility", category: "tech", aspect: "aspect-2-3", column: 2, link: "/shop/cargos" },
+  { id: "lb-09", src: "/collections/lb-09-warehouse-zip.jpg", alt: "Warehouse zip hoodie editorial", title: "Warehouse Zip Hoodie", category: "denim", aspect: "aspect-3-4", column: 2, link: "/shop/hoodies" },
+  { id: "lb-10", src: "/collections/lb-10-rain-wool-coat.jpg", alt: "Rain wool coat editorial", title: "Rain Wool Coat", category: "outerwear", aspect: "aspect-4-5", column: 2, link: "/shop/jackets" },
+  { id: "lb-ex3", src: "/collections/lookbook-3.jpg", alt: "Overshirt and everyday denim lookbook", title: "Overshirt & Denim", category: "denim", aspect: "aspect-4-5", column: 2, link: "/shop/shirts" }
 ];
-
-let activePinId = null;
-
-function setActivePin(id) {
-  activePinId = id;
-  document.querySelectorAll(".lb-item-card").forEach(el => {
-    el.classList.toggle("is-active", el.dataset.itemId === id);
-  });
-  document.querySelectorAll(".lb-pin").forEach(el => {
-    el.classList.toggle("is-active", el.dataset.itemId === id);
-  });
-}
 
 function closeLookSheet() {
   const sheet = $("lbSheet");
@@ -231,23 +173,14 @@ function closeLookSheet() {
   if (back) back.hidden = true;
 }
 
-function openSpreadSheet(spread) {
+function openLookSheet(look, displayIdx, totalCount) {
   const sheet = $("lbSheet");
   const back = $("lbBackdrop");
   const body = $("lbSheetBody");
-  if (!sheet || !back || !body || !spread) return;
-  if ($("lbSheetIdx")) $("lbSheetIdx").textContent = `Shop Look · Page ${spread.page}`;
-  if ($("lbSheetTitle")) $("lbSheetTitle").textContent = spread.eyebrow.replace("ZINABAR ARCHIVE · ", "");
-
-  const itemsHtml = spread.items.map(it => `
-    <a class="lb-prod-item" href="${esc(it.link)}">
-      <img src="${esc(it.cutoutSrc)}" alt="${esc(it.title)}" width="56" height="74" loading="lazy">
-      <div class="lb-prod-meta">
-        <b>${esc(it.title)}</b>
-        <span>${esc(it.subtitle)}</span>
-      </div>
-    </a>
-  `).join("");
+  if (!sheet || !back || !body || !look) return;
+  const idxText = `${String(displayIdx).padStart(2, "0")}/${String(totalCount).padStart(2, "0")}`;
+  if ($("lbSheetIdx")) $("lbSheetIdx").textContent = `Shop This Look · ${idxText}`;
+  if ($("lbSheetTitle")) $("lbSheetTitle").textContent = look.title;
 
   const liveMatch = lookbookProducts.slice(0, 3).map(p => {
     const pImg = p.imgs?.[0] ? (p.imgs[0].startsWith("http") || p.imgs[0].startsWith("/") ? p.imgs[0] : asset(p.imgs[0])) : "/brand/zinabar-icon.png";
@@ -262,11 +195,10 @@ function openSpreadSheet(spread) {
   }).join("");
 
   body.innerHTML = `
-    <img class="lb-sheet-photo" src="${esc(spread.heroSrc)}" alt="${esc(spread.heroAlt)}" width="396" height="528" decoding="async">
-    <p class="lb-eyebrow">Featured in this spread</p>
-    <div class="lb-prod-list">${itemsHtml}</div>
-    ${liveMatch ? `<p class="lb-eyebrow">Live in store now</p><div class="lb-prod-list">${liveMatch}</div>` : ""}
-    <a class="btn-enter" style="width:100%" href="${esc(spread.link)}">Shop this collection →</a>
+    <img class="lb-sheet-photo" src="${esc(look.src)}" alt="${esc(look.alt)}" width="396" height="528" decoding="async">
+    <p class="lb-eyebrow">${esc(look.category.toUpperCase())}${look.callout ? " · " + esc(look.callout.note) : ""}</p>
+    ${liveMatch ? `<div class="lb-prod-list">${liveMatch}</div>` : ""}
+    <a class="btn-enter" style="width:100%" href="${esc(look.link)}">View Featured Garments →</a>
   `;
 
   back.hidden = false;
@@ -289,75 +221,58 @@ function renderLookbook(list) {
   }
 
   sec.hidden = false;
-  const shown = activeLbFilter === "all"
-    ? EDITORIAL_SPREADS
-    : EDITORIAL_SPREADS.filter(sp => sp.tag === activeLbFilter);
-  const renderList = shown.length ? shown : EDITORIAL_SPREADS;
-  grid.className = "lb-spreads";
+  const filtered = activeLbFilter === "all"
+    ? STAGGERED_LOOKS
+    : STAGGERED_LOOKS.filter(l => l.category === activeLbFilter);
+  const renderList = filtered.length ? filtered : STAGGERED_LOOKS;
+  const total = renderList.length;
 
-  grid.innerHTML = renderList.map((sp, sIdx) => `
-    <article class="lb-spread reveal">
-      <div class="lb-left">
-        <div>
-          <p class="lb-eyebrow">${esc(sp.eyebrow)}</p>
-          <div class="lb-left-items">
-            ${sp.items.map(it => `
-              <div class="lb-item-card" data-item-id="${esc(it.id)}">
-                <img class="lb-cutout" src="${esc(it.cutoutSrc)}" alt="${esc(it.title)}" width="78" height="98" loading="lazy">
-                <div class="lb-item-body">
-                  <h3 class="lb-item-title">${esc(it.title)}</h3>
-                  <p class="lb-item-sub">${esc(it.subtitle)}</p>
-                  <p class="lb-item-desc">${esc(it.description)}</p>
-                  <div class="lb-item-actions">
-                    <button type="button" class="lb-shop-pill" data-open-spread="${sIdx}">Shop this item</button>
-                    <div class="lb-swatches" role="group" aria-label="Colour options for ${esc(it.title)}">
-                      ${it.swatches.map((hex, wi) => `<button type="button" class="lb-swatch ${wi === 0 ? "is-selected" : ""}" style="background:${esc(hex)}" aria-label="Swatch ${esc(hex)}"></button>`).join("")}
-                    </div>
-                  </div>
-                </div>
+  const cols = [[], [], []];
+  renderList.forEach((look, idx) => {
+    const colIdx = activeLbFilter === "all" ? (look.column ?? idx % 3) : (idx % 3);
+    cols[colIdx].push({ look, globalIdx: idx + 1 });
+  });
+
+  grid.className = "lb-stagger-grid";
+  grid.innerHTML = cols.map((colItems, colIdx) => `
+    <div class="lb-col lb-col--${colIdx}">
+      ${colItems.map(({ look, globalIdx }) => {
+        const badge = `${String(globalIdx).padStart(2, "0")}/${String(total).padStart(2, "0")}`;
+        return `
+          <figure class="lb-card reveal" tabindex="0" role="button" aria-label="Explore ${esc(look.title)}" data-look-id="${esc(look.id)}" data-look-num="${globalIdx}">
+            <div class="lb-card-media ${esc(look.aspect)}">
+              <img class="lb-card-img" src="${esc(look.src)}" alt="${esc(look.alt)}" width="640" height="800" loading="lazy" decoding="async">
+              <span class="lb-idx-badge">${badge}</span>
+              <span class="lb-zmark-badge" aria-hidden="true">Z · 3</span>
+            </div>
+            <figcaption class="lb-card-cap">
+              <span class="lb-card-title">${esc(look.title)}</span>
+              <span class="lb-card-explore">Explore →</span>
+            </figcaption>
+            ${look.callout ? `
+              <div class="lb-card-callout">
+                <span class="lb-callout-label">${esc(look.callout.label)}</span>
+                <span class="lb-callout-note">${esc(look.callout.note)}</span>
               </div>
-            `).join("")}
-          </div>
-        </div>
-        <div class="lb-left-foot">
-          <span>ZINABAR ARCHIVE</span>
-          <span>page ${esc(sp.page)}</span>
-        </div>
-      </div>
-      <div class="lb-right">
-        <img class="lb-hero-img" src="${esc(sp.heroSrc)}" alt="${esc(sp.heroAlt)}" width="840" height="1050" loading="lazy" decoding="async">
-        ${sp.items.map(it => `
-          <button type="button" class="lb-pin" data-item-id="${esc(it.id)}" data-open-spread="${sIdx}" style="left:${it.pin.x}%;top:${it.pin.y}%" aria-label="${esc(it.pin.label)}">
-            <span></span>
-          </button>
-        `).join("")}
-        <div class="lb-right-scrim">
-          <p class="lb-right-cap">${esc(sp.heroCaption)}</p>
-          <span class="lb-right-mark">Z · 3</span>
-        </div>
-      </div>
-    </article>
+            ` : ""}
+          </figure>
+        `;
+      }).join("")}
+    </div>
   `).join("");
 
-  grid.querySelectorAll(".lb-item-card, .lb-pin").forEach(el => {
-    const id = el.dataset.itemId;
-    el.addEventListener("mouseenter", () => setActivePin(id));
-    el.addEventListener("mouseleave", () => setActivePin(null));
-    el.addEventListener("focusin", () => setActivePin(id));
-    el.addEventListener("focusout", () => setActivePin(null));
-  });
-  grid.querySelectorAll("[data-open-spread]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const sp = renderList[Number(btn.dataset.openSpread)];
-      if (sp) openSpreadSheet(sp);
-    });
-  });
-  grid.querySelectorAll(".lb-swatches").forEach(group => {
-    group.querySelectorAll(".lb-swatch").forEach(sw => {
-      sw.addEventListener("click", () => {
-        group.querySelectorAll(".lb-swatch").forEach(x => x.classList.remove("is-selected"));
-        sw.classList.add("is-selected");
-      });
+  grid.querySelectorAll(".lb-card").forEach(card => {
+    const open = () => {
+      const look = renderList.find(l => l.id === card.dataset.lookId);
+      const num = Number(card.dataset.lookNum) || 1;
+      if (look) openLookSheet(look, num, total);
+    };
+    card.addEventListener("click", open);
+    card.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        open();
+      }
     });
   });
 }

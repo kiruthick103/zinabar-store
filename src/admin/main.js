@@ -26,8 +26,22 @@ async function api(url, opts = {}) {
   return data;
 }
 
+const TAB_TITLES = {
+  analytics: "Analytics",
+  products: "Products",
+  categories: "Categories",
+  orders: "Orders",
+  customers: "Customers",
+  marketing: "Coupons, Banners & Reviews",
+  intro: "Intro Page",
+  chat: "Chat",
+  settings: "Settings & Audit",
+  checklist: "Launch Checklist"
+};
+
 function switchTab(name, push = true) {
   currentTab = name;
+  document.title = "ZINABAR Admin | " + (TAB_TITLES[name] || name);
   document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
   document.querySelectorAll("main > section").forEach(s => { s.hidden = s.id !== "tab-" + name; });
   if (push) {
@@ -198,46 +212,80 @@ function renderFeedRows(feed) {
   ).join("") || "<tr><td colspan='2' class='muted'>No consented visitor events yet.</td></tr>";
 }
 
+let lastChecklist = null;
+
 function mountModernAnalytics(d) {
   const el = $("modernAnalytics");
-  if (!el || !window.ZinabarCharts || !d) return;
+  if (!el || !window.ZinabarCharts?.mountBento || !d) return;
   const k = d.kpis || {};
-  const series = (d.series30 || d.series7 || []).map(x => ({ label: String(x.date || "").slice(5), value: Number(x.revenue || 0) }));
-  const half = Math.floor(series.length / 2);
-  const curSeries = series.slice(-14);
-  const prevSeries = series.length >= 28 ? series.slice(0, 14) : [];
-  const ordersToday = Number(k.ordersToday || 0);
-  const revenueToday = Number(k.revenueToday || 0);
-  const visitorsNow = Number(k.visitorsNow || 0);
-  const funnelArr = (d.funnel || []).map(f => ({ label: f.stage, value: Number(f.count || 0) }));
-  const visited = funnelArr[0]?.value || 0;
-  const purchased = funnelArr[funnelArr.length - 1]?.value || 0;
-  const prevRevSum = prevSeries.reduce((a, b) => a + b.value, 0);
+  const s30 = Array.isArray(d.series30) ? d.series30 : [];
+  const series = s30.length ? s30 : (Array.isArray(d.series7) ? d.series7 : []);
+  const mappedSeries = series.map(x => ({ label: String(x.date || "").slice(5), value: Number(x.revenue || 0) }));
+  const curSeries = mappedSeries.slice(-14);
+  const prevSeries = mappedSeries.length >= 28 ? mappedSeries.slice(0, 14) : [];
+  const revenueMonth = s30.length ? s30.reduce((sum, x) => sum + Number(x.revenue || 0), 0) : null;
+  const prevRevSum = prevSeries.length ? prevSeries.reduce((a, b) => a + b.value, 0) : 0;
   const curRevSum = curSeries.reduce((a, b) => a + b.value, 0);
-  const revDelta = prevRevSum > 0 ? ((curRevSum - prevRevSum) / prevRevSum) * 100 : (curRevSum > 0 ? 100 : 0);
-  window.ZinabarCharts.mount(el, {
-    revenueToday,
-    ordersToday,
-    aov: ordersToday > 0 ? Math.round(revenueToday / ordersToday) : 0,
-    visitorsNow,
-    cartsNow: Number(k.itemsInCartsNow || 0),
-    conversion: visited > 0 ? (purchased / visited) * 100 : 0,
+  const revenueDeltaPct = prevRevSum > 0 ? ((curRevSum - prevRevSum) / prevRevSum) * 100 : null;
+  const ordersToday = Number.isFinite(Number(k.ordersToday)) ? Number(k.ordersToday) : null;
+  const revenueToday = Number.isFinite(Number(k.revenueToday)) ? Number(k.revenueToday) : null;
+  const funnelArr = d.funnel || [];
+  const visited = Number(funnelArr[0]?.count || 0);
+  const added = Number(funnelArr[2]?.count || 0);
+  const purchased = Number(funnelArr[funnelArr.length - 1]?.count || 0);
+  const conversion = visited > 0 ? (purchased / visited) * 100 : null;
+  const abandonRate = added > 0 ? Math.max(0, ((added - purchased) / added) * 100) : null;
+  const activeOrders = orders.filter(o => !["Delivered", "Cancelled", "Returned"].includes(o.status));
+  const pendingValue = activeOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+  const returnedCount = orders.filter(o => ["Returned", "Return Requested"].includes(o.status)).length;
+  const returnRate = orders.length > 0 ? (returnedCount / orders.length) * 100 : null;
+  const avgRating = reviews.length > 0
+    ? reviews.reduce((s, r) => s + Number(r.rating || 0), 0) / reviews.length
+    : null;
+  const recentCustomers = (d.logins || []).slice(0, 4).map(l => ({ name: l.name || "Customer" }));
+  const goalVal = Number(settings.monthlyRevenueGoal);
+  const goal = Number.isFinite(goalVal) && goalVal > 0 ? goalVal : null;
+  const buyers = new Map();
+  for (const o of orders) {
+    const key = o.userEmail || o.email || o.phone || o.name;
+    if (key) buyers.set(key, (buyers.get(key) || 0) + 1);
+  }
+  const repeatCustomers = buyers.size ? [...buyers.values()].filter(c => c > 1).length : null;
+  const newCustomers = buyers.size ? [...buyers.values()].filter(c => c === 1).length : null;
+
+  window.ZinabarCharts.mountBento(el, {
+    revenueMonth,
+    revenuePrevMonth: prevRevSum > 0 ? prevRevSum : null,
     revenueSeries: curSeries,
     prevSeries: prevSeries.length === curSeries.length ? prevSeries : [],
-    deltas: { revenue: revDelta, orders: 0, visitors: 0 },
-    funnel: funnelArr,
+    revenueDeltaPct,
+    ordersToday,
+    ordersDeltaPct: null,
+    aov: ordersToday > 0 && revenueToday != null ? Math.round(revenueToday / ordersToday) : null,
+    conversion,
+    abandonRate,
+    pendingValue,
+    goal,
+    newCustomers,
+    repeatCustomers,
+    returnRate,
+    checklist: lastChecklist,
+    rating: avgRating,
+    paymentMode: realPaymentMode,
+    codEnabled: settings.codEnabled !== false,
     topProducts: (d.topProducts || []).map(p => ({
       name: p.name,
       price: p.orders > 0 ? Math.round(Number(p.revenue || 0) / p.orders) : 0,
       views: Number(p.views || 0),
       orders: Number(p.orders || 0)
     })),
-    feed: (d.feed || []).slice(0, 8).map(e => ({
-      text: formatActivitySentence(e),
-      time: e.created_at ? new Date(e.created_at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) : ""
-    }))
+    recentCustomers,
+    visitorsSeries: curSeries.map(x => x.value),
+    returningSharePct: buyers.size > 0 && repeatCustomers != null ? (repeatCustomers / buyers.size) * 100 : null,
+    newVisitors: Number.isFinite(Number(k.visitorsNow)) ? Number(k.visitorsNow) : null,
+    visitorsDeltaPct: null,
+    peakHour: null
   });
-  void half;
 }
 
 window.addEventListener("zinabar:ui", () => {
@@ -311,9 +359,14 @@ async function loadAnalytics() {
   } catch {}
 }
 
+let realPaymentMode = "test";
+
 async function initRealtime() {
   try {
     const cfg = await (await fetch("/api/config")).json();
+    if (cfg.paymentMode) realPaymentMode = cfg.paymentMode;
+    if (cfg.settings && !Object.keys(settings).length) settings = cfg.settings;
+    if (analyticsData) mountModernAnalytics(analyticsData);
     if (!cfg.supabase) return;
     const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm");
     sbClient = createClient(cfg.supabase.url, cfg.supabase.anonKey);
@@ -784,6 +837,7 @@ async function loadSettingsAndAudit() {
   $("stShipStd").value = settings.standardShipFee ?? 79;
   $("stShipExp").value = settings.expressShipFee ?? 149;
   $("stShipSame").value = settings.sameDayShipFee ?? 199;
+  if ($("stMonthlyGoal")) $("stMonthlyGoal").value = settings.monthlyRevenueGoal || "";
   $("stIg").value = settings.instagramUrl || "";
   $("stX").value = settings.xUrl || "";
   $("stYt").value = settings.youtubeUrl || "";
@@ -810,6 +864,7 @@ async function saveSettingsForm(e) {
         standardShipFee: +$("stShipStd").value,
         expressShipFee: +$("stShipExp").value,
         sameDayShipFee: +$("stShipSame").value,
+        monthlyRevenueGoal: $("stMonthlyGoal") && $("stMonthlyGoal").value !== "" ? +$("stMonthlyGoal").value : null,
         instagramUrl: $("stIg").value,
         xUrl: $("stX").value,
         youtubeUrl: $("stYt").value,
@@ -922,7 +977,9 @@ async function loadChecklist() {
     const c = await api("/api/admin/checklist");
     const doneCnt = (c.items || []).filter(i => i.done).length;
     const totCnt = (c.items || []).length;
+    lastChecklist = { done: doneCnt, total: totCnt };
     if ($("chkBadge")) $("chkBadge").textContent = doneCnt + "/" + totCnt;
+    if (analyticsData) mountModernAnalytics(analyticsData);
     const warns = [];
     if (c.serviceRoleReady === false) warns.push("<b>Supabase write key missing:</b> Add <code>SUPABASE_SERVICE_ROLE_KEY</code> in Vercel Environment Variables and redeploy so products, images &amp; settings save to Supabase.");
     if ((c.missingSettings || []).length) warns.push("<b>Business details incomplete:</b> Fill in " + esc(c.missingSettings.join(", ")) + " under <button type='button' class='btn sm' onclick='switchTab(\"settings\")'>Settings</button> before launching.");

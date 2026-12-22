@@ -101,12 +101,12 @@ function adminHtml(identity, initialTab = "analytics") {
   <button type="button" class="tab" data-tab="products" onclick="switchTab('products')">Products</button>
   <button type="button" class="tab" data-tab="categories" onclick="switchTab('categories')">Categories</button>
   <button type="button" class="tab" data-tab="orders" onclick="switchTab('orders')">Orders</button>
-  <button type="button" class="tab" data-tab="customers" onclick="switchTab('customers')">Customers</button>
+  <button type="button" class="tab" data-tab="customers" data-nav="customers" onclick="switchTab('customers')">Customers</button>
   <button type="button" class="tab" data-tab="marketing" onclick="switchTab('marketing')">Coupons, Banners &amp; Reviews</button>
   <button type="button" class="tab" data-tab="intro" onclick="switchTab('intro')">Intro Page</button>
   <button type="button" class="tab" data-tab="chat" onclick="switchTab('chat')">Chat <span id="chatBadge" class="badge"></span></button>
   <button type="button" class="tab" data-tab="settings" onclick="switchTab('settings')">Settings &amp; Audit</button>
-  <button type="button" class="tab" data-tab="checklist" onclick="switchTab('checklist')">Launch Checklist <span id="chkBadge" class="badge"></span></button>
+  <button type="button" class="tab" data-tab="checklist" data-nav="launch-checklist" onclick="switchTab('checklist')">Launch Checklist <span id="chkBadge" class="badge"></span></button>
 </nav>
 
 <main class="wrap" data-c="admin-main">
@@ -420,6 +420,7 @@ function adminHtml(identity, initialTab = "analytics") {
             <div class="field"><label>Standard Shipping Fee (₹)</label><input id="stShipStd" type="number" min="0"></div>
             <div class="field"><label>Express Shipping Fee (₹)</label><input id="stShipExp" type="number" min="0"></div>
             <div class="field"><label>Same-Day Fee (₹)</label><input id="stShipSame" type="number" min="0"></div>
+            <div class="field"><label>Monthly Revenue Goal (₹, optional)</label><input id="stMonthlyGoal" type="number" min="0" placeholder="Leave empty to hide marker"></div>
           </div>
           <h3>Social Links (blank links are hidden in footer)</h3>
           <div class="grid2">

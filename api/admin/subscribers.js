@@ -161,6 +161,11 @@ export const PUT = withApiHandler(async request => {
       freeShipMin: Number.isFinite(Number(body.freeShipMin)) ? Math.max(0, Math.round(Number(body.freeShipMin))) : cur.freeShipMin,
       returnWindowDays: Number.isFinite(Number(body.returnWindowDays)) ? Math.max(1, Math.min(60, Math.round(Number(body.returnWindowDays)))) : cur.returnWindowDays,
       codEnabled: body.codEnabled !== undefined ? Boolean(body.codEnabled) : cur.codEnabled,
+      monthlyRevenueGoal: body.monthlyRevenueGoal === "" || body.monthlyRevenueGoal === null
+        ? null
+        : (Number.isFinite(Number(body.monthlyRevenueGoal)) && Number(body.monthlyRevenueGoal) > 0
+            ? Math.round(Number(body.monthlyRevenueGoal))
+            : (cur.monthlyRevenueGoal ?? null)),
       announcements: Array.isArray(body.announcements) ? body.announcements.map(s => String(s).trim()).filter(Boolean).slice(0, 6) : cur.announcements,
       intro: body.intro && typeof body.intro === "object"
         ? {

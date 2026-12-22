@@ -76,6 +76,7 @@ export const DEFAULT_SETTINGS = {
   freeShipMin: 1999,
   returnWindowDays: 7,
   codEnabled: true,
+  monthlyRevenueGoal: null,
   announcements: [],
   intro: DEFAULT_INTRO
 };

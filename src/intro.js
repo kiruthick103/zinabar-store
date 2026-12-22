@@ -169,7 +169,12 @@ const STAGGERED_LOOKS = [
 function closeLookSheet() {
   const sheet = $("lbSheet");
   const back = $("lbBackdrop");
-  if (sheet) sheet.hidden = true;
+  const foot = $("lbSheetFoot");
+  if (sheet) {
+    sheet.style.transform = "";
+    sheet.hidden = true;
+  }
+  if (foot) foot.hidden = true;
   if (back) back.hidden = true;
 }
 
@@ -177,6 +182,7 @@ function openLookSheet(look, displayIdx, totalCount) {
   const sheet = $("lbSheet");
   const back = $("lbBackdrop");
   const body = $("lbSheetBody");
+  const foot = $("lbSheetFoot");
   if (!sheet || !back || !body || !look) return;
   const idxText = `${String(displayIdx).padStart(2, "0")}/${String(totalCount).padStart(2, "0")}`;
   if ($("lbSheetIdx")) $("lbSheetIdx").textContent = `Shop This Look · ${idxText}`;
@@ -198,8 +204,12 @@ function openLookSheet(look, displayIdx, totalCount) {
     <img class="lb-sheet-photo" src="${esc(look.src)}" alt="${esc(look.alt)}" width="396" height="528" decoding="async">
     <p class="lb-eyebrow">${esc(look.category.toUpperCase())}${look.callout ? " · " + esc(look.callout.note) : ""}</p>
     ${liveMatch ? `<div class="lb-prod-list">${liveMatch}</div>` : ""}
-    <a class="btn-enter" style="width:100%" href="${esc(look.link)}">View Featured Garments →</a>
   `;
+
+  if (foot) {
+    foot.innerHTML = `<a class="btn-enter" style="width:100%" href="${esc(look.link)}">View Featured Garments →</a>`;
+    foot.hidden = false;
+  }
 
   back.hidden = false;
   sheet.hidden = false;
@@ -238,10 +248,14 @@ function renderLookbook(list) {
     <div class="lb-col lb-col--${colIdx}">
       ${colItems.map(({ look, globalIdx }) => {
         const badge = `${String(globalIdx).padStart(2, "0")}/${String(total).padStart(2, "0")}`;
+        const isLead = globalIdx === 1;
+        const imgLoadAttrs = isLead
+          ? `loading="eager" fetchpriority="high"`
+          : `loading="lazy" decoding="async"`;
         return `
           <figure class="lb-card reveal" tabindex="0" role="button" aria-label="Explore ${esc(look.title)}" data-look-id="${esc(look.id)}" data-look-num="${globalIdx}">
             <div class="lb-card-media ${esc(look.aspect)}">
-              <img class="lb-card-img" src="${esc(look.src)}" alt="${esc(look.alt)}" width="640" height="800" loading="lazy" decoding="async">
+              <img class="lb-card-img" src="${esc(look.src)}" sizes="(max-width: 767px) 100vw, 33vw" alt="${esc(look.alt)}" width="640" height="800" ${imgLoadAttrs}>
               <span class="lb-idx-badge">${badge}</span>
               <span class="lb-zmark-badge" aria-hidden="true">Z · 3</span>
             </div>
@@ -288,6 +302,35 @@ function bindLookbookControls() {
   });
   $("lbSheetClose")?.addEventListener("click", closeLookSheet);
   $("lbBackdrop")?.addEventListener("click", closeLookSheet);
+  const sheet = $("lbSheet");
+  const body = $("lbSheetBody");
+  if (sheet) {
+    let startY = 0;
+    let deltaY = 0;
+    let dragging = false;
+    sheet.addEventListener("touchstart", e => {
+      if (window.innerWidth >= 768) return;
+      if (body && body.scrollTop > 2) return;
+      startY = e.touches[0].clientY;
+      deltaY = 0;
+      dragging = true;
+    }, { passive: true });
+    sheet.addEventListener("touchmove", e => {
+      if (!dragging) return;
+      deltaY = e.touches[0].clientY - startY;
+      if (deltaY > 0) sheet.style.transform = `translateY(${deltaY}px)`;
+    }, { passive: true });
+    sheet.addEventListener("touchend", () => {
+      if (!dragging) return;
+      dragging = false;
+      if (deltaY > 90) {
+        closeLookSheet();
+      } else {
+        sheet.style.transform = "";
+      }
+      deltaY = 0;
+    });
+  }
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") closeLookSheet();
   });

@@ -39,6 +39,7 @@ html {
   scroll-behavior: smooth;
   background: var(--white);
   color: var(--ink);
+  overflow-x: clip;
 }
 
 body {
@@ -49,7 +50,7 @@ body {
   font-size: 18px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 a {
@@ -382,23 +383,49 @@ a {
 
 .lb-filters {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8px;
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+
+.lb-filters::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .lb-filters {
+    width: auto;
+    overflow-x: visible;
+  }
 }
 
 .lb-filter {
+  flex: none;
+  white-space: nowrap;
+  min-height: 44px;
   appearance: none;
   background: transparent;
   color: var(--muted);
   border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 7px 14px;
+  padding: 0 16px;
   font-family: var(--font-sans);
   font-size: 12px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+@media (min-width: 768px) {
+  .lb-filter {
+    min-height: 36px;
+    padding: 7px 14px;
+  }
 }
 
 .lb-filter:hover {
@@ -505,12 +532,13 @@ a {
 
 .lb-idx-badge {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 10px;
+  left: 10px;
   font-family: var(--font-sans);
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   background: rgba(250, 248, 245, 0.92);
   color: var(--ink);
@@ -520,20 +548,27 @@ a {
 
 .lb-zmark-badge {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
+  right: 10px;
+  bottom: 10px;
   font-family: var(--font-sans);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  background: rgba(20, 17, 15, 0.86);
+  background: rgba(20, 17, 15, 0.84);
   color: #FAF8F5;
-  padding: 5px 10px;
+  padding: 4px 9px;
   border: 1px solid rgba(255, 255, 255, 0.24);
-  opacity: 0;
-  transform: translateY(4px);
+  opacity: 1;
+  transform: none;
   transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+@media (hover: hover) and (min-width: 768px) {
+  .lb-zmark-badge {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }
 
 .lb-card:hover .lb-zmark-badge,
@@ -583,7 +618,7 @@ a {
 
 .lb-callout-label {
   font-family: var(--font-editorial);
-  font-size: 1.12rem;
+  font-size: clamp(1rem, 3.6vw, 1.15rem);
   color: var(--ink);
 }
 
@@ -627,7 +662,7 @@ a {
   white-space: nowrap;
 }
 
-/* ---------- Slide-over "Shop This Look" sheet ---------- */
+/* ---------- Slide-over / mobile bottom-sheet "Shop This Look" ---------- */
 .lb-backdrop {
   position: fixed;
   inset: 0;
@@ -638,17 +673,54 @@ a {
 
 .lb-sheet {
   position: fixed;
-  top: 0;
+  left: 0;
   right: 0;
   bottom: 0;
+  top: auto;
   z-index: 95;
-  width: min(440px, 100vw);
+  width: 100%;
+  max-height: 88dvh;
   background: var(--paper);
   color: var(--ink);
-  border-left: 1px solid var(--gold);
+  border-top: 1px solid var(--gold);
+  border-radius: 20px 20px 0 0;
   display: flex;
   flex-direction: column;
-  box-shadow: -16px 0 40px rgba(20, 17, 15, 0.16);
+  box-shadow: 0 -14px 36px rgba(20, 17, 15, 0.22);
+  touch-action: pan-y;
+  transition: transform 0.22s ease;
+}
+
+.lb-sheet-grab {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 2px;
+  cursor: grab;
+}
+
+.lb-sheet-grab span {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(20, 17, 15, 0.22);
+}
+
+@media (min-width: 768px) {
+  .lb-sheet {
+    top: 0;
+    left: auto;
+    right: 0;
+    bottom: 0;
+    width: min(440px, 100vw);
+    max-height: 100dvh;
+    border-radius: 0;
+    border-top: 0;
+    border-left: 1px solid var(--gold);
+    box-shadow: -16px 0 40px rgba(20, 17, 15, 0.16);
+  }
+  .lb-sheet-grab {
+    display: none;
+  }
 }
 
 .lb-sheet-head {
@@ -656,26 +728,32 @@ a {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 20px 22px 14px;
+  padding: 12px 20px 14px;
   border-bottom: 1px solid var(--line);
+}
+
+@media (min-width: 768px) {
+  .lb-sheet-head {
+    padding: 20px 22px 14px;
+  }
 }
 
 .lb-sheet-title {
   margin: 2px 0 0;
   font-family: var(--font-display);
-  font-size: 1.8rem;
+  font-size: clamp(1.45rem, 5vw, 1.8rem);
   line-height: 1.1;
   color: var(--ink);
 }
 
 .lb-close {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid var(--line);
   background: var(--white);
   color: var(--ink);
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1;
   cursor: pointer;
   flex: none;
@@ -686,9 +764,18 @@ a {
 }
 
 .lb-sheet-body {
-  padding: 18px 22px 96px;
+  padding: 16px 20px 20px;
   overflow-y: auto;
   flex: 1;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lb-sheet-foot {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 20px calc(14px + env(safe-area-inset-bottom, 0px));
+  background: var(--paper);
+  border-top: 1px solid var(--line);
 }
 
 .lb-sheet-photo {
@@ -889,7 +976,7 @@ a {
 
 /* ---------- Footer ---------- */
 .intro-footer {
-  padding: 28px 20px 40px;
+  padding: 28px 20px calc(92px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--line);
   background: var(--white);
   font-family: var(--font-sans);
@@ -963,27 +1050,28 @@ a {
   color: var(--red);
 }
 
-/* ---------- Cookie consent banner (compact bottom-right pill) ---------- */
+/* ---------- Cookie consent banner (compact safe-area pill) ---------- */
 .intro-consent {
   position: fixed;
-  right: 16px;
-  bottom: 16px;
-  left: 16px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  left: 12px;
   z-index: 80;
-  max-width: 460px;
+  max-width: 440px;
   margin-left: auto;
   background: var(--ink);
   color: var(--white);
   border: 1px solid var(--gold);
   border-radius: 14px;
-  padding: 12px 16px;
+  padding: 10px 14px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 14px;
+  gap: 8px 12px;
   font-family: var(--font-sans);
   font-size: 12px;
+  line-height: 1.35;
   box-shadow: 0 12px 32px rgba(20, 17, 15, 0.24);
 }
 

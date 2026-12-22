@@ -51,9 +51,15 @@
   var ribbonUid = 0;
   function traceRibbon(data, rounded) {
     var values = data.map(function (p) { return Math.max(0, Number(p.value) || 0); });
-    var peak = values.reduce(function (m, v) { return Math.max(v, m); }, 0) || 1;
-    var order = Math.pow(10, Math.floor(Math.log10(peak)));
-    var top = Math.ceil(peak / order) * order;
+    var rawPeak = values.reduce(function (m, v) { return Math.max(v, m); }, 0);
+    var top;
+    if (rawPeak <= 0) {
+      top = 100;
+    } else {
+      var order = Math.pow(10, Math.floor(Math.log10(rawPeak)));
+      top = Math.ceil(rawPeak / order) * order;
+      if (top < 2) top = 2;
+    }
     var last = values.length - 1;
     var y = values.map(function (v) { return 100 - (v / top) * 100; });
     var tangent = y.map(function (v, i) {
@@ -390,7 +396,7 @@
       '</div>' +
       '<div class="b-col">' +
         '<article class="b-card b-brand"><img src="/brand/zinabar-icon.svg" alt="" width="64" height="64"><div><p class="micro">ZINABAR</p><h3>Surplus streetwear, delivered across India.</h3><div class="chips">' + status + '</div></div></article>' +
-        '<article class="b-card b-ribbon-card">' + activityRibbonHtml(d.revenueSeries || [], { label: 'Net revenue growth', unit: 'INR', fallbackDelta: d.revenueDeltaPct }) + '<p class="muted" style="margin-top:-16px">Drag or use arrow keys to inspect each day</p></article>' +
+        '<article class="b-card b-ribbon-card">' + activityRibbonHtml(d.revenueSeries || [], { label: 'Net revenue growth', unit: 'INR', fallbackDelta: d.revenueDeltaPct }) + '<p class="ar-hint muted">Drag or use arrow keys to inspect each day</p></article>' +
         '<div class="b-pair"><article class="b-card b-dark"><span class="px" aria-hidden="true"></span><p class="micro">Today</p><div class="b-big sm">' + cnt(d.ordersToday, 'int') + ' <small>orders</small></div>' + pill(d.ordersDeltaPct) + '</article>' +
           '<article class="b-card b-action"><p class="t">Launch checklist</p><p class="muted">' + (d.checklist ? d.checklist.done + ' of ' + d.checklist.total + ' done' : '—') + '</p><button type="button" class="gbtn" id="bOpenChecklist">Open checklist</button></article></div>' +
       '</div>' +

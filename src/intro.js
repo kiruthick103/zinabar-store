@@ -139,15 +139,30 @@ function renderFooterMeta(settings = {}) {
   }
 }
 
+let baseLookbook5 = [];
 let lookbookItems = [];
 let lookbookProducts = [];
 let activeLbFilter = "all";
 
+const EXTRA_LOOKBOOK = [
+  { image: "/collections/lb-08-avenue-overshirt.jpg", caption: "Avenue overshirt", link: "/shop/shirts", row: "lead", span: "span-5", tag: "outerwear" },
+  { image: "/collections/lb-05-plaza-duo.jpg", caption: "Plaza workwear duo", link: "/shop/jackets", row: "lead", span: "span-4", tag: "outerwear" },
+  { image: "/collections/lb-06-brutalist-parka.jpg", caption: "Brutalist tech parka", link: "/shop/cargos", row: "lead", span: "span-3", tag: "tech" },
+  { image: "/collections/lb-01-cobblestone-trench.jpg", caption: "Cobblestone trench", link: "/shop/jackets", row: "bottom", tag: "outerwear" },
+  { image: "/collections/lb-02-suede-overshirt.jpg", caption: "Suede overshirt", link: "/shop/shirts", row: "bottom", tag: "outerwear" },
+  { image: "/collections/lb-03-rooftop-utility.jpg", caption: "Rooftop utility", link: "/shop/cargos", row: "bottom", tag: "tech" },
+  { image: "/collections/lb-07-barn-jacket.jpg", caption: "Barn jacket", link: "/shop/jackets", row: "bottom", tag: "outerwear" },
+  { image: "/collections/lb-10-rain-wool-coat.jpg", caption: "Rain wool coat", link: "/shop/jackets", row: "bottom", tag: "outerwear" },
+  { image: "/collections/lb-04-slate-hoodie.jpg", caption: "Slate hoodie & denim", link: "/shop/hoodies", row: "archive", tag: "denim" },
+  { image: "/collections/lb-09-warehouse-zip.jpg", caption: "Warehouse zip hoodie", link: "/shop/hoodies", row: "archive", tag: "outerwear" }
+];
+
 function tagForLookbook(item) {
+  if (item?.tag) return item.tag;
   const txt = `${item?.caption || ""} ${item?.link || ""}`.toLowerCase();
-  if (/cargo|tech|utility/.test(txt)) return "tech";
+  if (/cargo|tech|utility|parka/.test(txt)) return "tech";
   if (/denim|jean|bootcut|baggy/.test(txt)) return "denim";
-  if (/jacket|hoodie|shirt|outer|layer|sweat/.test(txt)) return "outerwear";
+  if (/jacket|hoodie|shirt|outer|layer|sweat|coat|trench/.test(txt)) return "outerwear";
   return "all";
 }
 
@@ -203,48 +218,63 @@ function openLookSheet(item, idx, total) {
   $("lbSheetClose")?.focus();
 }
 
+function lbCardHtml(item, globalIdx, total, delayIdx, extraClass = "") {
+  const caption = String(item.caption || "Explore drop").trim();
+  const img = String(item.image).trim();
+  const safeImg = img.startsWith("http") || img.startsWith("/") ? img : asset(img);
+  const numLabel = `${String(globalIdx + 1).padStart(2, "0")}/${String(total).padStart(2, "0")}`;
+  return `<button type="button" class="arch-card reveal ${extraClass}" data-lb-idx="${globalIdx}" style="transition-delay:${Math.min(delayIdx, 5) * 45}ms" aria-label="Shop look: ${esc(caption)}">
+    <div class="arch-frame">
+      <img src="${esc(safeImg)}" alt="${esc(caption)}" width="600" height="800" loading="lazy" decoding="async">
+      <span class="lb-badge">${esc(numLabel)}</span>
+      <img class="lb-mark" src="/brand/zinabar-icon.png" width="24" height="24" alt="" aria-hidden="true" loading="lazy">
+    </div>
+    <div class="lb-meta">
+      <h3 class="arch-caption" title="${esc(caption)}">${esc(caption)}</h3>
+      <span class="arch-cta">Explore →</span>
+    </div>
+  </button>`;
+}
+
 function renderLookbook(list) {
   const sec = $("lookbook");
   const grid = $("lookbookGrid");
   if (!sec || !grid) return;
-  lookbookItems = (Array.isArray(list) ? list : [])
+  const base5 = (Array.isArray(list) ? list : [])
     .filter(item => item && String(item.image || "").trim().length > 0)
     .slice(0, 5);
+  baseLookbook5 = base5;
 
-  if (lookbookItems.length < 3) {
+  if (base5.length < 3) {
     sec.hidden = true;
     grid.innerHTML = "";
     return;
   }
 
+  const rowLead = EXTRA_LOOKBOOK.filter(x => x.row === "lead");
+  const rowBottom = EXTRA_LOOKBOOK.filter(x => x.row === "bottom");
+  const rowArchive = EXTRA_LOOKBOOK.filter(x => x.row === "archive");
+  lookbookItems = [...rowLead, ...base5, ...rowBottom, ...rowArchive];
+  const total = lookbookItems.length;
   sec.hidden = false;
-  const filtered = activeLbFilter === "all"
-    ? lookbookItems
-    : lookbookItems.filter(it => tagForLookbook(it) === activeLbFilter);
-  const shown = filtered.length ? filtered : lookbookItems;
-  grid.classList.toggle("is-filtered", activeLbFilter !== "all" && shown.length < lookbookItems.length);
 
-  grid.innerHTML = shown.map((item, idx) => {
-    const caption = String(item.caption || "Explore drop").trim();
-    const img = String(item.image).trim();
-    const safeImg = img.startsWith("http") || img.startsWith("/") ? img : asset(img);
-    const numLabel = `${String(lookbookItems.indexOf(item) + 1).padStart(2, "0")} / ${String(lookbookItems.length).padStart(2, "0")}`;
-    return `<button type="button" class="arch-card reveal" data-lb-idx="${lookbookItems.indexOf(item)}" style="transition-delay:${Math.min(idx, 4) * 60}ms" aria-label="Shop look: ${esc(caption)}">
-      <div class="arch-frame">
-        <img src="${esc(safeImg)}" alt="${esc(caption)}" width="600" height="800" loading="lazy" decoding="async">
-        <span class="lb-badge">${esc(numLabel)}</span>
-      </div>
-      <div class="lb-meta">
-        <h3 class="arch-caption" title="${esc(caption)}">${esc(caption)}</h3>
-        <span class="arch-cta">Explore →</span>
-      </div>
-    </button>`;
-  }).join("");
+  if (activeLbFilter === "all") {
+    grid.className = "lookbook-rows";
+    const leadHtml = rowLead.map((it, i) => lbCardHtml(it, lookbookItems.indexOf(it), total, i, it.span || "")).join("");
+    const midHtml = base5.map((it, i) => lbCardHtml(it, lookbookItems.indexOf(it), total, i)).join("");
+    const botHtml = rowBottom.map((it, i) => lbCardHtml(it, lookbookItems.indexOf(it), total, i)).join("");
+    grid.innerHTML = `<div class="lb-row-lead">${leadHtml}</div><div class="lb-row-5">${midHtml}</div><div class="lb-row-5">${botHtml}</div>`;
+  } else {
+    grid.className = "lookbook-grid is-filtered";
+    const filtered = lookbookItems.filter(it => tagForLookbook(it) === activeLbFilter);
+    const shown = filtered.length ? filtered : lookbookItems;
+    grid.innerHTML = shown.map((it, i) => lbCardHtml(it, lookbookItems.indexOf(it), total, i)).join("");
+  }
 
   grid.querySelectorAll("[data-lb-idx]").forEach(btn => {
     btn.addEventListener("click", () => {
       const i = Number(btn.dataset.lbIdx);
-      if (lookbookItems[i]) openLookSheet(lookbookItems[i], i, lookbookItems.length);
+      if (lookbookItems[i]) openLookSheet(lookbookItems[i], i, total);
     });
   });
 }
@@ -254,7 +284,7 @@ function bindLookbookControls() {
     btn.addEventListener("click", () => {
       activeLbFilter = btn.dataset.lbFilter || "all";
       document.querySelectorAll("[data-lb-filter]").forEach(b => b.classList.toggle("is-active", b === btn));
-      renderLookbook(lookbookItems);
+      renderLookbook(baseLookbook5);
       initReveals();
     });
   });

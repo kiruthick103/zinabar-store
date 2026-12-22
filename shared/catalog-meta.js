@@ -35,7 +35,7 @@ export const CAT_IMG = {
   "Jeans": "collections/jeans-v2.jpg",
   "Baggy Jeans": "collections/baggy-jeans-v2.jpg",
   "Denim Jeans": "collections/jeans-v2.jpg",
-  "Bootcut": "collections/jeans-v2.jpg",
+  "Bootcut": "collections/bootcut-v2.jpg",
   "Cargos": "collections/cargos-v2.jpg",
   "Jackets": "collections/jackets-v2.jpg",
   "Footwear": "collections/footwear-v2.jpg",
@@ -56,10 +56,11 @@ export const DEFAULT_INTRO = {
   manifesto1: "Why leave well-made clothes in a warehouse?",
   manifesto2: "We curate surplus streetwear in India — real pieces, priced honestly, never wasted.",
   lookbook: [
-    { image: "", caption: "Oversized silhouettes", link: "/shop/oversized-tees" },
-    { image: "", caption: "Heavyweight layers", link: "/shop/hoodies" },
-    { image: "", caption: "Utility & cargos", link: "/shop/cargos" },
-    { image: "", caption: "Everyday essentials", link: "/shop" }
+    { image: "/collections/lookbook-1.jpg", caption: "Tech utility & cargos", link: "/shop/cargos" },
+    { image: "/collections/lookbook-2.jpg", caption: "Vintage denim & layers", link: "/shop/baggy-jeans" },
+    { image: "/collections/lookbook-3.jpg", caption: "Overshirts & everyday denim", link: "/shop/shirts" },
+    { image: "/collections/lookbook-4.jpg", caption: "Workwear jackets", link: "/shop/jackets" },
+    { image: "/collections/lookbook-5.jpg", caption: "Heavyweight hoodies", link: "/shop/hoodies" }
   ],
   dropTitle: "First word on the next drop",
   dropCopy: "Small-batch surplus arrives quietly. Leave your email for drop alerts — no spam, ever."

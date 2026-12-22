@@ -108,18 +108,117 @@ html[data-ui="modern"] [data-c="input"] {
   font-family: inherit;
   color: var(--ink);
 }
-html[data-ui="modern"] .hd-actions button:not(.cta) {
-  background: rgba(255, 255, 255, 0.58);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+html[data-ui="modern"] #q {
+  background: rgba(242, 243, 247, 0.88);
+  border: 1px solid rgba(20, 17, 15, 0.08);
   border-radius: 999px;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 4px 12px rgba(15, 23, 42, 0.06);
+  padding: 9px 16px;
+  font-family: inherit;
+  color: var(--ink);
+  box-shadow: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+html[data-ui="modern"] #q:focus {
+  outline: none;
+  background: #fff;
+  border-color: rgba(123, 97, 201, 0.55);
+  box-shadow: 0 0 0 3px rgba(123, 97, 201, 0.14);
+}
+html[data-ui="modern"] .hd-actions > button:not(.cta),
+html[data-ui="modern"] .hd-actions .prof-wrap > button {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(20, 17, 15, 0.08);
+  border-radius: 999px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 4px 12px rgba(15, 23, 42, 0.05);
+  font-weight: 500;
 }
 html[data-ui="modern"] .hd-actions button.cta {
-  background: rgba(20, 17, 15, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #14110F;
+  border: 1px solid #14110F;
   color: #fff;
   border-radius: 999px;
-  box-shadow: 0 8px 20px rgba(20, 17, 15, 0.22);
+  box-shadow: 0 6px 16px rgba(20, 17, 15, 0.22);
+}
+/* Clean iOS-style floating Profile popover (no stacked pill bubbles) */
+html[data-ui="modern"] .prof-menu {
+  left: auto;
+  right: 0;
+  top: calc(100% + 10px);
+  min-width: 224px;
+  padding: 8px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(20, 17, 15, 0.08);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 1) inset, 0 22px 48px rgba(15, 23, 42, 0.18);
+  z-index: 60;
+  display: grid;
+  gap: 2px;
+}
+html[data-ui="modern"] .prof-menu button {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-radius: 12px;
+  padding: 10px 14px;
+  min-height: 40px;
+  font: 500 14px var(--f-ui);
+  color: #14110F;
+  text-align: left;
+  justify-content: flex-start;
+  width: 100%;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+html[data-ui="modern"] .prof-menu button:hover {
+  background: rgba(20, 17, 15, 0.06);
+}
+html[data-ui="modern"] .prof-menu button:last-child {
+  margin-top: 4px;
+  border-top: 1px solid rgba(20, 17, 15, 0.08);
+  border-radius: 0 0 12px 12px;
+  padding-top: 12px;
+  color: #8E1B1B;
+}
+html[data-ui="modern"] .prof-menu button:last-child:hover {
+  background: rgba(142, 27, 27, 0.08);
+  border-radius: 12px;
+}
+/* Unify all Modern storefront buttons, selects, filters, dialogs & chat bubbles */
+html[data-ui="modern"] .sort-row select,
+html[data-ui="modern"] .sort-row button,
+html[data-ui="modern"] #shop select,
+html[data-ui="modern"] #shop button:not(.wish-btn):not(.heart):not(.card-img-btn) {
+  border-radius: 999px;
+}
+html[data-ui="modern"] .chat-shell {
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  box-shadow: var(--shadow);
+}
+html[data-ui="modern"] .chat-bubble {
+  border-radius: 18px 18px 18px 4px;
+  border: 0;
+  background: rgba(20, 17, 15, 0.06);
+}
+html[data-ui="modern"] .chat-msg.mine .chat-bubble {
+  border-radius: 18px 18px 4px 18px;
+  background: #14110F;
+  color: #fff;
+}
+html[data-ui="modern"] .chat-form input {
+  border-radius: 999px;
+  padding: 10px 16px;
+}
+html[data-ui="modern"] dialog {
+  border: 0;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 28px 68px rgba(15, 23, 42, 0.24);
+}
+html[data-ui="modern"] .card-add-btn {
+  border-radius: 999px;
 }
 /* Restore full mountain hero photo inside floating glass frame */
 html[data-ui="modern"] .hero-wrap {
@@ -147,12 +246,13 @@ html[data-ui="modern"] [data-c="hero"] .slide-body p {
   color: rgba(255, 255, 255, 0.92);
 }
 html[data-ui="modern"] [data-c="hero"] .slide-body .cta {
-  background: rgba(255, 255, 255, 0.92);
+  background: #FFFFFF;
   color: #14110F;
-  border: 1px solid rgba(255, 255, 255, 1);
+  border: 1px solid #FFFFFF;
   border-radius: 999px;
-  backdrop-filter: blur(16px);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+  font-weight: 600;
+  padding: 12px 26px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
 }
 /* Glass capsule for Collections & Soft Bands (GPU-friendly translucent glass, no scroll lag) */
 html[data-ui="modern"] .cats-sec {
@@ -398,8 +498,9 @@ html[data-ui="modern"] [data-c="card"]:hover{border-color:rgba(142,27,27,.25);bo
   html[data-ui="modern"] .b-big.sm{font-size:36px}
   html[data-ui="modern"] .b-dark{min-height:124px}
   html[data-ui="modern"] [data-c="header"]{margin:8px 10px 0;border-radius:20px;top:8px}
+  html[data-ui="modern"] .prof-menu{left:0;right:auto;min-width:min(240px,86vw);border-radius:18px}
   html[data-ui="modern"] .hero-wrap{margin:10px auto 0;padding:0 10px}
-  html[data-ui="modern"] [data-c="hero"]{margin:0;border-radius:24px;min-height:390px;background:linear-gradient(180deg,rgba(20,17,15,.58) 0%,rgba(20,17,15,.40) 55%,rgba(20,17,15,.65) 100%),url("/collections/hero-mountain-v2.jpg") 82% 45%/cover no-repeat}
+  html[data-ui="modern"] [data-c="hero"]{margin:0;border-radius:24px;min-height:420px;padding:36px 20px 40px;background:linear-gradient(180deg,rgba(20,17,15,.58) 0%,rgba(20,17,15,.40) 55%,rgba(20,17,15,.65) 100%),url("/collections/hero-mountain-v2.jpg") 82% 45%/cover no-repeat}
   html[data-ui="modern"] .cats-sec,html[data-ui="modern"] .soft-band .home-sec{margin:14px 10px;padding:18px 14px;border-radius:24px}
   html[data-ui="modern"] [data-c="grid"]{gap:12px}
   html[data-ui="modern"] [data-c="card"]{border-radius:20px;padding:7px 7px 12px}

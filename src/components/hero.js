@@ -21,7 +21,7 @@ export function buildHero(browseFn) {
   const heroSlides = $("heroSlides");
   if (!heroSlides) return;
   heroSlides.innerHTML = slides.map((s, i) =>
-    `<div class="slide ${i === 0 ? "active" : ""}"><div class="slide-body"><h1>${s.title}</h1><p>${s.sub}</p><button type="button" class="cta" data-slide-cta="${i}">${s.cta}</button></div><img class="hero-emblem-img" src="/brand/zinabar-logo.png" width="260" height="343" alt="ZINABAR — Surplus · Streetwear · India" fetchpriority="high" decoding="async"></div>`
+    `<div class="slide ${i === 0 ? "active" : ""}"><div class="slide-body"><h1>${s.title}</h1><p>${s.sub}</p><button type="button" class="cta" data-slide-cta="${i}">${s.cta}</button></div><img class="hero-emblem-img" src="/collections/hero-mountain.jpg" width="800" height="450" alt="ZINABAR streetwear editorial in sunset mountains" fetchpriority="high" decoding="async"></div>`
   ).join("");
   heroSlides.querySelectorAll("[data-slide-cta]").forEach(btn => {
     btn.onclick = () => slides[+btn.dataset.slideCta]?.action();

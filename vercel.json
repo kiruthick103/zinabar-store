@@ -156,6 +156,10 @@
       "destination": "/assets/js/$1"
     },
     {
+      "source": "/brand/orbit/(.*)",
+      "destination": "/assets/brand/orbit/$1"
+    },
+    {
       "source": "/fonts.css",
       "destination": "/assets/fonts.css"
     },

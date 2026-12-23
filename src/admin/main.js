@@ -216,7 +216,8 @@ let lastChecklist = null;
 
 function mountModernAnalytics(d) {
   const el = $("modernAnalytics");
-  if (!el || !window.ZinabarCharts?.mountBento || !d) return;
+  if (!el || !d) return;
+  if (!window.ZinabarIslands?.analytics && !window.ZinabarCharts?.mountBento) return;
   const k = d.kpis || {};
   const s30 = Array.isArray(d.series30) ? d.series30 : [];
   const series = s30.length ? s30 : (Array.isArray(d.series7) ? d.series7 : []);
@@ -235,14 +236,21 @@ function mountModernAnalytics(d) {
   const purchased = Number(funnelArr[funnelArr.length - 1]?.count || 0);
   const conversion = visited > 0 ? (purchased / visited) * 100 : null;
   const abandonRate = added > 0 ? Math.max(0, ((added - purchased) / added) * 100) : null;
-  const activeOrders = orders.filter(o => !["Delivered", "Cancelled", "Returned"].includes(o.status));
-  const pendingValue = activeOrders.length ? 0 : 0; // revenueMonth already includes all non-cancelled orders; avoid double-counting
+  const pendingValue = 0; // revenueMonth already includes all non-cancelled orders; avoid double-counting
   const returnedCount = orders.filter(o => ["Returned", "Return Requested"].includes(o.status)).length;
   const returnRate = orders.length > 0 ? (returnedCount / orders.length) * 100 : null;
   const avgRating = reviews.length > 0
     ? reviews.reduce((s, r) => s + Number(r.rating || 0), 0) / reviews.length
     : null;
-  const recentCustomers = (d.logins || []).slice(0, 4).map(l => ({ name: l.name || "Customer" }));
+  const seenCust = new Set();
+  const recentCustomers = [];
+  for (const l of (d.logins || [])) {
+    const key = String(l.email || l.name || "").trim().toLowerCase();
+    if (!key || seenCust.has(key)) continue;
+    seenCust.add(key);
+    recentCustomers.push({ id: key, name: l.name || "Customer" });
+    if (recentCustomers.length >= 8) break;
+  }
   const goalVal = Number(settings.monthlyRevenueGoal);
   const goal = Number.isFinite(goalVal) && goalVal > 0 ? goalVal : null;
   const buyers = new Map();
@@ -252,8 +260,7 @@ function mountModernAnalytics(d) {
   }
   const repeatCustomers = buyers.size ? [...buyers.values()].filter(c => c > 1).length : null;
   const newCustomers = buyers.size ? [...buyers.values()].filter(c => c === 1).length : null;
-
-  window.ZinabarCharts.mountBento(el, {
+  const payload = {
     revenueMonth,
     revenuePrevMonth: prevRevSum > 0 ? prevRevSum : null,
     revenueSeries: curSeries,
@@ -284,8 +291,15 @@ function mountModernAnalytics(d) {
     returningSharePct: buyers.size > 0 && repeatCustomers != null ? (repeatCustomers / buyers.size) * 100 : null,
     newVisitors: Number.isFinite(Number(k.visitorsNow)) ? Number(k.visitorsNow) : null,
     visitorsDeltaPct: null,
-    peakHour: null
-  });
+    peakHour: null,
+    range: $("anRange")?.value || "30d"
+  };
+
+  if (window.ZinabarIslands?.analytics) {
+    window.ZinabarIslands.analytics(el, payload);
+  } else if (window.ZinabarCharts?.mountBento) {
+    window.ZinabarCharts.mountBento(el, payload);
+  }
 }
 
 window.ZinabarAdmin = Object.assign(window.ZinabarAdmin || {}, {

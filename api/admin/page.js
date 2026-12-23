@@ -38,10 +38,11 @@ function loginHtml({ configured, googleEnabled, passwordEnabled }) {
 <script src="/js/ui-init.js"></script>
 <link rel="stylesheet" href="/css/modern.css">
 <link rel="stylesheet" href="/css/modern-admin.css">
+<link rel="stylesheet" href="/css/modern-store.css">
 <script src="/js/ui-mode.js" defer></script>
 <script src="/js/ui-charts.js" defer></script>
 <script src="/js/ui-admin.js" defer></script>
-<script src="/js/ui-modern-fx.js" defer></script>
+<script src="/js/ui-glow.js" defer></script>
 </head>
 <body class="adm-login-body" data-c="admin">
 <main class="adm-login-box">
@@ -84,10 +85,11 @@ function adminHtml(identity, initialTab = "analytics") {
 <script src="/js/ui-init.js"></script>
 <link rel="stylesheet" href="/css/modern.css">
 <link rel="stylesheet" href="/css/modern-admin.css">
+<link rel="stylesheet" href="/css/modern-store.css">
 <script src="/js/ui-mode.js" defer></script>
 <script src="/js/ui-charts.js" defer></script>
 <script src="/js/ui-admin.js" defer></script>
-<script src="/js/ui-modern-fx.js" defer></script>
+<script src="/js/ui-glow.js" defer></script>
 </head>
 <body data-c="admin">
 <header class="adm-hd" data-c="admin-header">

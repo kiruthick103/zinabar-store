@@ -27,35 +27,32 @@
 <link rel="stylesheet" href="/src/styles/store.css">
 <script src="/js/ui-init.js"></script>
 <link rel="stylesheet" href="/css/modern.css">
+<link rel="stylesheet" href="/css/modern-admin.css">
+<link rel="stylesheet" href="/css/modern-store.css">
 <script src="/js/ui-mode.js" defer></script>
 <script src="/js/ui-charts.js" defer></script>
-<script src="/js/ui-modern-fx.js" defer></script>
+<script src="/js/ui-admin.js" defer></script>
+<script src="/js/ui-glow.js" defer></script>
 </head>
 
-<body>
+<body data-page-blur="bottom">
   <div class="zn-scroll-prog" id="znScrollProg" aria-hidden="true"></div>
   <a class="skip" href="#home">Skip to content</a>
 
   <div id="headerRoot"></div>
 
   <main id="home">
-    <section class="rail-section ui-modern-only" id="modernRailSec" aria-labelledby="railTitle" hidden>
-      <div class="rail-head">
-        <h1 id="railTitle" class="display">Last season’s best<span class="dot">.</span></h1>
-        <div class="rail-meta">
-          <p class="eyebrow">Capsule 001 / ZINABAR</p>
-          <p class="lede">Surplus pieces, priced honestly.</p>
-          <p class="micro"><span id="railCount">00</span> objects / one surplus spirit</p>
-        </div>
+    <section class="m-hero ui-modern-only" aria-labelledby="mHeroTitle">
+      <div class="m-hero__copy">
+        <p class="eyebrow">Capsule 001 / ZINABAR</p>
+        <h1 id="mHeroTitle" class="display">Last season’s best<span class="dot">.</span><br>At surplus prices.</h1>
+        <p class="lede">Premium fashion, priced as surplus.</p>
+        <a class="m-cta" data-spark href="/shop?sort=newest">Shop now</a>
       </div>
-      <div class="rail-wrap">
-        <button class="rail-arrow prev" type="button" aria-label="Previous">‹</button>
-        <div class="rail" id="rail" tabindex="0"></div>
-        <button class="rail-arrow next" type="button" aria-label="Next">›</button>
-      </div>
+      <div class="m-hero__orbit" id="heroOrbit" data-island="orbit" aria-hidden="true"></div>
     </section>
 
-    <div class="hero-wrap">
+    <div class="hero-wrap ui-classic-only">
       <section class="hero" data-c="hero" aria-label="Featured surplus drops">
         <div class="slides" id="heroSlides"></div>
         <div class="hero-ui">
@@ -76,6 +73,15 @@
           onclick="scrollCats(1)">›</button>
       </div>
     </section>
+
+    <div class="m-head ui-modern-only"><h2>Shop by mood</h2><a href="/shop">View all</a></div>
+    <div class="m-mood ui-modern-only" data-island="mood" data-columns="4" data-row-height="260" data-tiles='[
+      {"title":"New drops","description":"Fresh surplus, just in","image":"/brand/orbit/tile-2.png","href":"/shop?sort=newest","colSpan":2,"rowSpan":2},
+      {"title":"Under ₹999","description":"Easy picks","image":"/brand/orbit/tile-7.png","href":"/shop?max=999"},
+      {"title":"Oversized Tees","description":"Everyday basics","image":"/brand/orbit/tile-1.png","href":"/shop/oversized-tees"},
+      {"title":"Hoodies","description":"Layer up","image":"/brand/orbit/tile-4.png","href":"/shop/hoodies"},
+      {"title":"Accessories","description":"Finish the look","image":"/brand/orbit/tile-6.png","href":"/shop/accessories"}
+    ]'></div>
 
     <section class="home-sec" id="promoBannersSec" hidden style="padding-top:0;padding-bottom:0"></section>
 

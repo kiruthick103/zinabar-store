@@ -1,0 +1,106 @@
+/* ZINABAR modern STORE skin. Load after modern.css. Every rule is scoped to html[data-ui="modern"]. */
+
+/* ---------- readable hero (fixes white text on a cream hero) ---------- */
+html[data-ui="modern"] [data-c="hero"] :is(h1,h2,h3,p,span,small,strong,a:not(.m-cta)){color:var(--ink);text-shadow:none}
+html[data-ui="modern"] [data-c="hero"] :is(h1,h2){text-transform:none;letter-spacing:-.04em;font-weight:500;line-height:.95}
+
+/* ---------- section heads ---------- */
+html[data-ui="modern"] .m-head{display:flex;justify-content:space-between;align-items:end;gap:16px;max-width:1440px;margin:64px auto 20px;padding:0 24px}
+html[data-ui="modern"] .m-head h2{font-family:var(--f-display);font-weight:500;font-size:clamp(28px,3.4vw,52px);letter-spacing:-.04em;line-height:1;margin:0;text-transform:none}
+html[data-ui="modern"] .m-head a{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--ink);padding-bottom:2px}
+
+/* ---------- new hero with orbiting images ---------- */
+html[data-ui="modern"] .m-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:center;max-width:1440px;margin:24px auto 0;padding:clamp(24px,4vw,64px);background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--shadow);overflow:hidden}
+html[data-ui="modern"] .m-hero::before{content:"";position:absolute;inset:auto -10% -40% 30%;height:80%;background:radial-gradient(closest-side,rgba(176,141,79,.22),transparent);pointer-events:none}
+html[data-ui="modern"] .m-hero__copy{position:relative;z-index:2}
+html[data-ui="modern"] .m-hero .display{font-size:clamp(46px,6.6vw,108px);margin:14px 0 18px}
+html[data-ui="modern"] .m-hero .lede{font-size:clamp(16px,1.4vw,20px);max-width:38ch;color:var(--muted);margin:0 0 28px}
+html[data-ui="modern"] .m-hero__orbit{position:relative;min-width:0}
+html[data-ui="modern"] .m-orbit-fallback{display:none}
+html[data-ui="modern"] .m-cta{display:inline-flex;align-items:center;gap:12px;background:var(--ink);color:#fff;text-decoration:none;border:0;border-radius:var(--r-pill);padding:1em 1.6em;font:500 15px var(--f-ui);cursor:pointer;transition:background .2s,transform .15s,gap .2s}
+html[data-ui="modern"] .m-cta::after{content:"→";transition:transform .2s}
+html[data-ui="modern"] .m-cta:hover{background:var(--accent);gap:16px}
+html[data-ui="modern"] .m-cta:active{transform:scale(.98)}
+html[data-ui="modern"] .m-cta--ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+html[data-ui="modern"] .m-cta--ghost:hover{background:var(--ink);color:#fff}
+
+/* ---------- mood tiles (Magic Bento) ---------- */
+html[data-ui="modern"] .m-mood{max-width:1440px;margin:0 auto;padding:0 24px}
+html[data-ui="modern"] .m-mood .magic-bento__title{font-family:var(--f-display);font-size:22px;letter-spacing:-.02em}
+
+/* ---------- edge blur host ---------- */
+html[data-ui="modern"] .m-blur-host{position:relative}
+
+/* ---------- collections: ringed circles ---------- */
+html[data-ui="modern"] [data-c="category-row"] a,html[data-ui="modern"] [data-c="category-row"] button{transition:transform .25s ease}
+html[data-ui="modern"] [data-c="category-row"] a:hover,html[data-ui="modern"] [data-c="category-row"] button:hover{transform:translateY(-4px)}
+html[data-ui="modern"] [data-c="category-row"] img{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--gold),var(--shadow);background:var(--surface)}
+html[data-ui="modern"] [data-c="category-row"] [aria-current],html[data-ui="modern"] [data-c="category-row"] .active img{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent),var(--shadow)}
+
+/* ---------- product cards: spotlight, calm type, quick add on hover ---------- */
+html[data-ui="modern"] [data-c="card"]{position:relative}
+html[data-ui="modern"] [data-c="card"]::after,html[data-ui="modern"] [data-c="panel"]::after,html[data-ui="modern"] .m-glow::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(280px circle at var(--mx,-999px) var(--my,-999px),rgba(176,141,79,.18),transparent 62%)}
+html[data-ui="modern"] [data-c="card"]:hover::after,html[data-ui="modern"] [data-c="panel"]:hover::after,html[data-ui="modern"] .m-glow:hover::after{opacity:1}
+html[data-ui="modern"] [data-c="card-img"]{aspect-ratio:4/5;overflow:hidden}
+html[data-ui="modern"] [data-c="card-img"] img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+html[data-ui="modern"] [data-c="card"]:hover [data-c="card-img"] img{transform:scale(1.05)}
+html[data-ui="modern"] [data-c="card-name"]{font-size:15px;margin:12px 0 4px}
+html[data-ui="modern"] [data-c="card-price"]{font-variant-numeric:tabular-nums;font-weight:500}
+html[data-ui="modern"] [data-c="card-price"] :is(s,del,.was){color:var(--muted);font-weight:400;margin-left:6px}
+html[data-ui="modern"] [data-c="badge"]{position:absolute;top:12px;left:12px;z-index:2;background:var(--accent);color:#fff}
+html[data-ui="modern"] [data-c="wish"]{position:absolute;top:10px;right:10px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(255,255,255,.85);backdrop-filter:blur(8px);cursor:pointer;transition:transform .15s,background .15s}
+html[data-ui="modern"] [data-c="wish"]:hover{transform:scale(1.08);background:#fff}
+@media (hover:hover){
+  html[data-ui="modern"] [data-c="quick-add"]{opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s}
+  html[data-ui="modern"] [data-c="card"]:hover [data-c="quick-add"],html[data-ui="modern"] [data-c="card"]:focus-within [data-c="quick-add"]{opacity:1;transform:none}
+}
+
+/* ---------- filters / chips / sort ---------- */
+html[data-ui="modern"] [data-c="chip"]{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-pill);padding:.45em 1em;font-size:13px;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+html[data-ui="modern"] [data-c="chip"]:hover{border-color:var(--ink)}
+html[data-ui="modern"] [data-c="chip"][aria-pressed="true"],html[data-ui="modern"] [data-c="chip"].on{background:var(--ink);color:#fff;border-color:var(--ink)}
+html[data-ui="modern"] [data-c="sort"]{border-radius:var(--r-pill);border:1px solid var(--line);background:var(--card);padding:.6em 1.2em;font:500 13px var(--f-ui)}
+
+/* ---------- product page (original patterns: size circles, swatches, highlight chips, accordions) ---------- */
+html[data-ui="modern"] [data-c="pdp-gallery"]{border-radius:var(--r-xl);overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+html[data-ui="modern"] [data-c="pdp-gallery"] img{width:100%;display:block;object-fit:cover}
+html[data-ui="modern"] [data-c="pdp-title"]{font-family:var(--f-display);font-weight:500;font-size:clamp(32px,4.4vw,64px);letter-spacing:-.04em;line-height:1;text-transform:none;margin:0 0 10px}
+html[data-ui="modern"] [data-c="pdp-meta"]{font-size:13px;color:var(--muted);letter-spacing:.02em}
+html[data-ui="modern"] [data-c="pdp-price"]{font-size:clamp(26px,2.6vw,38px);font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+html[data-ui="modern"] [data-c="pdp-price"] :is(s,del,.was){font-size:.55em;color:var(--muted);font-weight:400;margin-left:10px}
+html[data-ui="modern"] [data-c="pdp-size"]{width:54px;height:54px;border-radius:50%;border:1px solid var(--line);background:var(--card);font:500 14px var(--f-ui);cursor:pointer;transition:border-color .15s,background .15s,color .15s,transform .15s}
+html[data-ui="modern"] [data-c="pdp-size"]:hover{border-color:var(--ink);transform:translateY(-2px)}
+html[data-ui="modern"] [data-c="pdp-size"][aria-pressed="true"],html[data-ui="modern"] [data-c="pdp-size"].on{background:var(--ink);color:#fff;border-color:var(--ink)}
+html[data-ui="modern"] [data-c="pdp-size"][disabled],html[data-ui="modern"] [data-c="pdp-size"][aria-disabled="true"]{color:#a8a39a;text-decoration:line-through;cursor:not-allowed;transform:none;background:transparent}
+html[data-ui="modern"] [data-c="pdp-swatch"]{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);cursor:pointer;box-shadow:inset 0 0 0 3px var(--bg);transition:box-shadow .15s,transform .15s}
+html[data-ui="modern"] [data-c="pdp-swatch"]:hover{transform:scale(1.06)}
+html[data-ui="modern"] [data-c="pdp-swatch"][aria-pressed="true"],html[data-ui="modern"] [data-c="pdp-swatch"].on{box-shadow:inset 0 0 0 3px var(--bg),0 0 0 2px var(--ink)}
+html[data-ui="modern"] [data-c="pdp-cta"]{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:62px;border:0;border-radius:var(--r-pill);background:var(--ink);color:#fff;font:500 16px var(--f-ui);cursor:pointer;transition:background .2s,transform .15s}
+html[data-ui="modern"] [data-c="pdp-cta"]:hover{background:var(--accent)}
+html[data-ui="modern"] [data-c="pdp-cta"] small{font-size:12px;opacity:.7;font-weight:400}
+html[data-ui="modern"] [data-c="pdp-cta"][disabled]{background:var(--surface);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line);cursor:not-allowed}
+html[data-ui="modern"] [data-c="pdp-chip"]{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:var(--r-pill);padding:.5em 1em;font-size:13px;margin:0 8px 8px 0}
+html[data-ui="modern"] [data-c="pdp-acc"]{background:var(--card);border-radius:20px;margin-bottom:10px;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+html[data-ui="modern"] [data-c="pdp-acc"]>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:18px 22px;font-weight:500;cursor:pointer}
+html[data-ui="modern"] [data-c="pdp-acc"]>summary::-webkit-details-marker{display:none}
+html[data-ui="modern"] [data-c="pdp-acc"]>summary::after{content:"+";font-size:22px;line-height:1;transition:transform .2s}
+html[data-ui="modern"] [data-c="pdp-acc"][open]>summary::after{transform:rotate(45deg)}
+html[data-ui="modern"] [data-c="pdp-acc"]>div{padding:0 22px 20px;color:var(--muted);line-height:1.6}
+
+/* ---------- bag drawer, footer, toasts ---------- */
+html[data-ui="modern"] [data-c="drawer"] [data-c="line-item"]{display:grid;grid-template-columns:72px 1fr auto;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+html[data-ui="modern"] [data-c="drawer"] img{border-radius:14px;object-fit:cover}
+html[data-ui="modern"] [data-c="footer"] a{color:inherit;opacity:.8;text-decoration:none}
+html[data-ui="modern"] [data-c="footer"] a:hover{opacity:1}
+html[data-ui="modern"] [data-c="footer"] h3,html[data-ui="modern"] [data-c="footer"] h4{text-transform:none;letter-spacing:-.02em;font-weight:500;color:inherit}
+html[data-ui="modern"] [data-c="footer"] .m-wordmark{font-family:'Unifraktur Cook','Pirata One',serif;font-size:clamp(64px,14vw,220px);line-height:.9;opacity:.12;margin:24px 0 0;user-select:none}
+
+/* ---------- small screens ---------- */
+@media (max-width:900px){
+  html[data-ui="modern"] .m-hero{grid-template-columns:1fr}
+  html[data-ui="modern"] .m-head{margin-top:44px;padding:0 16px}
+  html[data-ui="modern"] .m-mood{padding:0 16px}
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-ui="modern"] [data-c="card-img"] img,html[data-ui="modern"] .m-cta,html[data-ui="modern"] [data-c="pdp-size"]{transition:none}
+}
